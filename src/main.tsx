@@ -5,6 +5,7 @@ import '@fontsource/lora/latin-400.css';
 import '@fontsource/lora/latin-600.css';
 import '@fontsource/lora/latin-400-italic.css';
 import './styles/base.css';
+import './styles/storybook.css';
 import './games';
 import { App } from './app/App';
 import { applySettings } from './core/settings';
