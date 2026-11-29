@@ -6,7 +6,11 @@ Podrick is still cute, just weary and put-upon.
 Paste these into ChatGPT (image generation) in order, all in the same chat. Until you add art, the app
 uses its own drawn placeholders, so nothing breaks if a file is missing.
 
-**Consistency:** send the opening message, then prompt 1. When you like the character sheet, keep using
+**Status (29 Nov):** Will's idle, gesture and smug Podrick images are in the app. **Still to make:** 3 wave, 5 think, 7 oops, 8 bow, 9 sleep, and the five backgrounds (10–14). Until a pose exists the app borrows the closest finished one.
+
+**Reference for the remaining poses:** upload `art-source/podrick-idle-original.png` (and the gesture/smug images) with each prompt and say "use this exact character as the reference, same style and rendering".
+
+**Consistency (original advice):** send the opening message, then prompt 1. When you like the character sheet, keep using
 that chat for prompts 2 to 9. If ChatGPT drifts, upload the sheet image with the prompt and say
 "use this character sheet as the exact reference".
 
@@ -15,12 +19,12 @@ that chat for prompts 2 to 9. If ChatGPT drifts, upload the sheet image with the
 
 | # | What | Save as | Format |
 |---|------|---------|--------|
-| 1 | Podrick character sheet (reference only) | `art-source/podrick-sheet.png` | PNG |
-| 2 | Podrick, standing (idle) | `public/art/podrick/idle.png` | PNG, transparent, square |
+| 1 | ✅ Not needed now: use your three finished Podrick images as the reference | `art-source/podrick-sheet.png` | PNG |
+| 2 | ✅ Done: Podrick, standing (idle) | `public/art/podrick/idle.png` | PNG, transparent, square |
 | 3 | Podrick, waving | `public/art/podrick/wave.png` | PNG, transparent, square |
-| 4 | Podrick, pointing | `public/art/podrick/point.png` | PNG, transparent, square |
+| 4 | ✅ Done (your "gesture" image): Podrick, pointing | `public/art/podrick/point.png` | PNG, transparent, square |
 | 5 | Podrick, thinking | `public/art/podrick/think.png` | PNG, transparent, square |
-| 6 | Podrick, cheering (reluctantly) | `public/art/podrick/cheer.png` | PNG, transparent, square |
+| 6 | ✅ Done (your "smug" image): Podrick, cheering (reluctantly) | `public/art/podrick/cheer.png` | PNG, transparent, square |
 | 7 | Podrick, oops | `public/art/podrick/oops.png` | PNG, transparent, square |
 | 8 | Podrick, bowing | `public/art/podrick/bow.png` | PNG, transparent, square |
 | 9 | Podrick, dozing | `public/art/podrick/sleep.png` | PNG, transparent, square |

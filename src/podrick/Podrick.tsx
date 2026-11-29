@@ -6,6 +6,15 @@ export const PODRICK_POSES: PodrickPose[] = ['idle', 'wave', 'point', 'think', '
 /** Supplied artwork goes in public/art/podrick/<pose>.png (transparent background). */
 const ART_BASE = 'art/podrick/';
 const missingArt = new Set<string>();
+/** If a pose's own art is missing, borrow the closest supplied pose before falling back to idle. */
+const ART_STANDIN: Partial<Record<PodrickPose, PodrickPose[]>> = {
+  wave: ['point'],
+  bow: ['point'],
+  think: ['idle'],
+  cheer: ['point'],
+  oops: ['idle'],
+  sleep: ['idle'],
+};
 
 interface Props {
   pose?: PodrickPose;
@@ -21,7 +30,7 @@ interface Props {
 
 export function Podrick({ pose = 'idle', size = 96, class: cls = '', useArt = true, animate = true, label = 'Podrick the pigeon' }: Props) {
   // Try the pose's own art, then the idle art (so supplied art stays consistent), then the drawn placeholder.
-  const pick = () => (!missingArt.has(pose) ? pose : !missingArt.has('idle') ? 'idle' : null);
+  const pick = () => [pose, ...(ART_STANDIN[pose] ?? []), 'idle'].find((p) => !missingArt.has(p)) ?? null;
   const [, bump] = useState(0);
   const src = useArt ? pick() : null;
   if (src) {

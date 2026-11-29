@@ -1,28 +1,49 @@
-/* Shared playing-card styles. Set --card-w on a container to size cards (default 72px). */
+/* Shared playing-card styles. Set --card-w on a container to size cards (default 72px).
+   Theme hooks (set on any ancestor): --card-paper, --card-paper-edge, --card-red, --card-black,
+   --card-back (claret), --card-brass (back etching), --pc-gold (court gold). */
 .pcard {
+  --card-paper: #f8f1e1;
+  --card-paper-edge: #e3d3b3;
   position: relative;
   width: var(--card-w, 72px);
   aspect-ratio: 5 / 7;
-  border-radius: calc(var(--card-w, 72px) * 0.07);
+  border-radius: calc(var(--card-w, 72px) * 0.068);
   flex: none;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-touch-callout: none;
   touch-action: none;
+  -webkit-tap-highlight-color: transparent;
   transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s;
-  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.25), 0 2px 5px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.3), 0 2px 6px rgba(0, 0, 0, 0.22);
+}
+.pcard__inner {
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 50%;
 }
 .pcard__svg {
   display: block;
   width: 100%;
   height: 100%;
+  overflow: visible;
 }
 .pcard__paper {
-  fill: var(--card-paper, #fbf6ea);
-  stroke: rgba(40, 25, 15, 0.45);
+  stroke: rgba(40, 25, 15, 0.5);
   stroke-width: 2;
+}
+.pcard__rank {
+  font-family: var(--font-display, Georgia, serif);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  fill: currentColor;
 }
 .pcard[role='button'] {
   cursor: pointer;
+}
+.pcard[role='button']:focus-visible {
+  outline: 3px solid var(--focus, #d8bf7c);
+  outline-offset: 2px;
 }
 .pcard--selected {
   transform: translateY(-12%);
@@ -37,8 +58,21 @@
 .pcard--slot {
   box-shadow: none;
   color: var(--text-on-bg, #eee);
-  background: rgba(0, 0, 0, 0.12);
+  background: rgba(0, 0, 0, 0.14);
 }
+.pcard--slot.pcard--hl {
+  box-shadow: 0 0 0 3px var(--brass-400, #c9a24a), 0 0 16px 2px rgba(220, 180, 90, 0.6);
+}
+.suitglyph {
+  display: inline-block;
+  vertical-align: -0.12em;
+}
+
+/* court palettes: muted, one per suit */
+.pcard__court--S { --pc-robe: #3f4c5e; --pc-robe2: #6d7a8a; --pc-hair: #5b4a3a; --pc-jewel: #7b3940; --pc-tint: #ebe3d1; }
+.pcard__court--H { --pc-robe: #7b3940; --pc-robe2: #b78b6e; --pc-hair: #8a6a3a; --pc-jewel: #34584a; --pc-tint: #f0e2cf; }
+.pcard__court--D { --pc-robe: #3a5e4f; --pc-robe2: #a7866a; --pc-hair: #6a4a32; --pc-jewel: #7b3940; --pc-tint: #ece4cd; }
+.pcard__court--C { --pc-robe: #5a4865; --pc-robe2: #8f7f6a; --pc-hair: #3a322c; --pc-jewel: #9b7a38; --pc-tint: #ebe2d3; }
 
 .botpicker {
   display: grid;
