@@ -13,6 +13,8 @@ import {
 import { displayRating, type Glicko } from '@/core/ratings';
 import { fmtTime } from '@/ui/format';
 import { go } from './router';
+import { houseTier, tierOf, tierAt, allTiers } from '@/core/tiers';
+import { TierBadge, TierChip, TierProgress } from '@/ui/TierBadge';
 
 type View = 'player' | 'family';
 
@@ -108,6 +110,7 @@ function PlayerStats({ profile, data }: { profile: Profile; data: ProfileData })
         <Tile label="Win rate" value={pct(won, played)} />
         <Tile label={dailyBest ? 'Best daily streak' : 'Best streak'} value={dailyBest || bestStreak} />
       </div>
+      <HouseTier data={data} />
       {ROOMS.map((room) => {
         const games = allGames().filter((g) => g.room === room.id && ids.includes(g.id));
         return (
@@ -174,6 +177,7 @@ function GameCard({ def, data }: { def: GameDef; data: ProfileData }) {
           <div><dt>Daily streak</dt><dd>{daily.streak} <span class="muted">(best {daily.bestStreak})</span></dd></div>
         )}
       </dl>
+      <TierLine def={def} data={data} />
       {rating && <RatingLine g={rating} hist={hist} />}
       {times.length > 0 && (
         <div class="stat-sub">
@@ -193,6 +197,44 @@ function GameCard({ def, data }: { def: GameDef; data: ProfileData }) {
         </dl>
       )}
     </article>
+  );
+}
+
+function TierLine({ def, data }: { def: GameDef; data: ProfileData }) {
+  const t = tierOf(def, data);
+  return (
+    <div class="tier-line">
+      <TierBadge tier={t.tier} size={40} label={false} />
+      <div class="tier-line__text">
+        <span class="tier-line__kicker">Rank{t.method === 'points' ? ` · ${t.value.toLocaleString()} service points` : ''}</span>
+        <strong class="tier-line__name">{tierAt(t.tier).name}</strong>
+        <TierProgress info={t} compact />
+      </div>
+    </div>
+  );
+}
+
+/** The house tier: one rank from the spread of every game's rank. */
+export function HouseTier({ data }: { data: ProfileData }) {
+  const games = allGames();
+  const h = houseTier(games, data);
+  const spread = allTiers(games, data).sort((a, b) => b.tier - a.tier);
+  return (
+    <section class="panel house-tier" aria-label="House tier">
+      <TierBadge tier={h.tier} size={56} label={false} />
+      <div class="house-tier__text">
+        <span class="tier-line__kicker">House tier</span>
+        <strong class="house-tier__name">{tierAt(h.tier).name}</strong>
+        {h.next != null
+          ? <span class="tier-prog__note">Next: <strong>{tierAt(h.next).name}</strong>, with {h.need} game{h.need === 1 ? '' : 's'} at {tierAt(h.next).name} or above ({h.have} so far).</span>
+          : <span class="tier-prog__note">Nothing above this but the roof, and it leaks.</span>}
+        {spread.length > 0 && (
+          <span class="house-tier__spread" aria-label="Rank in each game">
+            {spread.map((t) => <TierBadge tier={t.tier} size={18} label={`${games.find((g) => g.id === t.gameId)?.name}: ${tierAt(t.tier).name}`} />)}
+          </span>
+        )}
+      </div>
+    </section>
   );
 }
 
@@ -257,7 +299,7 @@ function FamilyTable({ profiles }: { profiles: Profile[] }) {
       </Scene>
     );
   }
-  const rows = all.map(({ p, d }) => ({ p, s: statsOf(d, sel.id), r: d.ratings?.[sel.id] }));
+  const rows = all.map(({ p, d }) => ({ p, s: statsOf(d, sel.id), r: d.ratings?.[sel.id], t: tierOf(sel, d).tier }));
   const rated = rows.some((x) => x.r);
   const timeKeys = diffOrder(sel, [...new Set(rows.flatMap((x) => Object.keys(x.s.bestTimes)))]);
   const scoreKeys = diffOrder(sel, [...new Set(rows.flatMap((x) => Object.keys(x.s.bestScores)))]);
@@ -283,13 +325,14 @@ function FamilyTable({ profiles }: { profiles: Profile[] }) {
               <th scope="col">Played</th>
               <th scope="col">Won</th>
               <th scope="col">Win rate</th>
+              <th scope="col">Rank</th>
               {rated && <th scope="col">Rating</th>}
               {timeKeys.map((k) => <th scope="col">{diffLabel(sel, k)}{k === 'default' ? ' time' : ''}</th>)}
               {scoreKeys.map((k) => <th scope="col">{k === 'default' ? 'Best score' : `${diffLabel(sel, k)} score`}</th>)}
             </tr>
           </thead>
           <tbody>
-            {rows.map(({ p, s, r }) => {
+            {rows.map(({ p, s, r, t }) => {
               const dr = r ? displayRating(r) : null;
               return (
                 <tr class={p.id === leader ? 'is-leader' : ''}>
@@ -299,6 +342,7 @@ function FamilyTable({ profiles }: { profiles: Profile[] }) {
                   <td>{s.played}</td>
                   <td>{s.won}</td>
                   <td>{pct(s.won, s.played)}</td>
+                  <td>{s.played ? <TierChip tier={t} size={18} /> : '–'}</td>
                   {rated && <td>{dr ? <>{dr.value}{dr.provisional && <span class="muted">?</span>}</> : '–'}</td>}
                   {timeKeys.map((k) => <td>{s.bestTimes[k] != null ? fmtTime(s.bestTimes[k]) : '–'}</td>)}
                   {scoreKeys.map((k) => <td>{s.bestScores[k] != null ? s.bestScores[k].toLocaleString() : '–'}</td>)}

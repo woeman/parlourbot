@@ -7,7 +7,9 @@ import { useStore } from '@/core/store';
 import { say, hush } from '@/podrick/speech';
 import { Podrick, type PodrickPose } from '@/podrick/Podrick';
 import { TopBar } from '@/ui/TopBar';
-import { IconBulb, IconHelp } from '@/ui/icons';
+import { IconBulb } from '@/ui/icons';
+import { HelpMenu } from '@/tutorial/HelpMenu';
+import { tourActive, endTour } from '@/tutorial/tour';
 import { Modal } from '@/ui/Modal';
 import { TutorialRunner } from '@/tutorial/TutorialRunner';
 import { tutorialBus, TUTORIAL_HINT_EVENT } from '@/tutorial/bus';
@@ -24,6 +26,7 @@ import { StaffPortrait } from '@/ui/art/StaffPortrait';
 import { Banner, Corners } from '@/ui/art/Ornaments';
 import { STAFF, botFromResult, staffForBot } from '@/ui/art/paths';
 import { gamePose, resultPose, resultScene } from '@/ui/art/moments';
+import { ResultTier } from './ResultTier';
 
 interface ResultState {
   title: string;
@@ -56,7 +59,7 @@ export function GameScreen({ gameId, startTutorial, daily = false }: { gameId: s
 
   // Offer the tutorial the first time
   useEffect(() => {
-    if (!mod || tutorial) return;
+    if (!mod || tutorial || tourActive()) return;
     const key = `tut:${gameId}`;
     if (!getFlag(key)) {
       const gp = gamePose(def!);
@@ -71,7 +74,8 @@ export function GameScreen({ gameId, startTutorial, daily = false }: { gameId: s
   }, [mod]);
 
   const beginTutorial = () => {
-    hush();
+    endTour();
+    hush({ force: true });
     setResult(null);
     setTutorial(true);
     setMountKey((k) => k + 1);
@@ -131,7 +135,7 @@ export function GameScreen({ gameId, startTutorial, daily = false }: { gameId: s
         right={
           <>
             <button class="iconbtn" aria-label="Hint" title="Hint from Podrick" onClick={onHint} data-tut="hint"><IconBulb /></button>
-            <button class="iconbtn" aria-label="How to play" title="How to play" onClick={beginTutorial}><IconHelp /></button>
+            <HelpMenu onLesson={beginTutorial} gameName={def.name} />
           </>
         }
       />
@@ -199,6 +203,7 @@ function ResultDialog({ result, last, gameId, onClose }: { result: ResultState; 
       <h2>{result.title}</h2>
       {result.body && <p class="center">{result.body}</p>}
       {result.summary && <SummaryLines s={result.summary} />}
+      <ResultTier gameId={gameId} />
       <div class="modal__actions">
         {(result.actions ?? [{ label: 'Close', primary: true, onClick: () => {} }]).map((a) => (
           <button class={`btn ${a.primary ? 'btn--primary' : ''}`} onClick={() => { close(); a.onClick(); }}>{a.label}</button>

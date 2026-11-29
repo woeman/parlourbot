@@ -6,6 +6,8 @@ import { eloExpected, eloUpdate } from '@/core/ratings';
 import { Plate } from '@/ui/art/Art';
 import { Divider } from '@/ui/art/Ornaments';
 import { EloDiagram, GlickoDiagram } from '@/ui/art/RatingPlates';
+import { TIERS, RATED_THRESHOLDS, POINT_THRESHOLDS, DEMOTION_GRACE } from '@/core/tiers';
+import { TierBadge } from '@/ui/TierBadge';
 
 export function Ratings() {
   return (
@@ -72,6 +74,42 @@ export function Ratings() {
             1500 with a wide RD of 350, and after every game Podrick updates your rating with Glicko-2. While your RD
             is above 110 your rating is marked <em>provisional</em>: a good guess, but not yet settled. About ten
             games usually settles it. Each game has its own rating, so being dreadful at one spoils nothing else.
+          </p>
+
+          <Divider />
+          <h2 id="tiers">Ranks: from Scullery Hand to Grand Pigeon</h2>
+          <p>
+            Every game also gives you a rank below stairs, from Scullery Hand up to Grand Pigeon of the House.
+            It is the same seven ranks in every game, so you can compare your Chess with your Sudoku. Unwise, but possible.
+          </p>
+          <ol class="tier-ladder">
+            {TIERS.map((t, i) => (
+              <li>
+                <TierBadge tier={i} size={36} label={false} />
+                <span class="tier-ladder__text">
+                  <strong>{t.name}</strong>
+                  <span>{i === 0 ? 'Where everyone starts' : `Rating ${RATED_THRESHOLDS[i].rating}+, or ${POINT_THRESHOLDS[i].toLocaleString()} service points`}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+          <p>
+            <strong>Rated games</strong> (against club members) rank you by your rating. The higher ranks also need
+            enough games and a settled rating: Butler needs 5 games, Head Butler 10, Majordomo 20 and Grand Pigeon 30.
+          </p>
+          <p>
+            <strong>Puzzles and patience games</strong> have no rating, so they earn <em>service points</em>: 10 for
+            each win, up to 40 on the hardest level, plus points for daily puzzles, streaks and each level you clear.
+            Majordomo needs a win on a hard level. Grand Pigeon needs a win on the hardest level and a ten-win streak
+            (or a fortnight of daily puzzles in a row).
+          </p>
+          <p>
+            Your <strong>house tier</strong> is your rank across the whole house: Footman needs one game at Footman,
+            Butler needs three games at Butler or above, and so on up to six games at Grand Pigeon.
+          </p>
+          <p>
+            Ranks rise as you improve. Puzzle ranks never fall. A rated rank is kept until your rating slips more than
+            {' '}{DEMOTION_GRACE} points below it, and then it drops quietly, without a word from me. I am not a monster. Merely tired.
           </p>
         </article>
       </main>

@@ -12,12 +12,14 @@ import { App } from './app/App';
 import { applySettings } from './core/settings';
 import { playSound } from './ui/sound';
 import { startTrophyWatch } from './core/trophies';
+import { startTierWatch } from './core/tierWatch';
 import { initWardrobe } from './core/wardrobe';
 import { startAmbience } from './ui/ambience';
 import { startTournamentWatch } from './app/extras/tournamentRun';
 
 applySettings();
 initWardrobe();
+startTierWatch(); // before trophies, so tier trophies see the saved peaks
 startTrophyWatch();
 startTournamentWatch();
 startAmbience();

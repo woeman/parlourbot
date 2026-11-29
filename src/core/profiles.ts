@@ -53,6 +53,8 @@ export interface ProfileData {
   log?: LogEntry[];
   /** trophy id -> unlock time (ms). Optional; see src/core/trophies.ts. */
   trophies?: Record<string, number>;
+  /** highest ranking tier reached (0..6), by gameId, plus '_house'. Optional; see src/core/tiers.ts. */
+  tierPeak?: Record<string, number>;
 }
 
 /** One finished game in ProfileData.log (short keys keep backups small). */

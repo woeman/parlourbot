@@ -6,13 +6,17 @@ import { go } from '@/app/router';
 import { playSound } from './sound';
 import { TrophyMedal } from './TrophyMedal';
 import { Podrick } from '@/podrick/Podrick';
+import { TierToastList } from './TierToasts';
+import { tierToastStore } from '@/core/tierWatch';
 
 /** Little brass plaques that slide in when someone unlocks a trophy. Mounted once in App. */
 export function TrophyToasts() {
   const q = useStore(trophyToastStore);
-  if (!q.length) return null;
+  const tiers = useStore(tierToastStore);
+  if (!q.length && !tiers.length) return null;
   return (
     <div class="trophy-toasts" aria-live="polite">
+      <TierToastList />
       {q.slice(-2).map((t) => <Toast key={t.id} t={t} />)}
     </div>
   );
@@ -21,7 +25,7 @@ export function TrophyToasts() {
 function Toast({ t }: { t: TrophyToast }) {
   const who = useStore(profilesStore).find((p) => p.id === t.profileId);
   useEffect(() => {
-    playSound('chime');
+    playSound('ui-fanfare');
     const h = setTimeout(() => dismissToast(t.id), 7000);
     return () => clearTimeout(h);
   }, [t.id]);

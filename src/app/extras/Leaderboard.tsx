@@ -11,6 +11,8 @@ import { Avatar } from '@/ui/Avatar';
 import { fmtTime } from '@/ui/format';
 import { Podrick } from '@/podrick/Podrick';
 import { Plate } from '@/ui/art/Art';
+import { houseTier, tierOf, tierAt } from '@/core/tiers';
+import { TierBadge, TierChip } from '@/ui/TierBadge';
 
 type View = 'game' | 'overall' | 'h2h';
 
@@ -61,7 +63,7 @@ function ByGame({ all }: { all: { p: Profile; d: ProfileData }[] }) {
   const [by, setBy] = useState('wins');
   const g = played.find((x) => x.id === gid) ?? played[0];
   if (!g) return <Empty />;
-  const rows = all.map(({ p, d }) => ({ p, s: { ...emptyStats(), ...d.games[g.id] }, r: d.ratings?.[g.id] }));
+  const rows = all.map(({ p, d }) => ({ p, s: { ...emptyStats(), ...d.games[g.id] }, r: d.ratings?.[g.id], t: tierOf(g, d).tier }));
   const rated = rows.some((x) => x.r);
   const timeKeys = orderKeys(g, [...new Set(rows.flatMap((x) => Object.keys(x.s.bestTimes)))]);
   const scoreKeys = orderKeys(g, [...new Set(rows.flatMap((x) => Object.keys(x.s.bestScores)))]);
@@ -105,8 +107,8 @@ function ByGame({ all }: { all: { p: Profile; d: ProfileData }[] }) {
               <Rank i={i} />
               <Avatar profile={x.p} size={34} />
               <span class="lb__name">
-                <strong>{x.p.name}</strong>
-                <span class="muted small">{x.s.played} played · {pct(x.s.won, x.s.played)} won{x.s.bestStreak > 1 ? ` · best run ${x.s.bestStreak}` : ''}</span>
+                <strong class="lb__tier">{x.p.name} <TierBadge tier={x.t} size={18} label={tierAt(x.t).name} /></strong>
+                <span class="muted small">{tierAt(x.t).name} · {x.s.played} played · {pct(x.s.won, x.s.played)} won{x.s.bestStreak > 1 ? ` · best run ${x.s.bestStreak}` : ''}</span>
               </span>
               <span class="lb__val"><strong>{shown}</strong><span class="muted small">{mode.label.toLowerCase()}</span></span>
             </li>
@@ -123,26 +125,27 @@ function Overall({ all, h2h }: { all: { p: Profile; d: ProfileData }[]; h2h: Ret
   const rows = all.map(({ p, d }) => {
     let played = 0, won = 0;
     for (const s of Object.values(d.games)) { played += s?.played ?? 0; won += s?.won ?? 0; }
-    return { p, played, won, trophies: Object.keys(d.trophies ?? {}).length, daily: personalDailyStreak(d), fam: h2h[p.id]?.wins ?? 0 };
-  }).sort((a, b) => b.trophies - a.trophies || b.won - a.won);
+    return { p, played, won, trophies: Object.keys(d.trophies ?? {}).length, daily: personalDailyStreak(d), fam: h2h[p.id]?.wins ?? 0, house: houseTier(allGames(), d).tier };
+  }).sort((a, b) => b.house - a.house || b.trophies - a.trophies || b.won - a.won);
   if (!rows.some((r) => r.played)) return <Empty />;
   return (
     <section class="panel" aria-label="Overall leaderboard">
       <div class="table-scroll" tabIndex={0} role="region" aria-label="Overall table">
         <table class="stat-table lb-table">
-          <thead><tr><th scope="col">#</th><th scope="col">Player</th><th scope="col">Trophies</th><th scope="col">Wins</th><th scope="col">Played</th><th scope="col">Family wins</th><th scope="col">Daily run</th></tr></thead>
+          <thead><tr><th scope="col">#</th><th scope="col">Player</th><th scope="col">House tier</th><th scope="col">Trophies</th><th scope="col">Wins</th><th scope="col">Played</th><th scope="col">Family wins</th><th scope="col">Daily run</th></tr></thead>
           <tbody>
             {rows.map((r, i) => (
               <tr class={i === 0 ? 'is-leader' : ''}>
                 <td><Rank i={i} /></td>
                 <th scope="row"><span class="family__name"><Avatar profile={r.p} size={26} />{r.p.name}</span></th>
+                <td><TierChip tier={r.house} size={18} /></td>
                 <td>{r.trophies}</td><td>{r.won}</td><td>{r.played}</td><td>{r.fam}</td><td>{r.daily}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p class="muted small">Ranked by trophies, then wins. Family wins are pass-and-play games against each other.</p>
+      <p class="muted small">Ranked by house tier, then trophies, then wins. Family wins are pass-and-play games against each other.</p>
     </section>
   );
 }

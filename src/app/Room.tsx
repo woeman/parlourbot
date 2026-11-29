@@ -10,6 +10,8 @@ import { ArtImage } from '@/ui/ArtImage';
 import { GameVignette } from '@/ui/art/Art';
 import { StaffPortrait } from '@/ui/art/StaffPortrait';
 import { ROOM_HOST, STAFF } from '@/ui/art/paths';
+import { tierOf, tierAt } from '@/core/tiers';
+import { TierBadge } from '@/ui/TierBadge';
 
 export function Room({ room }: { room: string }) {
   const def = ROOMS.find((r) => r.id === room) ?? ROOMS[0];
@@ -45,6 +47,7 @@ export function Room({ room }: { room: string }) {
                 <strong>{g.name}</strong>
                 <small>{line}</small>
                 {!ready && <span class="game-tile__soon">Soon</span>}
+                {ready && s.played > 0 && (() => { const t = tierOf(g, data).tier; return <TierBadge tier={t} size={22} class="game-tile__tier" label={`Rank: ${tierAt(t).name}`} />; })()}
               </>
             );
             return (

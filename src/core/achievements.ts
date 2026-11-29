@@ -6,8 +6,9 @@ import type { GameDef, RoomId } from './registry';
 import type { ProfileData, LogEntry } from './profiles';
 import type { H2HRecord } from './h2h';
 import { dailyDates, dailyGames, personalDailyStreak } from './daily';
+import { houseTier, tierFor } from './tiers';
 
-export type TrophyGroup = 'firsts' | 'stamina' | 'streaks' | 'club' | 'puzzles' | 'daily' | 'rooms' | 'house' | 'family';
+export type TrophyGroup = 'firsts' | 'stamina' | 'streaks' | 'club' | 'puzzles' | 'daily' | 'rooms' | 'ranks' | 'house' | 'family';
 
 export const TROPHY_GROUPS: { id: TrophyGroup; name: string }[] = [
   { id: 'firsts', name: 'First wins' },
@@ -17,6 +18,7 @@ export const TROPHY_GROUPS: { id: TrophyGroup; name: string }[] = [
   { id: 'puzzles', name: 'Puzzles' },
   { id: 'daily', name: 'Daily papers' },
   { id: 'rooms', name: 'Rooms' },
+  { id: 'ranks', name: 'Rank and station' },
   { id: 'house', name: 'House habits' },
   { id: 'family', name: 'Family' },
 ];
@@ -247,6 +249,19 @@ export function allTrophies(games: GameDef[]): Trophy[] {
     add({ id: `room:${r}`, group: 'rooms', title, line, how: `Win every game in this room (${inRoom.length}).`, check: (c) => inRoom.every((g) => winsIn(c.data, g.id) > 0), progress: (c) => [inRoom.filter((g) => winsIn(c.data, g.id) > 0).length, inRoom.length] });
   }
   if (rooms.length > 1) add({ id: 'grand-tour', group: 'rooms', title: 'The Grand Tour', line: 'Played in every room. None of them improved.', how: 'Finish a game in every room.', check: (c) => rooms.every((r) => ready.some((g) => g.room === r && c.data.games[g.id]?.played)), progress: (c) => [rooms.filter((r) => ready.some((g) => g.room === r && c.data.games[g.id]?.played)).length, rooms.length] });
+
+  // ---- ranks (see ./tiers.ts) ----
+  const tiersOf = (c: TrophyContext) => ready.filter((g) => c.data.games[g.id]?.played).map((g) => ({ g, t: tierFor(g, g.id, c.data, c.data.tierPeak?.[g.id] ?? 0).tier }));
+  const bestTier = (c: TrophyContext) => Math.max(0, ...tiersOf(c).map((x) => x.t));
+  add({ id: 'tier-under-any', group: 'ranks', title: 'Promoted', line: 'Under-Butler somewhere. The spoons salute you.', how: 'Reach Under-Butler in any game.', check: (c) => bestTier(c) >= 2 });
+  add({ id: 'tier-butler-any', group: 'ranks', title: 'In Service', line: 'A Butler at last. The bell rings for you now.', how: 'Reach Butler in any game.', check: (c) => bestTier(c) >= 3 });
+  add({ id: 'tier-head-any', group: 'ranks', title: 'Head of Staff', line: 'Head Butler. The others whisper. Mostly complaints.', how: 'Reach Head Butler in any game.', check: (c) => bestTier(c) >= 4 });
+  add({ id: 'tier-grand-any', group: 'ranks', title: 'The Grand Pigeon', line: 'Grand Pigeon of the House. The rain applauds, faintly.', how: 'Reach Grand Pigeon of the House in any game.', check: (c) => bestTier(c) >= 6 });
+  if (rooms.length > 1) {
+    const butlerRooms = (c: TrophyContext) => { const t = tiersOf(c); return rooms.filter((r) => t.some((x) => x.g.room === r && x.t >= 3)).length; };
+    count('tier-butler-rooms', 'ranks', 'Butler in Every Room', 'Butler in every room. Nowhere left to hide.', 'Reach Butler in a game in every room.', rooms.length, butlerRooms);
+  }
+  add({ id: 'tier-house-butler', group: 'ranks', title: 'Pillar of the House', line: 'A house tier of Butler. Furniture, but senior.', how: 'Reach a house tier of Butler (Butler in three games).', check: (c) => houseTier(ready, c.data).tier >= 3 });
 
   // ---- house habits ----
   add({ id: 'night-owl', group: 'house', title: 'Night Owl', line: 'A game after midnight. Go to bed.', how: 'Finish a game between midnight and 4 am.', check: (c) => log(c.data).some((e) => hourOf(e.t) < 4) });

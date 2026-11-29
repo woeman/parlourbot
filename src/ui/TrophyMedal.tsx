@@ -11,6 +11,7 @@ const GLYPH: Record<TrophyGroup, string> = {
   puzzles: 'M20 20h11v5a3 3 0 1 0 2 0v-5h11v11h-5a3 3 0 1 0 0 2h5v11H33v-5a3 3 0 1 0-2 0v5H20z',
   daily: 'M21 22h22v22H21zM21 28h22M27 18v6M37 18v6',
   rooms: 'M22 46V22l10-6 10 6v24zM29 46v-9h6v9',
+  ranks: 'M22 20l10 6 10-6v8l-10 6-10-6zM22 32l10 6 10-6v8l-10 6-10-6z',
   house: 'M32 18a10 10 0 1 0 10 10 8 8 0 0 1-10-10z',
   family: 'M26 26a4 4 0 1 0 0-.1zM38 26a4 4 0 1 0 0-.1zM18 44c1-6 4-9 8-9s7 3 8 9M30 44c1-6 4-9 8-9s7 3 8 9',
 };

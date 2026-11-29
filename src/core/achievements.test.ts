@@ -76,4 +76,22 @@ describe('achievements', () => {
     const t = list.find((x) => x.id === 'played-10')!;
     expect(t.progress!(ctx(d))).toEqual([4, 10]);
   });
+
+  it('rank trophies follow the tiers', () => {
+    const d = blank();
+    d.games.chess = { ...emptyStats(), played: 12, won: 8 };
+    d.ratings.chess = { rating: 1400, rd: 90, vol: 0.06, games: 12 };
+    let got = earnedTrophies(list, ctx(d));
+    expect(got.has('tier-under-any')).toBe(true);
+    expect(got.has('tier-butler-any')).toBe(true);
+    expect(got.has('tier-head-any')).toBe(false);
+    expect(got.has('tier-house-butler')).toBe(false);
+    for (const g of ['checkers', 'reversi']) {
+      d.games[g] = { ...emptyStats(), played: 12, won: 8 };
+      d.ratings[g] = { rating: 1400, rd: 90, vol: 0.06, games: 12 };
+    }
+    got = earnedTrophies(list, ctx(d));
+    expect(got.has('tier-house-butler')).toBe(true);
+    expect(got.has('tier-butler-rooms')).toBe(false);
+  });
 });
