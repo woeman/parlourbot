@@ -1,0 +1,66 @@
+# Changelog
+
+Everything that has changed in the house, newest first. Podrick keeps the ledger. He would rather not.
+
+This file is shown in the app at `#/changelog`. Keep the format: `## Version — date` (or `## Unreleased`),
+then `### Group` headings and `- ` one-line entries. Write each line for players, not programmers.
+
+## Unreleased
+
+### Board Games Club
+- Chess variants are being set up. New rules, same old despair.
+
+### Records
+- Ranking tiers for every game, so you know precisely how far you have to fall.
+
+### Podrick
+- The 3D Podrick is learning to teach each game and the house itself. He is not thrilled.
+
+### Around the house
+- An old wireless in the corner: jazz, something regal, and a lot of crackle.
+- Seasonal decorations. Garlands at Christmas, lanterns at Halloween. Podrick dresses up, under protest.
+- A changelog, and a page of credits and licences. Paperwork, at last.
+- Polish everywhere. Mostly the brass. Some of the games.
+
+## 0.1.0 — 29 November 2026
+
+### The house opens
+- Four rooms, one pigeon, no central heating. Works offline, unlike the boiler.
+- Player profiles, records, ratings by Glicko-2, and backups to a file, should the roof fall in.
+- Podrick teaches every game with a hands-on tutorial and hints that actually explain things.
+
+### The Puzzle Box
+- Sudoku, Kakuro, Killer Sudoku, Nonograms, Bridges and Slitherlink, each with exactly one answer.
+- Inkwell, the daily word, and the daily papers: the same puzzles for the whole house, so arguments are fair.
+- Ribbons, Minefield (no guessing required), Codebreaker and Tea Tiles, for those who prefer to suffer alone.
+
+### The Card Table
+- Solitaire, Spider, FreeCell and Pyramid, for evenings with nobody else in.
+- Hearts, 500, Euchre, Rummy, Gin Rummy and Cribbage against bots who never ask for a biscuit.
+- Blackjack and Texas Hold'em. Chips only. The house still wins.
+
+### The Board Games Club
+- Chess with six club members from 400 to 2000, and a proper clock.
+- Checkers, Backgammon with its doubling cube, Reversi, Mancala and Nine Men's Morris.
+- Dominoes, Dice Cup, Four in a Row, Broadsides and 9x9 Go.
+- Head-to-head records for pass-and-play, so grudges are now documented.
+
+### The Word Room
+- Crossings, a crossword tile game with a 168,000-word dictionary and five bots who know all of it.
+
+### The Chess Academy
+- 17 challenge sets and 186 positions: mates, forks, pins, skewers, endings and Pawn Wars.
+- Seven opening courses with traps, and eight strategy lessons. Every position checked by the engine.
+
+### Extras
+- Trophies, a leaderboard, tournament nights, the Almanac and the Wardrobe of card backs and boards.
+- Ambient rain and a crackling fire, off unless you ask.
+
+### Podrick
+- New poses: tea, reading, the magnifying glass, dealing, and a condescending look he did not need to practise.
+- The household staff arrive to mind the rooms. None of them asked for this.
+- 3D Podrick on the front page. He faces you, sways a little, and turns only so far.
+
+### The rain
+- Live rain over the mansion on the splash, the Almanac cover and the late-night home picture.
+- Then heavier rain. It is always raining.

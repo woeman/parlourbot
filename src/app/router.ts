@@ -12,7 +12,9 @@ export type Route =
   | { name: 'leaderboard' }
   | { name: 'almanac'; game?: string }
   | { name: 'tournament' }
-  | { name: 'wardrobe' };
+  | { name: 'wardrobe' }
+  | { name: 'changelog' }
+  | { name: 'credits' };
 
 export function parse(hash: string): Route {
   const [path, query = ''] = hash.replace(/^#\/?/, '').split('?');
@@ -33,6 +35,8 @@ export function parse(hash: string): Route {
     case 'almanac': return parts[1] ? { name: 'almanac', game: parts[1] } : { name: 'almanac' };
     case 'tournament': return { name: 'tournament' };
     case 'wardrobe': return { name: 'wardrobe' };
+    case 'changelog': return { name: 'changelog' };
+    case 'credits': return { name: 'credits' };
     default: return { name: 'home' };
   }
 }

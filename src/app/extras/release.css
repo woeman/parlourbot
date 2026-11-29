@@ -1,0 +1,38 @@
+/* Changelog and Credits pages, and the "What's new" dot (src/app/extras/Changelog.tsx, Credits.tsx). */
+.news-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--surface);
+  vertical-align: 0.15em;
+}
+.release-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.release-links .btn { position: relative; }
+.cl-release h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: 6px; }
+.cl-release__date { font-family: var(--font-body, inherit); font-weight: 400; font-size: 0.95rem; color: var(--text-muted); }
+.cl-release__tag {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  padding: 1px 8px;
+  color: var(--accent);
+}
+.cl-group { margin-top: 10px; }
+.cl-group h3 { font-size: 1.02rem; margin-bottom: 4px; }
+.cl-group ul, .cr-list { margin: 0; padding-left: 1.2em; }
+.cl-group li, .cr-list li { margin: 3px 0; overflow-wrap: anywhere; }
+.cr-section h2 { margin-bottom: 8px; }
+.cr-section p { margin: 0 0 8px; }
+.cr-section a { color: var(--accent); overflow-wrap: anywhere; }
+.cr-rules { display: grid; gap: 6px; margin: 0; }
+.cr-rules dt { font-weight: 600; }
+.cr-rules dd { margin: 0 0 4px; color: var(--text-muted); overflow-wrap: anywhere; }
+@media (min-width: 760px) {
+  .cr-rules { grid-template-columns: max-content 1fr; column-gap: 16px; }
+  .cr-rules dd { margin: 0; }
+}

@@ -7,6 +7,7 @@ import { GameVignette, Plate, Scene } from '@/ui/art/Art';
 import { Divider } from '@/ui/art/Ornaments';
 import { almanacPlatePath } from '@/ui/art/paths';
 import { HouseHistory } from './HouseHistory';
+import { NewsDot } from './Changelog';
 
 /** Podrick's Almanac: a short, glum, accurate history of every game in the house. */
 export function Almanac({ focus }: { focus?: string }) {
@@ -36,7 +37,7 @@ export function Almanac({ focus }: { focus?: string }) {
           })}
           <div class="alm-index__room">
             <strong>The house</strong>
-            <span><a href="#/almanac/house">A short history of this house</a></span>
+            <span><a href="#/almanac/house">A short history of this house</a> · <a href="#/changelog">What’s new<NewsDot /></a></span>
           </div>
         </nav>
         {ROOMS.map((r) => {
