@@ -40,7 +40,7 @@ export function TutorialRunner({ script, onDone }: { script: TutorialScript; onD
       ...(step.waitFor ? [] : [{ label: i + 1 >= script.steps.length ? 'Finish' : 'Next', primary: true, onClick: next }]),
     ];
     const text = note ? `${step.say}\n\nHint: ${note}` : step.say;
-    say(text, step.pose ?? (step.target ? 'point' : 'idle'), { actions, footer, timeoutMs: 0, dismissible: false, dock, compact: true });
+    say(text, note ? 'magnify' : step.pose ?? (i === 0 ? 'read' : step.target ? 'point' : 'teach'), { actions, footer, timeoutMs: 0, dismissible: false, dock, compact: true });
     if (!step.waitFor) return;
     if (pending.current.has(step.waitFor)) {
       pending.current.delete(step.waitFor);

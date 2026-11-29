@@ -10,6 +10,7 @@ import { Segmented } from '@/ui/Segmented';
 import { Avatar } from '@/ui/Avatar';
 import { fmtTime } from '@/ui/format';
 import { Podrick } from '@/podrick/Podrick';
+import { Plate } from '@/ui/art/Art';
 
 type View = 'game' | 'overall' | 'h2h';
 
@@ -44,6 +45,7 @@ export function Leaderboard() {
             </div>
           </div>
         )}
+        <Plate id="ratings-ladder" alt="The family ladder, engraved" />
         {view === 'game' && <ByGame all={all} />}
         {view === 'overall' && <Overall all={all} h2h={h2hTotals(h2h)} />}
         {view === 'h2h' && <HeadToHead profiles={profiles} />}
@@ -156,7 +158,7 @@ function HeadToHead({ profiles }: { profiles: Profile[] }) {
   if (!mine.length) {
     return (
       <div class="podrick-says">
-        <Podrick pose="think" size={84} />
+        <Podrick pose="peek" size={84} />
         <div class="bubble">No family feuds recorded yet. Play a pass-and-play game, pick both players, and I shall keep the grudges.</div>
       </div>
     );
@@ -207,7 +209,7 @@ function HeadToHead({ profiles }: { profiles: Profile[] }) {
 function Empty() {
   return (
     <div class="podrick-says">
-      <Podrick pose="sleep" size={84} />
+      <Podrick pose="peek" size={84} />
       <div class="bubble">Nobody has finished a game yet. The board is spotless. Unnervingly so.</div>
     </div>
   );

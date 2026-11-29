@@ -1,5 +1,7 @@
 import type { Trophy, TrophyGroup } from '@/core/achievements';
 import { getGame } from '@/core/registry';
+import { ArtSlot } from './art/Art';
+import { trophyChain } from './art/paths';
 
 const GLYPH: Record<TrophyGroup, string> = {
   firsts: 'M32 18l4 9 10 1-7.5 7 2 10L32 40l-8.5 5 2-10L18 28l10-1z',
@@ -13,8 +15,21 @@ const GLYPH: Record<TrophyGroup, string> = {
   family: 'M26 26a4 4 0 1 0 0-.1zM38 26a4 4 0 1 0 0-.1zM18 44c1-6 4-9 8-9s7 3 8 9M30 44c1-6 4-9 8-9s7 3 8 9',
 };
 
-/** A round brass medal, engraved; dull pewter while locked. */
+/**
+ * A trophy's picture: trophies/<id>.png, else its special picture, else trophies/group-<group>.png,
+ * else the drawn medal. Greyed while locked.
+ */
 export function TrophyMedal({ trophy, unlocked, size = 56 }: { trophy: Trophy; unlocked: boolean; size?: number }) {
+  const px = `${size}px`;
+  return (
+    <span class={`medal-art ${unlocked ? 'is-on' : 'is-off'}`} style={{ width: px, height: px }} aria-hidden="true">
+      <ArtSlot paths={trophyChain(trophy)} fallback={<DrawnMedal trophy={trophy} unlocked={unlocked} size={size} />} />
+    </span>
+  );
+}
+
+/** A round brass medal, engraved; dull pewter while locked. */
+export function DrawnMedal({ trophy, unlocked, size = 56 }: { trophy: Trophy; unlocked: boolean; size?: number }) {
   const game = trophy.gameId ? getGame(trophy.gameId) : undefined;
   return (
     <span class={`medal ${unlocked ? 'medal--on' : 'medal--off'}`} style={{ width: `${size}px`, height: `${size}px` }} aria-hidden="true">

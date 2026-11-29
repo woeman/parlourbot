@@ -1,6 +1,5 @@
 import { ROOMS, gamesInRoom, type RoomId } from '@/core/registry';
 import { TopBar } from '@/ui/TopBar';
-import { Podrick } from '@/podrick/Podrick';
 import { getStats, getRating } from '@/core/profiles';
 import { useStore } from '@/core/store';
 import { dataStore } from '@/core/profiles';
@@ -8,20 +7,27 @@ import { settingsStore } from '@/core/settings';
 import { displayRating } from '@/core/ratings';
 import { fmtTime } from '@/ui/format';
 import { ArtImage } from '@/ui/ArtImage';
+import { GameVignette } from '@/ui/art/Art';
+import { StaffPortrait } from '@/ui/art/StaffPortrait';
+import { ROOM_HOST, STAFF } from '@/ui/art/paths';
 
 export function Room({ room }: { room: string }) {
   const def = ROOMS.find((r) => r.id === room) ?? ROOMS[0];
   const data = useStore(dataStore);
   const quiet = useStore(settingsStore).chattiness === 'quiet';
   const games = gamesInRoom(def.id as RoomId);
+  const host = STAFF[ROOM_HOST[def.id]];
   return (
     <div class="screen screen--room" data-room={def.id}>
       <ArtImage src={`art/rooms/${def.id}.jpg`} class="room-backdrop" />
       <TopBar title={def.name} backTo="" />
       <main class="content">
-        <div class="podrick-says">
-          <Podrick pose="point" size={88} />
-          <div class="bubble">{quiet ? def.tagline + '.' : def.podrickLine}</div>
+        <div class="podrick-says host-says">
+          <span class="host-says__who">
+            <StaffPortrait id={host.id} pose="greet" size={76} />
+            <span class="host-says__name">{host.name}</span>
+          </span>
+          <div class="bubble">{quiet ? def.tagline + '.' : host.line}</div>
         </div>
         <ul class="game-grid" aria-label={`Games in ${def.name}`}>
           {games.map((g) => {
@@ -35,7 +41,7 @@ export function Room({ room }: { room: string }) {
                 : g.tagline;
             const inner = (
               <>
-                <span class="game-tile__icon" aria-hidden="true" dangerouslySetInnerHTML={{ __html: `<svg viewBox="0 0 64 64">${g.icon}</svg>` }} />
+                <span class="game-tile__icon" aria-hidden="true"><GameVignette game={g} /></span>
                 <strong>{g.name}</strong>
                 <small>{line}</small>
                 {!ready && <span class="game-tile__soon">Soon</span>}

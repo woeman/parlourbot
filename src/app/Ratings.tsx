@@ -3,6 +3,9 @@ import { TopBar } from '@/ui/TopBar';
 import { Podrick } from '@/podrick/Podrick';
 import { Segmented } from '@/ui/Segmented';
 import { eloExpected, eloUpdate } from '@/core/ratings';
+import { Plate } from '@/ui/art/Art';
+import { Divider } from '@/ui/art/Ornaments';
+import { EloDiagram, GlickoDiagram } from '@/ui/art/RatingPlates';
 
 export function Ratings() {
   return (
@@ -10,7 +13,7 @@ export function Ratings() {
       <TopBar title="How ratings work" backTo="" />
       <main class="content content--narrow">
         <div class="podrick-says">
-          <Podrick pose="think" size={96} />
+          <Podrick pose="teach" size={96} />
           <div class="bubble">
             Ratings: your whole ability as one number. Brutal. Allow me to explain.
           </div>
@@ -18,6 +21,7 @@ export function Ratings() {
 
         <article class="panel prose">
           <h2>Elo: the clever idea</h2>
+          <Plate id="ratings-elo" class="plate--side" alt="Arpad Elo's idea, engraved" caption="Expected score by rating difference" fallback={<EloDiagram />} />
           <p>
             Every player has a rating. Before a game, the difference between two ratings predicts the result. On Elo's scale,
             a player rated 400 points higher is expected to score about ten times as much as their opponent.
@@ -43,7 +47,9 @@ export function Ratings() {
             Chess Federation adopted it in 1960, replacing Kenneth Harkness's earlier system, now remembered mainly for being replaced. The world chess federation, FIDE, followed in 1970.
           </p>
 
+          <Divider />
           <h2>Glicko: how sure are we?</h2>
+          <Plate id="ratings-glicko" class="plate--side" alt="Rating deviation, engraved" caption="One rating, held with more or less certainty" fallback={<GlickoDiagram />} />
           <p>
             In 1995 the statistician Mark Glickman added a second number, the <em>rating deviation</em> (RD). It says how
             reliable a rating is. A newcomer starts with a large RD, so their rating moves quickly; it shrinks as they
@@ -58,7 +64,9 @@ export function Ratings() {
             online games and even in sports rankings.
           </p>
 
+          <Divider />
           <h2>How Parlour Bot does it</h2>
+          <Plate id="ratings-bots" class="plate--side" alt="The club members, waiting" />
           <p>
             In rated games you play against club members whose strength is known and, sadly, fixed. Each player starts at
             1500 with a wide RD of 350, and after every game Podrick updates your rating with Glicko-2. While your RD

@@ -4,6 +4,10 @@ import { activeIdStore, dataStore, profilesStore, readData, type ProfileData } f
 import { dailyDifficulty, dailyGames, didDaily, familyDailyStreak, personalDailyStreak, weekLedger } from '@/core/daily';
 import { todayKey } from '@/core/rng';
 import { Avatar } from '@/ui/Avatar';
+import { GameVignette } from '@/ui/art/Art';
+import { WaxSeal } from '@/ui/art/Ornaments';
+import { useArtChain } from '@/ui/art/probe';
+import { scenePath } from '@/ui/art/paths';
 
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
@@ -16,6 +20,7 @@ export function TodayPanel() {
   const datas: { id: string; data: ProfileData }[] = profiles.map((p) => ({ id: p.id, data: p.id === active ? activeData : readData(p.id) }));
   const byId = new Map(datas.map((x) => [x.id, x.data]));
   const games = dailyGames(allGames());
+  const scene = useArtChain([scenePath('today')]);
   if (!games.length) return null;
   const mine = active ? byId.get(active) : undefined;
   const myStreak = mine ? personalDailyStreak(mine, today) : 0;
@@ -26,12 +31,16 @@ export function TodayPanel() {
 
   return (
     <section class="panel today" aria-labelledby="today-h">
-      <header class="today__head">
+      <header class={`today__head ${scene ? 'has-scene' : ''}`}>
+        {scene && <img class="today__scene" src={scene} alt="" aria-hidden="true" />}
         <div>
           <h2 id="today-h">Today’s papers</h2>
           <span class="muted small">{dateLabel} · one puzzle each, the same for the whole house</span>
         </div>
-        <span class="today__count" aria-label={`${doneCount} of ${games.length} done`}>{doneCount}/{games.length}</span>
+        <span class={`today__count-wrap ${doneCount === games.length ? 'is-sealed' : ''}`}>
+          {doneCount === games.length && <WaxSeal size={58} />}
+          <span class="today__count" aria-label={`${doneCount} of ${games.length} done`}>{doneCount}/{games.length}</span>
+        </span>
       </header>
       <ul class="today__list">
         {games.map((g) => {
@@ -43,7 +52,7 @@ export function TodayPanel() {
           return (
             <li class={`today__item ${meDone ? 'is-done' : ''}`}>
               <a class="today__link" href={href} aria-label={`${g.name} daily${dl ? `, ${dl}` : ''}${meDone ? ', done' : ''}`}>
-                <span class="today__icon" aria-hidden="true" dangerouslySetInnerHTML={{ __html: `<svg viewBox="0 0 64 64">${g.icon}</svg>` }} />
+                <span class="today__icon" aria-hidden="true"><GameVignette game={g} /></span>
                 <span class="today__name">
                   <strong>{g.name}</strong>
                   <span class="muted small">{meDone ? 'Done. Tomorrow, another.' : dl ? `Today: ${dl}` : 'Today’s word'}</span>

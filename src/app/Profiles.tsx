@@ -4,6 +4,8 @@ import { profilesStore, activeIdStore, createProfile, switchProfile, deleteProfi
 import { TopBar } from '@/ui/TopBar';
 import { Avatar } from '@/ui/Avatar';
 import { Podrick } from '@/podrick/Podrick';
+import { Scene } from '@/ui/art/Art';
+import { scenePath } from '@/ui/art/paths';
 import { Modal } from '@/ui/Modal';
 import { say } from '@/podrick/speech';
 import { go } from './router';
@@ -42,6 +44,7 @@ export function Profiles({ firstRun = false }: { firstRun?: boolean }) {
       <div class="screen">
         <TopBar title="Parlour Bot" hideProfile />
         <main class="content content--narrow">
+          <Scene paths={[scenePath('welcome'), scenePath('splash')]} class="welcome-scene" label="The house on the hill, in the rain" />
           <div class="welcome">
             <Podrick pose="wave" size={150} />
             <div class="bubble welcome__bubble">

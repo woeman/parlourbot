@@ -3,6 +3,7 @@ import { TopBar } from '@/ui/TopBar';
 import { Segmented } from '@/ui/Segmented';
 import { Avatar } from '@/ui/Avatar';
 import { Podrick } from '@/podrick/Podrick';
+import { Scene, GameVignette } from '@/ui/art/Art';
 import { useStore } from '@/core/store';
 import { ROOMS, allGames, type GameDef } from '@/core/registry';
 import {
@@ -82,13 +83,15 @@ function PlayerStats({ profile, data }: { profile: Profile; data: ProfileData })
   const ids = Object.keys(data.games).filter((g) => data.games[g]?.played);
   if (!ids.length) {
     return (
-      <div class="podrick-says">
-        <Podrick pose="sleep" size={96} />
-        <div class="bubble">
-          {profile.name}'s ledger is blank. Restful. Finish a game and I shall record it, win or otherwise.
-          <div class="bubble__actions"><button class="btn btn--small btn--primary" onClick={() => go('')}>Choose a game</button></div>
+      <Scene id="empty-stats" class="empty-scene">
+        <div class="podrick-says">
+          <Podrick pose="peek" size={96} />
+          <div class="bubble">
+            {profile.name}'s ledger is blank. Restful. Finish a game and I shall record it, win or otherwise.
+            <div class="bubble__actions"><button class="btn btn--small btn--primary" onClick={() => go('')}>Choose a game</button></div>
+          </div>
         </div>
-      </div>
+      </Scene>
     );
   }
   let played = 0, won = 0, bestStreak = 0;
@@ -157,7 +160,7 @@ function GameCard({ def, data }: { def: GameDef; data: ProfileData }) {
   return (
     <article class="stat-card">
       <header>
-        <span class="stat-card__icon" aria-hidden="true" dangerouslySetInnerHTML={{ __html: `<svg viewBox="0 0 64 64">${def.icon}</svg>` }} />
+        <span class="stat-card__icon" aria-hidden="true"><GameVignette game={def} /></span>
         <h3>{def.name}</h3>
       </header>
       <dl class="kv">
@@ -244,10 +247,12 @@ function FamilyTable({ profiles }: { profiles: Profile[] }) {
   }
   if (!sel) {
     return (
-      <div class="podrick-says">
-        <Podrick pose="sleep" size={96} />
-        <div class="bubble">No one has finished a game yet. The candles are burning down. No pressure.</div>
-      </div>
+      <Scene id="empty-stats" class="empty-scene">
+        <div class="podrick-says">
+          <Podrick pose="peek" size={96} />
+          <div class="bubble">No one has finished a game yet. The candles are burning down. No pressure.</div>
+        </div>
+      </Scene>
     );
   }
   const rows = all.map(({ p, d }) => ({ p, s: statsOf(d, sel.id), r: d.ratings?.[sel.id] }));

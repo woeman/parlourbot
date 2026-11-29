@@ -16,6 +16,9 @@ import { Almanac } from './extras/Almanac';
 import { Tournament } from './extras/Tournament';
 import { Wardrobe } from './extras/Wardrobe';
 import { Podrick, PODRICK_POSES } from '@/podrick/Podrick';
+import { Splash } from '@/ui/art/Splash';
+
+const startedAtHome = !location.hash || location.hash === '#' || location.hash === '#/';
 
 /** Dev-only: every pose at several sizes, at #/dev/podrick */
 function PodrickGallery() {
@@ -25,7 +28,7 @@ function PodrickGallery() {
         <div style={{ textAlign: 'center' }}>
           <Podrick pose={p} size={150} animate={false} />
           <div style={{ display: 'flex', gap: '6px', alignItems: 'flex-end', justifyContent: 'center' }}>
-            <Podrick pose={p} size={90} animate={false} /><Podrick pose={p} size={60} animate={false} />
+            <Podrick pose={p} size={90} animate={false} /><Podrick pose={p} size={90} animate={false} useArt={false} />
           </div>
           <small>{p}</small>
         </div>
@@ -59,6 +62,7 @@ export function App() {
   return (
     <>
       {page}
+      <Splash atHome={startedAtHome} />
       <PodrickDock />
       <TrophyToasts />
     </>

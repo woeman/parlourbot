@@ -149,10 +149,10 @@ export function mood(input: MoodInput = {}): Mood {
   if (away === null) return { greet, line: pick(FIRST_VISIT_LINES, rng), pose: 'bow', reason: 'first' };
   if (away != null && away >= 14) return { greet, line: pick(LONG_ABSENCE_LINES, rng), pose: 'wave', reason: 'long-absence' };
   if (away != null && away >= 4) return { greet, line: pick(ABSENCE_LINES, rng), pose: 'wave', reason: 'absence' };
-  if ((input.losingRun ?? 0) >= 3) return { greet, line: pick(LOSING_LINES, rng), pose: 'think', reason: 'losing' };
-  if (band === 'late') return { greet, line: hour >= 23 || rng() < 0.4 ? 'Go to bed.' : pick(TIME_LINES.late, rng), pose: 'sleep', reason: 'late' };
-  if (band === 'small-hours') return { greet, line: pick(TIME_LINES['small-hours'], rng), pose: 'sleep', reason: 'small-hours' };
-  if (band === 'dawn') return { greet, line: pick(TIME_LINES.dawn, rng), pose: 'idle', reason: 'dawn' };
+  if ((input.losingRun ?? 0) >= 3) return { greet, line: pick(LOSING_LINES, rng), pose: (input.losingRun ?? 0) >= 5 ? 'weep' : 'sigh', reason: 'losing' };
+  if (band === 'late') return { greet, line: hour >= 23 || rng() < 0.4 ? 'Go to bed.' : pick(TIME_LINES.late, rng), pose: 'candle', reason: 'late' };
+  if (band === 'small-hours') return { greet, line: pick(TIME_LINES['small-hours'], rng), pose: 'candle', reason: 'small-hours' };
+  if (band === 'dawn') return { greet, line: pick(TIME_LINES.dawn, rng), pose: 'tea', reason: 'dawn' };
   const r = rng();
   if (r < 0.3) return { greet, line: pick(DAY_LINES[now.getDay()], rng), pose: 'bow', reason: 'day' };
   if (r < 0.6) return { greet, line: weatherLine(todayKey(now)), pose: 'idle', reason: 'weather' };

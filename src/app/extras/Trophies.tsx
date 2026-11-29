@@ -9,6 +9,7 @@ import { Avatar } from '@/ui/Avatar';
 import { Segmented } from '@/ui/Segmented';
 import { TrophyMedal } from '@/ui/TrophyMedal';
 import { Podrick } from '@/podrick/Podrick';
+import { Scene } from '@/ui/art/Art';
 
 type Filter = 'all' | 'won' | 'locked';
 
@@ -34,10 +35,19 @@ export function Trophies() {
     <div class="screen">
       <TopBar title="Trophy cabinet" backTo="" />
       <main class="content content--narrow">
-        <div class="podrick-says">
-          <Podrick pose={n ? 'bow' : 'sleep'} size={88} />
-          <div class="bubble">{line}</div>
-        </div>
+        {n ? (
+          <div class="podrick-says">
+            <Podrick pose="trophy" size={88} />
+            <div class="bubble">{line}</div>
+          </div>
+        ) : (
+          <Scene id="empty-trophies" class="empty-scene">
+            <div class="podrick-says">
+              <Podrick pose="peek" size={88} />
+              <div class="bubble">{line}</div>
+            </div>
+          </Scene>
+        )}
         {profiles.length > 1 && (
           <div class="who-row" role="group" aria-label="Choose player">
             {profiles.map((x) => (

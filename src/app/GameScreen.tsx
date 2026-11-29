@@ -16,6 +16,14 @@ import { go } from './router';
 import { settingsStore } from '@/core/settings';
 import { recordHeadToHead } from '@/core/h2h';
 import { todayKey } from '@/core/rng';
+import type { Outcome, ResultInput } from '@/core/profiles';
+import { dataStore } from '@/core/profiles';
+import { currentLosingRun } from '@/core/achievements';
+import { Scene, VignetteIfAny } from '@/ui/art/Art';
+import { StaffPortrait } from '@/ui/art/StaffPortrait';
+import { Banner, Corners } from '@/ui/art/Ornaments';
+import { STAFF, botFromResult, staffForBot } from '@/ui/art/paths';
+import { gamePose, resultPose, resultScene } from '@/ui/art/moments';
 
 interface ResultState {
   title: string;
@@ -23,6 +31,8 @@ interface ResultState {
   summary?: ResultSummary;
   pose?: PodrickPose;
   actions?: { label: string; primary?: boolean; onClick: () => void }[];
+  outcome?: 'win' | 'loss' | 'draw';
+  bot?: string;
 }
 
 export function GameScreen({ gameId, startTutorial, daily = false }: { gameId: string; startTutorial?: boolean; daily?: boolean }) {
@@ -34,6 +44,8 @@ export function GameScreen({ gameId, startTutorial, daily = false }: { gameId: s
   const [toolbar, setToolbar] = useState<ComponentChildren>(null);
   const [result, setResult] = useState<ResultState | null>(null);
   const hintFn = useRef<(() => string | null) | null>(null);
+  /** the last result recorded, so the result dialog knows the outcome and the opponent */
+  const lastRecord = useRef<ResultInput | null>(null);
   const profileId = useStore(activeIdStore);
 
   useEffect(() => {
@@ -46,7 +58,8 @@ export function GameScreen({ gameId, startTutorial, daily = false }: { gameId: s
     if (!mod || tutorial) return;
     const key = `tut:${gameId}`;
     if (!getFlag(key)) {
-      say(`${def!.name}. Shall I show you how to play? One minute. You won't get it back.`, 'wave', {
+      const gp = gamePose(def!);
+      say(`${def!.name}. Shall I show you how to play? One minute. You won't get it back.`, gp === 'idle' ? 'read' : gp, {
         actions: [
           { label: 'No thanks', onClick: () => { setFlag(key); hush(); } },
           { label: 'Show me how', primary: true, onClick: () => beginTutorial() },
@@ -72,10 +85,12 @@ export function GameScreen({ gameId, startTutorial, daily = false }: { gameId: s
         if (tutorial) return;
         // "Quiet" Podrick only speaks when it matters (hints and results still come through).
         if (settingsStore.get().chattiness === 'quiet' && !opts?.important) return;
-        say(text, pose, opts);
+        // unposed chatter wears the room's working pose (pencil for puzzles, cards for the card table...)
+        const gp = gamePose(def);
+        say(text, pose ?? (gp === 'idle' ? undefined : gp), opts);
       },
       daily: daily && !tutorial,
-      record: (r) => (tutorial ? { newBestTime: false, newBestScore: false, streak: 0 }
+      record: (r) => (lastRecord.current = r, tutorial ? { newBestTime: false, newBestScore: false, streak: 0 }
         : recordResult(gameId, daily && !def.daily && !r.daily && r.outcome !== 'abandon' ? { ...r, daily: todayKey() } : r)),
       recordHeadToHead: (r) => { if (!tutorial) recordHeadToHead(gameId, r); },
       showResult: (o) => setResult(o),
@@ -100,14 +115,15 @@ export function GameScreen({ gameId, startTutorial, daily = false }: { gameId: s
       return;
     }
     const t = hintFn.current?.();
-    if (t) say(t, 'think');
-    else if (!hintFn.current) say('No hints for this one. You are on your own. As are we all.', 'think');
+    if (t) say(t, 'magnify');
+    else if (!hintFn.current) say('No hints for this one. You are on your own. As are we all.', 'sigh');
   };
 
   return (
     <div class="screen" data-room={def.room}>
       <TopBar
         title={daily && !tutorial ? `${def.name}: daily` : def.name}
+        lead={<VignetteIfAny gameId={def.id} class="topbar__vignette" />}
         backTo={`room/${def.room}`}
         right={
           <>
@@ -119,7 +135,12 @@ export function GameScreen({ gameId, startTutorial, daily = false }: { gameId: s
       <main class="content">
         {toolbar && <div class="gamebar">{toolbar}</div>}
         {err && <p>Sorry, this game would not load. It is sulking. ({err})</p>}
-        {!mod && !err && <p class="center" style={{ opacity: 0.7 }}>Setting up the table. Dusting it, too…</p>}
+        {!mod && !err && (
+          <Scene id="loading" class="loading-scene">
+            <Podrick pose="tea" size={96} label="" />
+            <p class="center scene__caption">Setting up the table. Dusting it, too…</p>
+          </Scene>
+        )}
         {Game && ctx && <Game key={`${mountKey}-${profileId}`} ctx={ctx} />}
         {/* room for Podrick's bubble so it never covers the last row */}
         <div style={{ height: '120px' }} />
@@ -138,19 +159,49 @@ export function GameScreen({ gameId, startTutorial, daily = false }: { gameId: s
         />
       )}
       {result && (
-        <Modal onClose={() => setResult(null)} label={result.title}>
-          <div class="modal__podrick"><Podrick pose={result.pose ?? 'cheer'} size={110} /></div>
-          <h2>{result.title}</h2>
-          {result.body && <p class="center">{result.body}</p>}
-          {result.summary && <SummaryLines s={result.summary} />}
-          <div class="modal__actions">
-            {(result.actions ?? [{ label: 'Close', primary: true, onClick: () => setResult(null) }]).map((a) => (
-              <button class={`btn ${a.primary ? 'btn--primary' : ''}`} onClick={() => { setResult(null); a.onClick(); }}>{a.label}</button>
-            ))}
-          </div>
-        </Modal>
+        <ResultDialog result={result} last={lastRecord.current} gameId={gameId}
+          onClose={() => { lastRecord.current = null; setResult(null); }} />
       )}
     </div>
+  );
+}
+
+function ResultDialog({ result, last, gameId, onClose }: { result: ResultState; last: ResultInput | null; gameId: string; onClose: () => void }) {
+  const def = getGame(gameId);
+  const data = useStore(dataStore);
+  // a resignation is recorded as 'abandon', and counts as a loss
+  const outcome: Outcome | undefined = result.outcome ?? (last?.outcome === 'abandon' ? 'loss' : last?.outcome);
+  const bot = result.bot ? def?.bots?.find((b) => b.id === result.bot) ?? null : botFromResult(def, last);
+  const staff = staffForBot(bot);
+  const pose = resultPose({ requested: result.pose, outcome, summary: result.summary, losingRun: currentLosingRun(data.log ?? []) });
+  const scene = resultScene(outcome, result.summary);
+  const record = !!(result.summary?.newBestTime || result.summary?.newBestScore);
+  const cast = (
+    <div class="result-stage__cast">
+      <Podrick pose={pose} size={110} />
+      {staff && (
+        <span class="result-stage__vs">
+          <StaffPortrait id={staff} size={84} pose={outcome === 'win' ? 'lose' : outcome === 'loss' ? 'win' : 'idle'} />
+          <span>{STAFF[staff].name}</span>
+        </span>
+      )}
+    </div>
+  );
+  const close = () => onClose();
+  return (
+    <Modal onClose={close} label={result.title}>
+      <Corners />
+      {scene ? <Scene id={scene} class="result-stage modal__podrick">{cast}</Scene> : <div class="modal__podrick result-stage">{cast}</div>}
+      {record && <div class="result-record"><Banner>A new record</Banner></div>}
+      <h2>{result.title}</h2>
+      {result.body && <p class="center">{result.body}</p>}
+      {result.summary && <SummaryLines s={result.summary} />}
+      <div class="modal__actions">
+        {(result.actions ?? [{ label: 'Close', primary: true, onClick: () => {} }]).map((a) => (
+          <button class={`btn ${a.primary ? 'btn--primary' : ''}`} onClick={() => { close(); a.onClick(); }}>{a.label}</button>
+        ))}
+      </div>
+    </Modal>
   );
 }
 
@@ -173,7 +224,7 @@ function Missing() {
     <div class="screen">
       <TopBar title="Not found" backTo="" />
       <main class="content center">
-        <Podrick pose="oops" size={120} />
+        <Podrick pose="peek" size={120} />
         <p>I searched every cupboard and behind the piano. That game is not here. Possibly it never was.</p>
         <button class="btn btn--primary" onClick={() => go('')}>Back to the hall</button>
       </main>

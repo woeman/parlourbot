@@ -5,6 +5,7 @@ import { profilesStore } from '@/core/profiles';
 import { go } from '@/app/router';
 import { playSound } from './sound';
 import { TrophyMedal } from './TrophyMedal';
+import { Podrick } from '@/podrick/Podrick';
 
 /** Little brass plaques that slide in when someone unlocks a trophy. Mounted once in App. */
 export function TrophyToasts() {
@@ -26,12 +27,13 @@ function Toast({ t }: { t: TrophyToast }) {
   }, [t.id]);
   return (
     <button class="trophy-toast" onClick={() => { dismissToast(t.id); go('trophies'); }} aria-label={`Trophy unlocked${who ? ` for ${who.name}` : ''}: ${t.trophy.title}. ${t.trophy.line}`}>
-      <TrophyMedal trophy={t.trophy} unlocked size={44} />
+      <Podrick pose="trophy" size={52} label="" animate={false} />
       <span class="trophy-toast__text">
         <span class="trophy-toast__kicker">Trophy{who ? ` for ${who.name}` : ''}{t.more ? ` (+${t.more} more)` : ''}</span>
         <strong>{t.trophy.title}</strong>
         <span class="trophy-toast__line">{t.trophy.line}</span>
       </span>
+      <TrophyMedal trophy={t.trophy} unlocked size={48} />
     </button>
   );
 }

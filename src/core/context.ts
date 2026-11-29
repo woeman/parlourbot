@@ -23,6 +23,10 @@ export interface GameContext {
     summary?: ResultSummary;
     pose?: PodrickPose;
     actions?: { label: string; primary?: boolean; onClick: () => void }[];
+    /** optional: how it went for the player. Defaults to the outcome of the last ctx.record call. */
+    outcome?: 'win' | 'loss' | 'draw';
+    /** optional: the bot level id that was played. Defaults to the bot named by the last ctx.record call. */
+    bot?: string;
   }): void;
   /** Register what the hint button does. Return text for Podrick to say, or null if the game handled it. */
   setHint(fn: (() => string | null) | null): void;

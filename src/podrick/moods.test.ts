@@ -13,7 +13,7 @@ describe('Podrick moods', () => {
     expect(timeBand(3)).toBe('small-hours');
     expect(timeBand(6)).toBe('dawn');
     expect(timeBand(23)).toBe('late');
-    expect(mood({ now: at('2026-11-29T23:30:00'), daysAway: 0 })).toMatchObject({ line: 'Go to bed.', reason: 'late', pose: 'sleep' });
+    expect(mood({ now: at('2026-11-29T23:30:00'), daysAway: 0 })).toMatchObject({ line: 'Go to bed.', reason: 'late', pose: 'candle' });
     expect(mood({ now: at('2026-11-29T06:30:00'), daysAway: 0 }).reason).toBe('dawn');
   });
   it('notices absence and losing streaks before anything else', () => {

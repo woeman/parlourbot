@@ -7,8 +7,10 @@ import { Avatar } from './Avatar';
 import { AmbienceButton } from './AmbienceButton';
 import { settingsStore } from '@/core/settings';
 
-export function TopBar({ title, backTo, right, hideProfile = false, ambience }: {
+export function TopBar({ title, backTo, right, hideProfile = false, ambience, lead }: {
   title: string;
+  /** small picture before the title (e.g. a game's vignette) */
+  lead?: ComponentChildren;
   backTo?: string;
   right?: ComponentChildren;
   /** hide the player chip (first-run screen) */
@@ -29,6 +31,7 @@ export function TopBar({ title, backTo, right, hideProfile = false, ambience }: 
         ) : (
           <span class="topbar__spacer" aria-hidden="true" />
         )}
+        {lead}
         <h1 class="topbar__title">{title}</h1>
         {right}
         {showAmb && <AmbienceButton />}

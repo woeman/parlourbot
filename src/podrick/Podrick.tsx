@@ -1,20 +1,9 @@
 import { useId, useState } from 'preact/hooks';
 
-export type PodrickPose = 'idle' | 'wave' | 'point' | 'think' | 'cheer' | 'oops' | 'bow' | 'sleep';
-export const PODRICK_POSES: PodrickPose[] = ['idle', 'wave', 'point', 'think', 'cheer', 'oops', 'bow', 'sleep'];
+import { PODRICK_POSES, SVG_POSE, podrickArtPath, standinChain, type OriginalPose, type PodrickPose } from './poses';
+import { artStatus, markArt } from '@/ui/art/probe';
 
-/** Supplied artwork goes in public/art/podrick/<pose>.png (transparent background). */
-const ART_BASE = 'art/podrick/';
-const missingArt = new Set<string>();
-/** If a pose's own art is missing, borrow the closest supplied pose before falling back to idle. */
-const ART_STANDIN: Partial<Record<PodrickPose, PodrickPose[]>> = {
-  wave: ['point'],
-  bow: ['point'],
-  think: ['idle'],
-  cheer: ['point'],
-  oops: ['idle'],
-  sleep: ['idle'],
-};
+export { PODRICK_POSES, type PodrickPose };
 
 interface Props {
   pose?: PodrickPose;
@@ -29,23 +18,25 @@ interface Props {
 }
 
 export function Podrick({ pose = 'idle', size = 96, class: cls = '', useArt = true, animate = true, label = 'Podrick the pigeon' }: Props) {
-  // Try the pose's own art, then the idle art (so supplied art stays consistent), then the drawn placeholder.
-  const pick = () => [pose, ...(ART_STANDIN[pose] ?? []), 'idle'].find((p) => !missingArt.has(p)) ?? null;
+  // Try the pose's own art, then its stand-ins (ending at idle), then the drawn placeholder.
+  const pick = () => standinChain(pose).find((p) => artStatus(podrickArtPath(p)) !== 'missing') ?? null;
   const [, bump] = useState(0);
   const src = useArt ? pick() : null;
   if (src) {
+    const path = podrickArtPath(src);
     return (
       <img
         key={src}
-        class={`podrick podrick--art ${animate ? 'podrick--anim' : ''} ${cls}`}
-        src={`${ART_BASE}${src}.png`}
+        class={`podrick podrick--art podrick--${pose} ${animate ? 'podrick--anim' : ''} ${cls}`}
+        src={path}
         width={size}
         height={Math.round(size * 1.1)}
         alt={label}
         aria-hidden={label ? undefined : true}
         style={{ objectFit: 'contain' }}
+        onLoad={() => markArt(path, 'ok')}
         onError={() => {
-          missingArt.add(src);
+          markArt(path, 'missing');
           bump((n) => n + 1);
         }}
       />
@@ -67,7 +58,7 @@ interface PoseDef {
   /** draw the right wing in front of the head (chin-stroking) */
   rightInFront?: boolean;
 }
-const POSES: Record<PodrickPose, PoseDef> = {
+const POSES: Record<OriginalPose, PoseDef> = {
   idle: { left: 6, right: 6, headTilt: 0, headY: 0, lean: 0, expr: 'neutral' },
   wave: { left: 6, right: 140, headTilt: -6, headY: 0, lean: 0, expr: 'happy' },
   point: { left: 6, right: 92, headTilt: 7, headY: 0, lean: 2, expr: 'neutral' },
@@ -90,11 +81,12 @@ export function PodrickSvg({ pose = 'idle', size = 96, class: cls = '', animate 
   const uid = 'pd' + useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const id = (n: string) => `${uid}-${n}`;
   const url = (n: string) => `url(#${id(n)})`;
-  const p = POSES[pose] ?? POSES.idle;
+  const base = SVG_POSE[pose] ?? 'idle';
+  const p = POSES[base];
   const ink = { stroke: INK, 'stroke-width': 2.4, 'stroke-linejoin': 'round' as const, 'stroke-linecap': 'round' as const };
   return (
     <svg
-      class={`podrick podrick--svg podrick--${pose} ${animate ? 'podrick--anim' : ''} ${cls}`}
+      class={`podrick podrick--svg podrick--${pose} podrick--as-${base} ${animate ? 'podrick--anim' : ''} ${cls}`}
       width={size}
       height={Math.round(size * 1.1)}
       viewBox="0 0 200 220"
@@ -215,26 +207,27 @@ export function PodrickSvg({ pose = 'idle', size = 96, class: cls = '', animate 
 
           {p.rightInFront && <Wing side="right" angle={p.right} fill={url('wing')} />}
           {/* pose extras */}
-          {pose === 'cheer' && (
+          {base === 'cheer' && (
             <g fill="#c8b06a" stroke={INK} stroke-width="1">
               <Sparkle x={28} y={52} s={0.9} />
               <Sparkle x={172} y={44} s={0.7} />
             </g>
           )}
-          {pose === 'think' && (
+          {base === 'think' && (
             <g fill="#ddd6c8" stroke={INK} stroke-width="1.4">
               <circle cx="150" cy="30" r="4" />
               <circle cx="162" cy="17" r="6" />
             </g>
           )}
-          {pose === 'oops' && <path d="M148 40 q6 9 0 13 q-6 -4 0 -13 Z" fill="#9db4bf" stroke={INK} stroke-width="1.2" />}
-          {pose === 'sleep' && (
+          {base === 'oops' && <path d="M148 40 q6 9 0 13 q-6 -4 0 -13 Z" fill="#9db4bf" stroke={INK} stroke-width="1.2" />}
+          {base === 'sleep' && (
             <g class="podrick__z" font-family="Georgia, serif" font-style="italic" font-weight="700" fill="#5d564f">
               <text x="146" y="34" font-size="22">z</text>
               <text x="164" y="16" font-size="15">z</text>
             </g>
           )}
-          {pose === 'wave' && (
+          <PoseProp pose={pose} />
+          {base === 'wave' && (
             <path d="M178 54 q8 8 4 20 M186 46 q10 12 4 30" stroke="#8c7b5c" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.8" />
           )}
         </g>
@@ -304,4 +297,121 @@ function Eyes({ expr }: { expr: Expr }) {
       </g>
     </g>
   );
+}
+
+/** Small props that tell the new poses apart while the drawn Podrick stands in for them. */
+function PoseProp({ pose }: { pose: PodrickPose }) {
+  const s = { stroke: INK, 'stroke-width': 1.4, 'stroke-linejoin': 'round' as const };
+  switch (pose) {
+    case 'tea':
+      return (
+        <g {...s}>
+          <ellipse cx="36" cy="190" rx="20" ry="5" fill="#ece3cf" />
+          <path d="M24 172 h24 q0 16 -12 17 q-12 -1 -12 -17 Z" fill="#ece3cf" />
+          <path d="M48 176 q8 0 6 7 q-2 4 -8 3" fill="none" />
+          <path d="M30 166 q-4 -6 2 -12 M40 166 q-4 -6 2 -12" stroke="#8c7b5c" fill="none" opacity="0.7" />
+        </g>
+      );
+    case 'umbrella':
+      return (
+        <g {...s}>
+          <path d="M160 40 V150 q0 10 -9 9" fill="none" stroke-width="2.4" />
+          <path d="M114 44 Q160 -20 198 44 Q188 37 179 44 Q170 37 160 44 Q150 37 141 44 Q132 37 123 44 Q118 41 114 44 Z" fill="#2f2b2e" />
+          <path d="M158 12 V5" stroke-width="2" />
+          <g stroke="#7d93a0" stroke-width="1.3" opacity="0.6"><path d="M24 60 l-4 10 M14 96 l-4 10 M188 62 l-4 10 M192 102 l-4 10" /></g>
+        </g>
+      );
+    case 'candle':
+      return (
+        <g {...s}>
+          <circle cx="34" cy="150" r="20" fill="#f1c46a" opacity="0.18" stroke="none" />
+          <path d="M22 204 h24 l-4 -6 h-16 Z" fill="#9b8248" />
+          <rect x="29" y="160" width="10" height="38" fill="#ece3cf" />
+          <path d="M34 160 v-4" />
+          <path d="M34 140 q6 8 0 14 q-6 -6 0 -14 Z" fill="#e8a84a" stroke="#9a5a1e" />
+        </g>
+      );
+    case 'magnify':
+      return (
+        <g {...s}>
+          <path d="M172 186 L190 206" stroke-width="5" stroke="#5a3a26" stroke-linecap="round" />
+          <circle cx="162" cy="174" r="16" fill="rgba(200,215,215,0.35)" stroke="#9b8248" stroke-width="4" />
+          <circle cx="162" cy="174" r="18" fill="none" stroke-width="1" />
+        </g>
+      );
+    case 'pencil':
+      return (
+        <g {...s}>
+          <path d="M150 204 L186 150 L194 155 L158 209 Z" fill="#c9a24a" />
+          <path d="M150 204 L158 209 L148 214 Z" fill="#ece3cf" />
+          <path d="M186 150 L194 155 L197 150 L190 145 Z" fill="#b98080" />
+        </g>
+      );
+    case 'party':
+      return (
+        <g {...s}>
+          <path d="M84 30 L104 6 L120 26 Q102 34 84 30 Z" fill="#7b3940" />
+          <path d="M92 22 L113 17 M98 14 L108 11" stroke="#c8b06a" stroke-width="2.4" />
+          <circle cx="104" cy="6" r="4" fill="#c8b06a" />
+          <g stroke="none"><rect x="24" y="40" width="5" height="3" fill="#7b3940" transform="rotate(30 26 41)" /><rect x="170" y="70" width="5" height="3" fill="#34584a" transform="rotate(-20 172 71)" /><rect x="160" y="30" width="5" height="3" fill="#c8b06a" /></g>
+        </g>
+      );
+    case 'weep':
+      return (
+        <g fill="#9db4bf" stroke={INK} stroke-width="1">
+          <path d="M74 84 q4 8 0 11 q-4 -3 0 -11 Z" />
+          <path d="M126 86 q4 8 0 11 q-4 -3 0 -11 Z" />
+          <path d="M70 104 q4 7 0 10 q-4 -3 0 -10 Z" />
+        </g>
+      );
+    case 'trophy':
+      return (
+        <g {...s}>
+          <path d="M150 156 h28 q0 22 -14 24 q-14 -2 -14 -24 Z" fill="#c8b06a" />
+          <path d="M150 160 q-8 0 -6 8 q2 5 8 5 M178 160 q8 0 6 8 q-2 5 -8 5" fill="none" />
+          <path d="M160 180 h8 v10 h6 v5 h-20 v-5 h6 Z" fill="#9b8248" />
+        </g>
+      );
+    case 'dice':
+      return (
+        <g {...s}>
+          <rect x="146" y="184" width="22" height="22" rx="4" fill="#ece3cf" transform="rotate(-12 157 195)" />
+          <rect x="170" y="190" width="20" height="20" rx="4" fill="#ece3cf" transform="rotate(10 180 200)" />
+          <g fill={INK} stroke="none"><circle cx="151" cy="192" r="2" /><circle cx="157" cy="195" r="2" /><circle cx="163" cy="198" r="2" /><circle cx="176" cy="196" r="2" /><circle cx="184" cy="204" r="2" /></g>
+        </g>
+      );
+    case 'deal':
+      return (
+        <g {...s} fill="#ece3cf">
+          <rect x="160" y="150" width="20" height="28" rx="3" transform="rotate(-18 170 176)" />
+          <rect x="166" y="148" width="20" height="28" rx="3" />
+          <rect x="172" y="150" width="20" height="28" rx="3" transform="rotate(18 182 176)" />
+          <path d="M180 158 l4 6 l-4 6 l-4 -6 Z" fill="#7b3940" stroke="none" transform="rotate(18 182 176)" />
+        </g>
+      );
+    case 'chess':
+      return (
+        <g {...s} fill="#2e2a28">
+          <circle cx="36" cy="168" r="7" />
+          <path d="M30 176 h12 l3 20 h-18 Z" />
+          <path d="M24 196 h24 v6 h-24 Z" />
+        </g>
+      );
+    case 'read':
+      return (
+        <g {...s}>
+          <path d="M22 186 q14 -8 26 0 v-26 q-12 -8 -26 0 Z" fill="#ece3cf" />
+          <path d="M48 186 q12 -8 24 0 v-26 q-12 -8 -24 0 Z" fill="#e4dac4" />
+          <path d="M27 168 h14 M27 174 h14 M53 168 h14 M53 174 h12" stroke="#8c7b5c" stroke-width="1" />
+        </g>
+      );
+    case 'teach':
+      return <path d="M166 136 L198 98" stroke="#5a3a26" stroke-width="3.4" stroke-linecap="round" />;
+    case 'sigh':
+      return <path d="M128 100 q10 -2 12 6 q8 -2 8 6 q-6 6 -14 2 q-8 2 -8 -6 q-4 -4 2 -8 Z" fill="#e4ddd0" stroke={INK} stroke-width="1" opacity="0.8" />;
+    case 'peek':
+      return <text x="150" y="40" font-family="Georgia, serif" font-size="30" font-weight="700" fill="#5d564f">?</text>;
+    default:
+      return null;
+  }
 }

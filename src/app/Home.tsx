@@ -12,6 +12,9 @@ import { TodayPanel } from './extras/TodayPanel';
 import { HouseDirectory } from './extras/HouseDirectory';
 import { HeroScene, DoorDecor, timeOfDay } from './HomeArt';
 import { go } from './router';
+import { OfflineBanner } from '@/ui/art/OfflineBanner';
+import { isNight } from '@/ui/art/moments';
+import { scenePath } from '@/ui/art/paths';
 
 export function Home() {
   const id = useStore(activeIdStore);
@@ -34,9 +37,12 @@ export function Home() {
         }
       />
       <main class="content">
+        <OfflineBanner />
         <section class="home-hero" aria-label="Welcome">
           <HeroScene time={timeOfDay(hour)} />
-          <ArtImage src="art/home.jpg" class="home-hero__art" />
+          {isNight(hour)
+            ? <ArtImage src={[scenePath('night'), 'art/home.jpg']} class="home-hero__art home-hero__art--night" />
+            : <ArtImage src="art/home.jpg" class="home-hero__art" />}
           <div class="home-hero__shade" />
           <div class="home-hero__front">
             <div class="home-hero__podrick"><Podrick pose={m.pose} size={116} /></div>
