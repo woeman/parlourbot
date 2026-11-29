@@ -5,6 +5,7 @@ import { Podrick } from '@/podrick/Podrick';
 import { HeroPodrick } from '@/podrick/3d/HeroPodrick';
 import { TopBar } from '@/ui/TopBar';
 import { ArtImage } from '@/ui/ArtImage';
+import { LiveMansion } from '@/ui/live/LiveMansion';
 import { IconChart, IconCog, IconTrophy } from '@/ui/icons';
 import { dataStore } from '@/core/profiles';
 import { mood, daysAwayAndMark } from '@/podrick/moods';
@@ -42,7 +43,7 @@ export function Home() {
         <section class="home-hero" aria-label="Welcome">
           <HeroScene time={timeOfDay(hour)} />
           {isNight(hour)
-            ? <ArtImage src={[scenePath('night'), 'art/home.jpg']} class="home-hero__art home-hero__art--night" />
+            ? <LiveMansion src={scenePath('night')} variant="night" class="home-hero__art home-hero__art--night" />
             : <ArtImage src="art/home.jpg" class="home-hero__art" />}
           <div class="home-hero__shade" />
           <div class="home-hero__front">

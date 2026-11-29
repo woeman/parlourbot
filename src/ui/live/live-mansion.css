@@ -18,3 +18,5 @@
 .live-mansion__rain {
   pointer-events: none;
 }
+/* when used as the home hero's backdrop it must stay pinned behind the hero, like the plain picture */
+.live-mansion.home-hero__art { position: absolute; inset: 0; }
