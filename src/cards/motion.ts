@@ -16,8 +16,8 @@
  *
  * 2) bounceCascade(elements, opts): the classic end-of-solitaire celebration. Each element is cloned
  *    into a fixed overlay and bounces off the bottom of the screen with a short fading trail.
- *    Returns a promise that resolves when done (or immediately with reduced motion). Call stop() on the
- *    returned handle to end early.
+ *    The originals are hidden as their copies leave (hideSource, default true) and stay hidden until stop().
+ *    Returns { done: Promise, stop() }: done resolves when the last card has left (at once with reduced motion).
  *
  * Elements are measured relative to the container, so page scrolling never triggers stray animations.
  */
@@ -53,7 +53,7 @@ export interface FlipHandle {
   skipNext(): void;
 }
 
-export function useFlip(ref: RefObject<HTMLElement>, opts: FlipOptions = {}): FlipHandle {
+export function useFlip(ref: RefObject<HTMLElement | null>, opts: FlipOptions = {}): FlipHandle {
   const { duration = 220, easing = 'cubic-bezier(.25,.8,.35,1)', selector = '[data-flip-id]', disabled } = opts;
   const prev = useRef<Map<string, Rect>>(new Map());
   const captured = useRef(false);
@@ -82,7 +82,7 @@ export function useFlip(ref: RefObject<HTMLElement>, opts: FlipOptions = {}): Fl
     skip.current = false;
     els.forEach((el) => {
       const id = el.getAttribute('data-flip-id');
-      if (!id) return;
+      if (!id || el.hasAttribute('data-dragging')) return;
       const r = el.getBoundingClientRect();
       const now = { x: r.left - base.left, y: r.top - base.top };
       next.set(id, now);
@@ -110,11 +110,12 @@ export interface CascadeHandle {
 }
 
 /** Bounce copies of `elements` across the screen (classic solitaire win). */
-export function bounceCascade(elements: HTMLElement[], opts: { stagger?: number; trail?: number } = {}): CascadeHandle {
+export function bounceCascade(elements: HTMLElement[], opts: { stagger?: number; trail?: number; hideSource?: boolean } = {}): CascadeHandle {
   if (prefersReducedMotion() || typeof document === 'undefined' || !elements.length || !('animate' in Element.prototype)) {
     return { done: Promise.resolve(), stop() {} };
   }
-  const { stagger = 140, trail = 4 } = opts;
+  const { stagger = 140, trail = 4, hideSource = true } = opts;
+  const timers: number[] = [];
   const layer = document.createElement('div');
   layer.setAttribute('aria-hidden', 'true');
   layer.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:900;overflow:hidden';
@@ -138,6 +139,7 @@ export function bounceCascade(elements: HTMLElement[], opts: { stagger?: number;
       if (x < -r.width - 10 || x > W + 10) break;
     }
     const dur = frames.length * 16;
+    if (hideSource) timers.push(window.setTimeout(() => { src.style.visibility = 'hidden'; }, i * stagger));
     for (let k = trail; k >= 0; k--) {
       const c = src.cloneNode(true) as HTMLElement;
       c.removeAttribute('data-flip-id');
@@ -150,6 +152,7 @@ export function bounceCascade(elements: HTMLElement[], opts: { stagger?: number;
       anims.push(a);
     }
   });
+  const restore = () => { timers.forEach(clearTimeout); if (hideSource) elements.forEach((el) => { el.style.visibility = ''; }); };
   const done = Promise.all(anims.map((a) => a.finished.catch(() => undefined))).then(() => { layer.remove(); });
   return {
     done,
@@ -158,6 +161,7 @@ export function bounceCascade(elements: HTMLElement[], opts: { stagger?: number;
       stopped = true;
       anims.forEach((a) => a.cancel());
       layer.remove();
+      restore();
     },
   };
 }

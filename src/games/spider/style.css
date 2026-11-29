@@ -1,0 +1,115 @@
+/* Spider: ten piles on worn baize */
+.spider {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  user-select: none;
+  -webkit-user-select: none;
+  color: var(--text-on-bg);
+}
+.sp-opts {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+}
+.sp-status {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  flex-wrap: wrap;
+  width: 100%;
+}
+.sp-stat {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(10, 18, 14, 0.35);
+  border: 1px solid rgba(236, 228, 207, 0.18);
+  font-size: 0.9rem;
+}
+.sp-stat__k {
+  opacity: 0.75;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.sp-stat__v {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.sp-board {
+  position: relative;
+  margin: 0 auto;
+  touch-action: none;
+}
+.sp-slot {
+  position: absolute;
+}
+.sp-zone {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 8px;
+}
+.sp-card {
+  position: absolute;
+}
+.sp-card--live {
+  cursor: grab;
+}
+.sp-recycle {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 46%;
+  height: 46%;
+  pointer-events: none;
+  color: var(--text-on-bg);
+  opacity: 0.7;
+}
+.sp-shuffling {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 40%;
+  text-align: center;
+  font-style: italic;
+  opacity: 0.85;
+  animation: sp-pulse 1.4s ease-in-out infinite alternate;
+}
+@keyframes sp-pulse {
+  from { opacity: 0.5; }
+  to { opacity: 0.95; }
+}
+.sp-foot {
+  margin: 0;
+  font-size: 0.85rem;
+  opacity: 0.7;
+  text-align: center;
+}
+@media (max-width: 520px) {
+  .sp-status {
+    gap: 4px;
+  }
+  .sp-stat {
+    padding: 3px 8px;
+    font-size: 0.82rem;
+    gap: 4px;
+  }
+  .sp-stat__k {
+    font-size: 0.7rem;
+    letter-spacing: 0;
+  }
+  .sp-stat--deal .sp-stat__k {
+    display: none;
+  }
+}
+.sp-card--under {
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.35);
+}
