@@ -1,0 +1,423 @@
+/* Backgammon: a walnut board under a gas lamp. All classes are prefixed backgammon-. */
+.backgammon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.backgammon-boardwrap {
+  position: relative;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+.backgammon-board {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: none;
+  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.55));
+  border-radius: 10px;
+}
+.is-landscape .backgammon-board {
+  max-height: calc(100dvh - 300px);
+  min-height: 300px;
+}
+.is-portrait .backgammon-board {
+  max-width: 470px;
+}
+.backgammon-board.is-mini {
+  filter: none;
+  max-height: 260px;
+}
+
+/* plates above / below */
+.backgammon-plates {
+  width: 100%;
+  max-width: 980px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: nowrap;
+  min-height: 34px;
+}
+.is-portrait .backgammon-plates {
+  max-width: 470px;
+}
+.backgammon-plate {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px 4px 6px;
+  border-radius: 999px;
+  background: rgba(20, 12, 8, 0.45);
+  box-shadow: inset 0 0 0 1px rgba(187, 160, 102, 0.25);
+  font-size: 0.92rem;
+  transition: box-shadow 0.2s, background 0.2s;
+}
+.backgammon-plate.is-active {
+  background: rgba(52, 88, 74, 0.55);
+  box-shadow: inset 0 0 0 1px rgba(216, 191, 124, 0.7), 0 0 12px rgba(216, 191, 124, 0.25);
+}
+.backgammon-plate__chip {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.backgammon-plate__chip--0 {
+  background: radial-gradient(circle at 35% 30%, #fbf4e2, #c9b48c);
+  box-shadow: 0 0 0 1px #7d6a4c;
+}
+.backgammon-plate__chip--1 {
+  background: radial-gradient(circle at 35% 30%, #4c3a30, #0b0706);
+  box-shadow: 0 0 0 1px #000, inset 0 0 0 3px rgba(255, 235, 200, 0.08);
+}
+.backgammon-plate__pips {
+  opacity: 0.85;
+  font-variant-numeric: tabular-nums;
+}
+.backgammon-plate__off {
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+.backgammon-plate__score {
+  font-family: var(--font-display);
+  font-weight: 700;
+  background: var(--cream-100);
+  color: var(--ink-900);
+  border-radius: 6px;
+  padding: 0 7px;
+  font-variant-numeric: tabular-nums;
+}
+.backgammon-matchline,
+.backgammon-status {
+  font-size: 0.85rem;
+  line-height: 1.2;
+  min-width: 0;
+  opacity: 0.85;
+  text-align: right;
+}
+.backgammon-status {
+  font-style: italic;
+  opacity: 0.95;
+}
+.backgammon-controls {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  flex-wrap: wrap;
+}
+.backgammon-controls .btn {
+  min-width: 96px;
+  min-height: 44px;
+}
+.backgammon-roll {
+  min-width: 140px !important;
+}
+
+/* board details */
+.backgammon-label {
+  font: 600 10px var(--font-body);
+  fill: rgba(234, 220, 196, 0.6);
+  pointer-events: none;
+}
+.is-portrait .backgammon-label {
+  font-size: 9px;
+}
+.backgammon-point {
+  cursor: default;
+}
+.backgammon-point__glow {
+  fill: rgba(227, 199, 125, 0.28);
+  stroke: #e3c77d;
+  stroke-width: 1.6;
+  pointer-events: none;
+  animation: backgammon-glow 1.2s ease-in-out infinite alternate;
+}
+.backgammon-point.is-target {
+  cursor: pointer;
+}
+.backgammon-target-dot {
+  fill: rgba(227, 199, 125, 0.45);
+  stroke: #e3c77d;
+  stroke-width: 1.5;
+  stroke-dasharray: 3 2;
+  cursor: pointer;
+}
+.backgammon-trayhit rect {
+  fill: transparent;
+}
+.backgammon-trayhit.is-target rect {
+  fill: rgba(227, 199, 125, 0.2);
+  stroke: #e3c77d;
+  stroke-width: 1.5;
+  cursor: pointer;
+  animation: backgammon-glow 1.2s ease-in-out infinite alternate;
+}
+.backgammon-off-label {
+  font: 700 12px var(--font-display);
+  fill: #e3c77d;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+}
+@keyframes backgammon-glow {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
+}
+.backgammon-checker {
+  transition: transform 0.32s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+.is-still .backgammon-checker,
+.backgammon-board.is-still .backgammon-checker {
+  transition: none;
+}
+.backgammon-checker.is-movable {
+  cursor: grab;
+}
+.backgammon-checker.is-movable > circle:nth-child(2) {
+  stroke: #e3c77d;
+  stroke-width: 2;
+}
+.backgammon-checker.is-dragging {
+  transition: none;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.6));
+}
+.backgammon-checker__ring {
+  fill: none;
+  stroke: #f0d58c;
+  stroke-width: 2.5;
+  animation: backgammon-glow 0.8s ease-in-out infinite alternate;
+}
+.backgammon-count {
+  font: 700 15px var(--font-display);
+  pointer-events: none;
+}
+.backgammon-count.on-ivory { fill: #3a2a1c; }
+.backgammon-count.on-ebony { fill: #eadcc4; }
+.backgammon-die.is-tappable {
+  cursor: pointer;
+}
+.backgammon-die.is-used .backgammon-die__body {
+  opacity: 0.35;
+}
+.backgammon-die.is-rolling .backgammon-die__body {
+  animation: backgammon-tumble 0.26s linear infinite;
+}
+@keyframes backgammon-tumble {
+  0% { transform: rotate(0deg) translate(0, 0); }
+  25% { transform: rotate(14deg) translate(2px, -3px); }
+  50% { transform: rotate(-8deg) translate(-2px, 1px); }
+  75% { transform: rotate(10deg) translate(1px, 2px); }
+  100% { transform: rotate(0deg) translate(0, 0); }
+}
+.backgammon-cube__num {
+  font: 700 17px var(--font-display);
+  fill: #2a1b14;
+  pointer-events: none;
+}
+.backgammon-cube.is-offered .backgammon-cube__body {
+  animation: backgammon-wobble 0.9s ease-in-out infinite;
+}
+@keyframes backgammon-wobble {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-9deg) scale(1.08); }
+  75% { transform: rotate(9deg) scale(1.08); }
+}
+.backgammon-hint {
+  stroke: #e3c77d;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-dasharray: 7 5;
+  pointer-events: none;
+  animation: backgammon-dash 0.9s linear infinite;
+}
+.backgammon-trail {
+  stroke: rgba(235, 220, 190, 0.38);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 3 5;
+  pointer-events: none;
+}
+@keyframes backgammon-dash {
+  to { stroke-dashoffset: -24; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .backgammon-die.is-rolling .backgammon-die__body,
+  .backgammon-cube.is-offered .backgammon-cube__body,
+  .backgammon-hint,
+  .backgammon-point__glow,
+  .backgammon-checker__ring {
+    animation: none;
+  }
+}
+
+/* between games */
+.backgammon-over {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--tex-grain), var(--cream-50);
+  color: var(--ink-900);
+  border: 2px solid var(--ink-700);
+  border-radius: 12px;
+  box-shadow: var(--shadow-2);
+  padding: 14px 18px;
+  text-align: center;
+  min-width: 240px;
+  max-width: 92%;
+}
+.backgammon-over h3 {
+  margin: 0 0 4px;
+}
+.backgammon-over p {
+  margin: 0 0 8px;
+}
+.backgammon-over__score {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+}
+
+/* setup & review dialogs */
+.backgammon-setup fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0 0 12px;
+}
+.backgammon-setup legend {
+  font-family: var(--font-display);
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.backgammon-opt {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  margin-bottom: 6px;
+  cursor: pointer;
+  background: var(--surface);
+}
+.backgammon-opt.is-on {
+  border-color: var(--bottle-600);
+  box-shadow: inset 0 0 0 1px var(--bottle-600);
+  background: #e8e4d2;
+}
+.backgammon-opt input {
+  margin-top: 4px;
+  accent-color: var(--bottle-600);
+}
+.backgammon-opt em {
+  font-style: normal;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+.backgammon-opt small {
+  display: block;
+  color: var(--text-muted);
+  line-height: 1.3;
+}
+.backgammon-lengths {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.backgammon-lengths button {
+  min-height: 44px;
+  padding: 4px 6px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-900);
+  font-size: 0.9rem;
+  line-height: 1.15;
+  cursor: pointer;
+}
+.backgammon-lengths button[aria-pressed='true'] {
+  background: var(--bottle-600);
+  border-color: var(--bottle-600);
+  color: #fff;
+}
+.backgammon-opt {
+  padding: 6px 10px;
+}
+.backgammon-opt small {
+  font-size: 0.85rem;
+}
+.backgammon-check {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 8px;
+  font-size: 0.95rem;
+}
+.backgammon-note {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin: 6px 0;
+}
+.backgammon-review {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0;
+}
+.backgammon-review li button {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+  margin-bottom: 4px;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+.backgammon-review li.is-open button {
+  border-color: var(--claret-600);
+  background: #efe2d4;
+}
+.backgammon-review em {
+  font-style: normal;
+  color: var(--bad);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.backgammon-review__sum {
+  font-size: 0.92rem;
+}
+.backgammon-review__board {
+  margin-top: 6px;
+}
+
+.is-portrait .backgammon-plate {
+  font-size: 0.85rem;
+  padding: 3px 9px 3px 5px;
+  white-space: nowrap;
+}
+.is-portrait .backgammon-matchline,
+.is-portrait .backgammon-status {
+  font-size: 0.78rem;
+}
+
+/* landscape: keep plates, board and controls the same width as the board itself */
+.is-landscape {
+  --backgammon-w: min(980px, max(420px, calc((100dvh - 300px) * 1.33)));
+}
+.is-landscape .backgammon-plates,
+.is-landscape .backgammon-boardwrap {
+  max-width: var(--backgammon-w);
+}
