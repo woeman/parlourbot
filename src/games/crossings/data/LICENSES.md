@@ -1,8 +1,8 @@
 # Crossings dictionary: sources and licences
 
-`lexicon.bin` (448,609 bytes; about 350 KB gzipped) is built by `build-lexicon.mjs`:
+`lexicon.bin.txt` (448,609 bytes; about 350 KB gzipped) is built by `build-lexicon.mjs`:
 
-    node src/games/crossings/data/build-lexicon.mjs          # rebuild lexicon.bin
+    node src/games/crossings/data/build-lexicon.mjs          # rebuild lexicon.bin.txt
     node src/games/crossings/data/build-lexicon.mjs --stats  # counts only
 
 Downloads are cached in `node_modules/.cache/parlour-words` (shared with Inkwell's `build-lists.mjs`, whose
