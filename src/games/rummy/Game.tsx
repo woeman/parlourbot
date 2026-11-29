@@ -195,17 +195,17 @@ export default function Game({ ctx }: { ctx: GameContext }) {
     const who = names[seat];
     const st: Record<number, string> = {};
     if (m.t === 'draw') {
-      playSound('flip');
+      playSound('card-flick');
       const c = g.discard[g.discard.length - 1];
       st[seat] = m.from === 'discard' ? `took the ${shortName(c)}` : 'drew from the stock';
       if (seat === me) setFresh(next.hands[me][next.hands[me].length - 1]?.id ?? null);
     } else if (m.t === 'pass') st[seat] = 'passed';
     else if (m.t === 'meld') { playSound('chime'); st[seat] = 'laid down a meld'; }
-    else if (m.t === 'layoff') { playSound('place'); st[seat] = 'laid off a card'; }
-    else if (m.t === 'discard') { playSound('place'); st[seat] = `threw the ${shortName(next.discard[next.discard.length - 1])}`; }
+    else if (m.t === 'layoff') { playSound('card-slide'); st[seat] = 'laid off a card'; }
+    else if (m.t === 'discard') { playSound('card-deal'); st[seat] = `threw the ${shortName(next.discard[next.discard.length - 1])}`; }
     else if (m.t === 'knock') { playSound('chime'); st[seat] = 'knocked'; }
     if (m.t !== 'next') setStatus((o) => ({ ...o, ...st }));
-    if (m.t === 'next') { setStatus({}); setSelected([]); setFresh(null); playSound('flip'); }
+    if (m.t === 'next') { setStatus({}); setSelected([]); setFresh(null); playSound('card-shuffle'); }
     if (next.phase === 'handEnd' && g.phase !== 'handEnd') announce(next);
     return true;
   };
@@ -353,7 +353,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
     act({ t: 'layoff', id: selected[0], meld: id }, 'layoff');
   };
   const toggle = (id: string) => {
-    playSound('tap');
+    playSound('card-flick');
     setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
     if (tut) ctx.emit('select');
   };
@@ -394,7 +394,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
       o.splice(to, 0, ids[0]);
       setManual(o);
       setSortMode('manual');
-      playSound('place');
+      playSound('card-slide');
       if (tut) ctx.emit('drag');
       return true;
     },

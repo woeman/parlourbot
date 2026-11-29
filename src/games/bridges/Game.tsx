@@ -123,7 +123,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
     setBridges(next);
     setHintMark(null);
     emitEdge(e, n);
-    playSound('place');
+    playSound('puzzle-pencil');
   };
   const cycle = (e: number) => {
     if (!g || done) return;
@@ -133,7 +133,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
       const blocking = g.crosses[e].find((x) => bridges[x] > 0);
       if (blocking != null) {
         setShake({ e: blocking, k: Date.now() });
-        playSound('oops');
+        playSound('puzzle-error');
         ctx.say(pick(CROSS_LINES, Date.now() >> 8), 'oops', { timeoutMs: 3000 });
         return;
       }

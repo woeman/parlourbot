@@ -107,7 +107,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
     setStartMs(0);
     setClockKey((k) => k + 1);
     setGame(ng);
-    playSound('flip');
+    playSound('card-shuffle');
   };
   useEffect(() => {
     if (!game) void newDeal();
@@ -195,12 +195,12 @@ export default function Game({ ctx }: { ctx: GameContext }) {
     setGame(next);
     setHintState(null);
     if (m.t === 'draw') {
-      playSound('flip');
+      playSound('card-flip');
       if (tut) ctx.emit('draw');
     } else {
       const card = (m.from.k === 'w' ? g.waste[g.waste.length - 1] : m.from.k === 'f' ? g.found[m.from.i][g.found[m.from.i].length - 1] : g.tab[m.from.i].up[g.tab[m.from.i].up.length - m.n]);
       const flipped = m.from.k === 't' && g.tab[m.from.i].up.length === m.n && g.tab[m.from.i].down.length > 0;
-      playSound(m.to.k === 'f' ? 'chime' : flipped ? 'flip' : 'place');
+      playSound(m.to.k === 'f' ? 'card-slide' : flipped ? 'card-flip' : 'card-deal');
       if (tut) {
         ctx.emit(m.to.k === 'f' ? `found-${card.id}` : `move-${card.id}`);
         if (m.to.k === 't' && !g.tab[m.to.i].up.length && !g.tab[m.to.i].down.length && card.rank === 13) ctx.emit('king-empty');

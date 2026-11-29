@@ -157,9 +157,9 @@ export default function Game({ ctx }: { ctx: GameContext }) {
     const s = stRef.current;
     if (!s || !isLegal(s, m)) return;
     const next = apply(s, m);
-    if (m.type === 'fold') playSound('tap');
-    else if (m.type === 'bet' || m.type === 'raise' || m.type === 'call') playSound('place');
-    if (next.board.length > s.board.length) setTimeout(() => playSound('flip'), 120);
+    if (m.type === 'fold') playSound('card-slide');
+    else if (m.type === 'bet' || m.type === 'raise' || m.type === 'call') playSound('card-chip');
+    if (next.board.length > s.board.length) setTimeout(() => playSound('card-flip'), 120);
     setSt(next);
     if (next.result && !s.result) onHandOver(next);
     persist(next);

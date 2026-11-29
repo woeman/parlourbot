@@ -123,7 +123,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
     setStartMs(0);
     setClockKey((k) => k + 1);
     setGame(ng);
-    playSound('flip');
+    playSound('card-shuffle');
   };
   useEffect(() => {
     if (!game) void newDeal();
@@ -208,7 +208,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
       const next = apply(s, m, false);
       gameRef.current = next;
       setGame(next);
-      playSound('chime');
+      playSound('card-slide');
       if (tut) ctx.emit(`home-${card.id}`);
       runAuto(next);
     }, prefersReducedMotion() ? 30 : 150);
@@ -230,7 +230,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
     if (s && s.key === posKey(g) && s.status === 'solved' && s.moves[0] && sameMove(s.moves[0], m)) {
       sol.current = { key: posKey(settleAll(next)), status: 'solved', moves: s.moves.slice(1) };
     } else sol.current = null;
-    playSound(m.to.k === 'h' ? 'chime' : 'place');
+    playSound(m.to.k === 'h' ? 'card-slide' : 'card-deal');
     if (tut) {
       const id = moving[0].id;
       ctx.emit(m.to.k === 'f' ? `cell-${id}` : m.to.k === 'h' ? `home-${id}` : m.n > 1 ? `run-${id}` : `move-${id}`);

@@ -139,7 +139,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
     const g = gameRef.current;
     if (toMove(g) !== seat || !isLegal(g, m)) return;
     const n = apply(g, m);
-    if (m.t === 'play') playSound('place');
+    if (m.t === 'play') playSound('card-deal');
     if (m.t === 'bid') playSound('tap');
     if (g.phase === 'bid' && n.phase === 'kitty') {
       setKittyIds(g.kitty.map((c) => c.id));
@@ -251,7 +251,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
   const tapCard = (id: string) => {
     if (game.phase === 'kitty' && turn === me) {
       setDiscSel((p) => (p.includes(id) ? p.filter((x) => x !== id) : p.length < 3 ? [...p, id] : p));
-      playSound('tap');
+      playSound('card-flick');
       return;
     }
     if (!myTurn || game.phase !== 'play') return;
@@ -263,7 +263,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
       return;
     }
     if (selected === id) playCard(id);
-    else { setSelected(id); setNaming(null); playSound('tap'); }
+    else { setSelected(id); setNaming(null); playSound('card-flick'); }
   };
 
   const doBid = (b: string) => {

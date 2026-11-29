@@ -126,7 +126,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
     setFresh({ seat: 1 - seat, cell });
     setGlow([]);
     setHeat(null);
-    playSound(e.res === 'miss' ? 'flip' : e.res === 'sunk' ? 'chime' : 'place');
+    playSound(e.res === 'miss' ? 'flip' : e.res === 'sunk' ? 'chime' : 'piece-capture');
     const shipName = e.ship != null ? FLEET[e.ship].name : '';
     const mine = local ? true : seat === 0;
     let line: string;

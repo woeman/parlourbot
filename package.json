@@ -1,6 +1,8 @@
 {
   "name": "parlour-bot",
   "version": "0.1.0",
+  "description": "A family games room in a damp old house, hosted by Podrick the Pigeon: puzzles, cards, board games and words, offline.",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,7 +10,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "notices": "node scripts/notices.mjs"
   },
   "dependencies": {
     "@fontsource/lora": "^5.3.0",
@@ -19,6 +22,7 @@
   "devDependencies": {
     "@preact/preset-vite": "^2.10.6",
     "@types/three": "0.170.0",
+    "axe-core": "4.10.3",
     "jsdom": "^31.0.1",
     "typescript": "^7.0.2",
     "vite": "^8.4.0",

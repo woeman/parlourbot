@@ -128,7 +128,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
     const g = gameRef.current;
     if (toMove(g) !== seat || !isLegal(g, m)) return;
     const n = apply(g, m);
-    if (m.t === 'play') playSound('place');
+    if (m.t === 'play') playSound('card-deal');
     else playSound('tap');
     if (!g.trump && n.trump && !tut) {
       const who = n.maker === me ? 'You' : NAMES[n.maker];
@@ -235,7 +235,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
   const tapCard = (id: string) => {
     if (game.phase === 'discard' && turn === me) {
       if (selected === id) doDiscard(id);
-      else { setSelected(id); playSound('tap'); }
+      else { setSelected(id); playSound('card-flick'); }
       return;
     }
     if (!myTurn || game.phase !== 'play') return;
@@ -246,7 +246,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
       return;
     }
     if (selected === id) playId(id);
-    else { setSelected(id); playSound('tap'); }
+    else { setSelected(id); playSound('card-flick'); }
   };
   const doCall = (m: EuchreMove) => {
     if (!myTurn) return;

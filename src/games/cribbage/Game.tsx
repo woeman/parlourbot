@@ -95,9 +95,9 @@ export default function Game({ ctx }: { ctx: GameContext }) {
     if (toMove(g) !== seat || !isLegal(g, m)) return;
     const n = apply(g, m);
     const fresh = n.events.slice(g.events.length);
-    if (m.t === 'play') playSound('place');
-    if (m.t === 'discard') playSound('tap');
-    if (m.t === 'cut') playSound('flip');
+    if (m.t === 'play') playSound('card-deal');
+    if (m.t === 'discard') playSound('card-slide');
+    if (m.t === 'cut') playSound('card-flip');
     for (const e of fresh) announce(e, n);
     if (m.t === 'play' && n.plays.length && n.plays[n.plays.length - 1].reset && n.phase === 'play') {
       const k = Date.now();
@@ -228,7 +228,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
     if (game.phase === 'discard') {
       if (game.discards[me]) return;
       setSel((p) => (p.includes(id) ? p.filter((x) => x !== id) : p.length < 2 ? [...p, id] : [p[1], id]));
-      playSound('tap');
+      playSound('card-flick');
       return;
     }
     if (game.phase !== 'play' || !myTurn) return;
@@ -239,7 +239,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
       return;
     }
     if (sel[0] === id) playId(id);
-    else { setSel([id]); playSound('tap'); }
+    else { setSel([id]); playSound('card-flick'); }
   };
   const doDiscard = () => {
     if (sel.length !== 2 || game.phase !== 'discard') return;

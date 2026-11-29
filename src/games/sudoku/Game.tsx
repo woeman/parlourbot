@@ -395,9 +395,9 @@ export default function Game({ ctx: shell }: { ctx: GameContext }) {
         <div class="sudoku-status">
           <span class="sudoku-status__level">{tut ? 'Lesson' : daily ? `Daily · ${LABEL[puzzle.difficulty]}` : LABEL[puzzle.difficulty]}</span>
           {!tut && <span class="sudoku-status__no">No. {String(puzzle.seed % 100000).padStart(5, '0')}</span>}
-          <span class="sudoku-status__time" data-tut="timer" aria-label="Time">{tut ? '' : fmtTime(timer.ms)}</span>
+          <span class="sudoku-status__time" data-tut="timer" role="timer" aria-label="Time">{tut ? '' : fmtTime(timer.ms)}</span>
         </div>
-        <div class="sudoku-board" data-tut="board" role="grid" aria-label="Sudoku grid">
+        <div class="sudoku-board" data-tut="board" role="group" aria-label="Sudoku grid">
           {Array.from({ length: 9 }, (_, b) => (
             <div class="sudoku-box" data-tut={`box-${b}`}>
               {Array.from({ length: 9 }, (_, i) => {

@@ -67,7 +67,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
     hints.current = 0;
     setStartMs(0);
     setClockKey((k) => k + 1);
-    playSound('flip');
+    playSound('card-shuffle');
   };
   useEffect(() => () => cascade.current?.stop(), []);
 
@@ -150,11 +150,11 @@ export default function Game({ ctx }: { ctx: GameContext }) {
     setGame(next);
     setHintState(null);
     if (m.t === 'deal') {
-      playSound('flip');
+      playSound('card-deal');
       if (tut) ctx.emit('deal');
     } else {
       const card = g.tab[m.from].up[g.tab[m.from].up.length - m.n];
-      playSound('place');
+      playSound('card-deal');
       if (tut) ctx.emit(`move-${card.rank}`);
     }
     if (completed.length) {

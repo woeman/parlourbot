@@ -117,7 +117,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
     setState(n);
     const dur = still ? 0 : 260 + rows * 55;
     setBusy(true);
-    setTimeout(() => { playSound('place'); }, Math.max(0, dur * 0.62));
+    setTimeout(() => { playSound('piece-disc'); }, Math.max(0, dur * 0.62));
     setTimeout(() => { setBusy(false); if (n.result !== -1) onOver(n); }, dur + (still ? 0 : 160));
     if (tut && by === 'human') { ctx.emit('drop'); ctx.emit(`drop-${col}`); }
     return true;
@@ -587,7 +587,7 @@ function Board({ state, hover, hintCol, freshMove, still, turn, onHover, onDrop,
         )}
         {/* invisible tap targets: one per column, full height */}
         {Array.from({ length: COLS }, (_, c) => (
-          <rect x={FRAME + c * CELL} y="0" width={CELL} height={HGT} fill="transparent" aria-label={`Column ${c + 1}`} />
+          <rect x={FRAME + c * CELL} y="0" width={CELL} height={HGT} fill="transparent" role="img" aria-label={`Column ${c + 1}`} />
         ))}
       </svg>
     </div>

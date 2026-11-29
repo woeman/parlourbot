@@ -186,7 +186,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
     const step = cur.capture.length ? 520 : nxt.capture.length ? 380 : fi === 0 ? 260 : Math.max(85, Math.min(230, 2600 / nSeeds));
     const t = setTimeout(() => {
       setFi(fi + 1);
-      if (nxt.drop >= 0) playSound(nxt.drop === 6 || nxt.drop === 13 ? 'place' : 'tap');
+      if (nxt.drop >= 0) playSound(nxt.drop === 6 || nxt.drop === 13 ? 'place' : 'piece-marble');
       if (nxt.capture.length) playSound('chime');
     }, step);
     return () => clearTimeout(t);
@@ -201,7 +201,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
     setHistory(h);
     setHintPit(-1);
     persist(next, h);
-    if (!still) { setFrames(buildFrames(g, next)); setFi(0); } else playSound('place');
+    if (!still) { setFrames(buildFrames(g, next)); setFi(0); } else playSound('piece-marble');
     const info = next.last!;
     const who = names[info.seat];
     const you = human[info.seat] && !local;

@@ -529,7 +529,7 @@ export default function Game({ ctx: shell }: { ctx: GameContext }) {
       if (d !== undefined) cls.push('is-fresh');
       if (d !== undefined) {
         cells.push(
-          <div class={cls.join(' ')} data-cell={i} style={{ animationDelay: `${Math.min(d * 26, 700)}ms` }} aria-label={label} key={i}>{content}</div>,
+          <div class={cls.join(' ')} data-cell={i} style={{ animationDelay: `${Math.min(d * 26, 700)}ms` }} role="img" aria-label={label} key={i}>{content}</div>,
         );
         continue;
       }
@@ -549,13 +549,13 @@ export default function Game({ ctx: shell }: { ctx: GameContext }) {
     if (hint?.sources.includes(i)) cls.push('is-hintsrc');
     if (cursor === i) cls.push('is-cursor');
     if (tut && g.status === 'ready' && i === TUTORIAL_BOARD.first) cls.push('is-hint');
-    cells.push(<div class={cls.join(' ')} data-cell={i} data-tut={tutTag(i)} aria-label={label} key={i}>{content}</div>);
+    cells.push(<div class={cls.join(' ')} data-cell={i} data-tut={tutTag(i)} role="img" aria-label={label} key={i}>{content}</div>);
   }
 
   return (
     <div class="minefield" data-status={g.status}>
       <div class="minefield-status" data-tut="status">
-        <div class="minefield-counter" title="Mines left to flag" aria-label={`${g.count - flags} mines left`}>
+        <div class="minefield-counter" title="Mines left to flag" role="img" aria-label={`${g.count - flags} mines left`}>
           <MineIcon small />
           <span>{String(g.count - flags).padStart(2, '0')}</span>
         </div>
@@ -572,7 +572,7 @@ export default function Game({ ctx: shell }: { ctx: GameContext }) {
           <span class={mode === 'dig' ? 'is-on' : ''}><ShovelIcon /> Dig</span>
           <span class={mode === 'flag' ? 'is-on' : ''}><FlagIcon /> Flag</span>
         </button>
-        <div class="minefield-timer" aria-label="Time">{tut ? '0:00' : fmtTime(g.status === 'ready' ? 0 : g.status === 'playing' ? timer.ms : g.timeMs)}</div>
+        <div class="minefield-timer" role="timer" aria-label="Time">{tut ? '0:00' : fmtTime(g.status === 'ready' ? 0 : g.status === 'playing' ? timer.ms : g.timeMs)}</div>
       </div>
       <div class="minefield-scroller">
         <div
@@ -583,7 +583,7 @@ export default function Game({ ctx: shell }: { ctx: GameContext }) {
           <div
             class="minefield-board"
             data-tut="board"
-            role="grid"
+            role="application"
             aria-label={`Minefield ${g.w} by ${g.h}. Arrow keys move, Enter digs, F flags.`}
             tabIndex={0}
             style={{ '--mf-cell': `${cellPx}px`, gridTemplateColumns: `repeat(${g.w}, var(--mf-cell))` } as Record<string, string>}

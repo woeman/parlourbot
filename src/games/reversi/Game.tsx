@@ -119,8 +119,8 @@ export default function Game({ ctx }: { ctx: GameContext }) {
     setHistory(h);
     setHintSq(-1);
     persist(next, h);
-    playSound(next.flipped.length >= 5 ? 'chime' : 'place');
-    if (!still) setTimeout(() => playSound('flip'), 160);
+    playSound(next.flipped.length >= 5 ? 'chime' : 'piece-disc');
+    if (!still) setTimeout(() => playSound('piece-disc'), 160);
     if (next.passed >= 0 && !next.over) {
       const who = names[next.passed];
       const line = human[next.passed] && !local ? 'You have no legal move, so you must pass. Fate, once again, intervenes.' : `${who} has no legal move and must pass. ${names[1 - next.passed]} goes again.`;
@@ -326,7 +326,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
         <Plate name={names[0]} detail={`${nDark} disc${nDark === 1 ? '' : 's'}`} active={!game.over && game.turn === 0} swatch={<SwatchDisc colour={1} />} />
         <Plate name={names[1]} detail={`${nLight} disc${nLight === 1 ? '' : 's'}`} active={!game.over && game.turn === 1} swatch={<SwatchDisc colour={2} />} />
       </div>
-      <div class="reversi-board" data-tut="board" tabIndex={0} role="grid" aria-label="Reversi board. Arrow keys move, Enter plays."
+      <div class="reversi-board" data-tut="board" tabIndex={0} role="application" aria-label="Reversi board. Arrow keys move, Enter plays."
         onKeyDown={onKey} onBlur={() => setKbd(false)}>
         <svg viewBox={`0 0 ${W} ${W}`} class="reversi-svg">
           <defs>

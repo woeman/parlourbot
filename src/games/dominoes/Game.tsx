@@ -105,7 +105,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
     setHintState(null);
     if (m.t === 'play') {
       const pts = n.log[n.log.length - 1];
-      playSound('place');
+      playSound('piece-tile');
       if (pts.t === 'play' && pts.pts) {
         flashToast(seat, `Scores ${pts.pts}`);
         playSound('chime');
@@ -113,7 +113,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
       }
       if (seat === me && tut) ctx.emit('played');
     } else if (m.t === 'draw') {
-      playSound('flip');
+      playSound('piece-slide');
       flashToast(seat, 'Draws');
     } else {
       playSound('oops');
@@ -270,7 +270,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
         {game.mode === 'fives' && game.board.center && (
           <div class="dominoes-count" aria-label={`Ends add up to ${endsCount(game.board)}`}>Ends: <strong>{endsCount(game.board)}</strong></div>
         )}
-        {game.phase === 'handOver' && <HandOver game={game} onNext={() => { setGame(nextHand(game)); playSound('flip'); }} />}
+        {game.phase === 'handOver' && <HandOver game={game} onNext={() => { setGame(nextHand(game)); playSound('piece-tile'); }} />}
       </div>
 
       <div class="dominoes-bar" data-tut="actions">

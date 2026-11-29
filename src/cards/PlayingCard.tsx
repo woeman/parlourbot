@@ -95,7 +95,7 @@ export function CardSlot({ label, class: cls = '', onClick, suit, ...rest }: {
   ensureSprite();
   const sym = suit ?? (label && /^[SHDC]$/.test(label) ? (label as Suit) : undefined);
   return (
-    <div class={`pcard pcard--slot ${cls}`} onClick={onClick} role={onClick ? 'button' : undefined} aria-label={label && label.length > 2 ? label : 'Empty space'} {...rest}>
+    <div class={`pcard pcard--slot ${cls}`} onClick={onClick} role={onClick ? 'button' : 'img'} aria-label={label && label.length > 2 ? label : 'Empty space'} {...rest}>
       <svg viewBox="0 0 250 350" class="pcard__svg" aria-hidden="true">
         <rect x="8" y="8" width="234" height="334" rx="18" fill="none" stroke="currentColor" stroke-width="5" stroke-dasharray="16 10" opacity="0.45" />
         <rect x="24" y="24" width="202" height="302" rx="10" fill="none" stroke="currentColor" stroke-width="2" opacity="0.2" />

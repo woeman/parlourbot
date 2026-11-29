@@ -190,7 +190,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
     if (!isFree(g, p.present, i)) {
       setNudge(i);
       setTimeout(() => setNudge(-1), 380);
-      playSound('oops');
+      playSound('puzzle-error');
       const on = g.above[i].some((j) => p.present[j]);
       ctx.say(on ? 'That tile has another on top of it. Clear the top first.' : 'That tile is hemmed in on both sides. Free one side first.', 'think');
       return;
@@ -209,7 +209,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
       removePair(sel, i);
       return;
     }
-    playSound('click');
+    playSound('piece-tile');
     setSel(i);
   };
 
@@ -225,7 +225,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
     } else faces = last.before;
     setSel(-1);
     setHintPair(null);
-    playSound('flip');
+    playSound('piece-tile');
     commit({ ...p, present, faces, history: p.history.slice(0, -1), undos: p.undos + 1 });
     if (tut) ctx.emit('undo');
   };
@@ -237,7 +237,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
     if (!r) return;
     setSel(-1);
     setHintPair(null);
-    playSound('flip');
+    playSound('piece-tile');
     commit({ ...p, faces: r.faces, plan: r.solution, history: [...p.history, { t: 'shuffle', before: p.faces }], shuffles: p.shuffles + 1 });
     ctx.say('Shuffled. Every tile stayed put; only the faces moved. And it can be won. I checked.', 'idle');
     if (tut) ctx.emit('shuffle');

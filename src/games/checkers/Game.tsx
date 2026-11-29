@@ -144,13 +144,13 @@ export default function Game({ ctx }: { ctx: GameContext }) {
       }
       if (next.result !== -1) onOver(next);
     };
-    if (still) { playSound('place'); finishMove(); return; }
+    if (still) { playSound('piece-place'); finishMove(); return; }
     setAnim({ prev: s, raw, step: 0 });
     let step = 0;
     const tick = () => {
       step++;
       setAnim({ prev: s, raw, step });
-      playSound(raw.caps.length ? 'flip' : 'place');
+      playSound(raw.caps.length ? 'piece-capture' : 'piece-place');
       if (step < raw.path.length - 1) setTimeout(tick, 240);
       else setTimeout(finishMove, 230);
     };

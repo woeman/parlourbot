@@ -169,7 +169,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
     if (m.t === 'play') {
       const caps: { p: number; c: number }[] = [];
       for (let i = 0; i < g.board.length; i++) if (g.board[i] && !next.board[i]) caps.push({ p: i, c: g.board[i] });
-      playSound(caps.length ? 'chime' : 'place');
+      playSound(caps.length ? 'piece-capture' : 'piece-tile');
       if (caps.length && !still) {
         setFading(caps);
         setTimeout(() => setFading([]), 450);

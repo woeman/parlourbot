@@ -115,7 +115,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
     const ng = dealGame(s);
     gameType.current = dt;
     setGame(ng);
-    playSound('flip');
+    playSound('card-shuffle');
   };
   /** the kind of deal the current game is (the picker may already be set for the next one) */
   const gameType = useRef<DealType>(saved?.gameType ?? saved?.dealType ?? 'solvable');
@@ -204,7 +204,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
       playSound(isWon(next) ? 'win' : 'chime');
       if (tut) ctx.emit(!m.b ? 'king' : m.a.k !== 'p' || m.b.k !== 'p' ? 'pair-talon' : 'pair');
     } else {
-      playSound('flip');
+      playSound('card-flip');
       if (tut) ctx.emit(m.t);
     }
     if (isWon(next)) end(next, true);
@@ -273,7 +273,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
     const c = cardAt(g, pos);
     if (!c) return;
     if (c.rank === 13) { doMove({ t: 'pair', a: pos }); return; }
-    if (!sel) { setSel(pos); playSound('tap'); return; }
+    if (!sel) { setSel(pos); playSound('card-flick'); return; }
     if (samePos(sel, pos)) { setSel(null); return; }
     const other = cardAt(g, sel);
     if (other && other.rank + c.rank === 13) { doMove({ t: 'pair', a: sel, b: pos }); return; }

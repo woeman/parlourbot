@@ -128,7 +128,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
     const ep = epoch.current;
     setRolling(true);
     setHintSteps(null);
-    playSound('flip');
+    playSound('dice-roll');
     const settle = () => {
       if (ep !== epoch.current) return;
       setRolling(false);
@@ -248,7 +248,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
     const n = [...cur, { ...st, hit }];
     partialRef.current = n;
     setPartial(n);
-    playSound(hit ? 'flip' : 'place');
+    playSound(hit ? 'piece-capture' : 'piece-place');
     return hit;
   };
 

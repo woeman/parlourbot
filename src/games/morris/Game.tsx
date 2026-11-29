@@ -130,7 +130,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
     setPending(null);
     setHintMove(null);
     persist(next, h);
-    playSound(m.remove >= 0 ? 'chime' : 'place');
+    playSound(m.remove >= 0 ? 'piece-capture' : 'piece-place');
     if (m.remove >= 0 && !tut && next.result === -1) {
       const you = human[g.turn] && !local;
       ctx.say(you ? pick(['A mill. One of theirs goes in the box. Grim, but fair.', 'Mill! Another man retires from public life.']) : `${names[g.turn]} made a mill and took a man. These things happen. Mostly to us.`, you ? 'cheer' : 'oops');

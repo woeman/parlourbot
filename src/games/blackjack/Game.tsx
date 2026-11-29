@@ -131,10 +131,10 @@ export default function Game({ ctx }: { ctx: GameContext }) {
     setAnim({ from, flipDelay, key: Date.now() });
     if (a.type === 'deal' || next.holeHidden) setHoleShown(false);
     if (!next.holeHidden) {
-      if (flipDelay) setTimeout(() => { setHoleShown(true); playSound('flip'); }, flipDelay);
+      if (flipDelay) setTimeout(() => { setHoleShown(true); playSound('card-flip'); }, flipDelay);
       else setHoleShown(true);
     }
-    if (newCards) playSound('place');
+    if (newCards) playSound('card-deal');
     setSt(next);
     persist(next);
     if (next.phase === 'settled' && prev.phase !== 'settled') recordRound(next);
@@ -190,7 +190,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
       return;
     }
     setBet(nb);
-    playSound('click');
+    playSound('card-chip');
     persist(st, coach, nb);
     tutDid(`chip${v}`);
   };

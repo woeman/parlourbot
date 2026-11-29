@@ -88,7 +88,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
     if (m.t === 'roll') {
       busy.current = true;
       setShaking(true);
-      playSound('tap');
+      playSound('dice-shake');
       const shakeMs = still ? 0 : 520;
       setTimeout(() => {
         const n = apply(gameRef.current!, m);
@@ -96,7 +96,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
         setRolling(true);
         setTilts((t) => t.map((x, i) => (m.hold[i] && g.rolls > 0 ? x : Math.round(Math.random() * 28 - 14))));
         setGame(n);
-        playSound('flip');
+        playSound('dice-roll');
         setTimeout(() => {
           setRolling(false);
           busy.current = false;

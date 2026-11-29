@@ -122,7 +122,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
     stroke.current = null;
     if (!s) return;
     clearTimeout(s.timer);
-    if (s.changes.length) { history.current.push(s.changes); playSound('place'); }
+    if (s.changes.length) { history.current.push(s.changes); playSound('puzzle-pencil'); }
   };
   const undo = () => {
     const last = history.current.pop();

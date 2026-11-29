@@ -167,7 +167,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
     }
     const s = selRef.current;
     cur[s] = c;
-    playSound('place');
+    playSound('piece-place');
     setCurrent(cur, nextEmpty(cur, s));
   };
   const tapSlot = (i: number) => {
@@ -198,7 +198,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
     if (p.current.some((c) => c == null)) {
       setShake(1);
       setTimeout(() => setShake(0), 350);
-      playSound('oops');
+      playSound('puzzle-error');
       ctx.say(`Fill all ${L.pegs} holes first. Half a guess is just a hope.`, 'oops');
       return;
     }

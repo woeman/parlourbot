@@ -101,7 +101,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
     const g = gameRef.current;
     if (toMove(g) !== seat || !isLegal(g, m)) return;
     const n = apply(g, m);
-    if (m.t === 'play') playSound('place');
+    if (m.t === 'play') playSound('card-deal');
     if (n.tricks.length > g.tricks.length && n.tricks.length > 0) {
       const t = n.tricks[n.tricks.length - 1];
       setHold({ trick: t, gather: false });
@@ -206,7 +206,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
     if (game.phase === 'pass') {
       if (game.passes[me]) return;
       setPassSel((p) => (p.includes(id) ? p.filter((x) => x !== id) : p.length < 3 ? [...p, id] : p));
-      playSound('tap');
+      playSound('card-flick');
       return;
     }
     if (!myTurn) return;
@@ -220,7 +220,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
       return;
     }
     if (selected === id) playId(id);
-    else { setSelected(id); playSound('tap'); }
+    else { setSelected(id); playSound('card-flick'); }
   };
 
   const doPass = () => {
