@@ -1,0 +1,431 @@
+/* Blackjack: a worn baize table under one gas lamp */
+.bj {
+  --card-w: 66px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: 720px;
+  margin: 0 auto;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.bj-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+}
+.bj-status {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.bj-bank {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 14px 4px 6px;
+  border-radius: 999px;
+  background: rgba(10, 18, 14, 0.45);
+  border: 1px solid rgba(216, 191, 124, 0.35);
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+.bj-bank small {
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+.bj-shoe {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.bj-shoe__bar {
+  position: relative;
+  width: 74px;
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.35);
+  overflow: visible;
+}
+.bj-shoe__bar > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #b9a47a, #e9dfca);
+  transition: width 0.3s;
+}
+.bj-shoe__bar > i {
+  position: absolute;
+  top: -4px;
+  width: 3px;
+  height: 16px;
+  background: #b0453f;
+  border-radius: 1px;
+}
+
+/* the table */
+.bj-table {
+  position: relative;
+  width: 100%;
+  padding: 8px 6px 14px;
+  border-radius: 0 0 50% 50% / 0 0 26% 26%;
+  background:
+    radial-gradient(ellipse 80% 70% at 50% 15%, rgba(255, 220, 160, 0.12), transparent 70%),
+    repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.045) 0 1px, transparent 1px 4px),
+    var(--felt-800);
+  box-shadow: inset 0 0 0 2px rgba(216, 191, 124, 0.22), inset 0 10px 40px rgba(0, 0, 0, 0.35), 0 6px 18px rgba(0, 0, 0, 0.3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-height: 360px;
+}
+.bj-arcwrap {
+  width: min(100%, 380px);
+  text-align: center;
+  pointer-events: none;
+  margin: -4px 0 0;
+}
+.bj-arc {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.bj-arcsub {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.55;
+  margin-top: -6px;
+}
+.bj-dealer,
+.bj-hands {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  position: relative;
+}
+.bj-dealer {
+  min-height: 128px;
+}
+.bj-hands {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 4px;
+  min-height: 150px;
+}
+.bj-hands.is-many {
+  --card-w: 50px;
+  gap: 6px;
+}
+.bj-label {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+  opacity: 0.85;
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+.bj-total {
+  display: inline-block;
+  min-width: 34px;
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: rgba(10, 10, 8, 0.5);
+  border: 1px solid rgba(233, 223, 202, 0.25);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.bj-cards {
+  display: flex;
+  min-height: calc(var(--card-w) * 1.4);
+  padding-right: calc(var(--card-w) * 0.58);
+}
+.bj-cardwrap {
+  width: calc(var(--card-w) * 0.42);
+  overflow: visible;
+  flex: none;
+}
+.bj-cardwrap .pcard {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35), 0 6px 12px rgba(0, 0, 0, 0.2);
+}
+.bj-cardwrap.is-new {
+  animation: bj-deal 0.32s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+@keyframes bj-deal {
+  from {
+    transform: translate(160px, -180px) rotate(-14deg);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  to {
+    transform: none;
+  }
+}
+.bj-cards__empty {
+  width: var(--card-w);
+  aspect-ratio: 5 / 7;
+  border-radius: 6px;
+  border: 1.5px dashed rgba(233, 223, 202, 0.18);
+}
+.bj-hand {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 6px 4px;
+  border-radius: 12px;
+  border: 1.5px solid transparent;
+  transition: border-color 0.2s, background 0.2s;
+}
+.bj-hand.is-active {
+  border-color: rgba(216, 191, 124, 0.75);
+  background: rgba(255, 230, 170, 0.06);
+  box-shadow: 0 0 18px rgba(216, 191, 124, 0.18);
+}
+.bj-hand.is-lose,
+.bj-hand.is-bust {
+  opacity: 0.72;
+}
+.bj-hand__info {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+}
+.bj-hand__bet {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.bj-hands.is-many .bj-hand__info {
+  flex-direction: column;
+  gap: 2px;
+}
+.bj-badge {
+  position: absolute;
+  top: 28%;
+  left: 50%;
+  transform: translateX(-50%) rotate(-6deg);
+  padding: 3px 12px;
+  border-radius: 6px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  background: var(--cream-50);
+  color: var(--ink-900);
+  border: 2px solid var(--ink-900);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+  animation: bj-stamp 0.28s ease-out both;
+  z-index: 2;
+}
+.bj-badge--win,
+.bj-badge--blackjack {
+  color: var(--bottle-600);
+  border-color: var(--bottle-600);
+}
+.bj-badge--blackjack {
+  background: #f6e9c4;
+}
+.bj-badge--lose,
+.bj-badge--bust {
+  color: var(--claret-600);
+  border-color: var(--claret-600);
+}
+@keyframes bj-stamp {
+  from {
+    transform: translateX(-50%) rotate(-6deg) scale(1.6);
+    opacity: 0;
+  }
+}
+.bj-net,
+.bj-insline {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+}
+.bj-insline {
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+.bj-coach {
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--cream-50);
+  color: var(--ink-900);
+  box-shadow: var(--shadow-1);
+  font-size: 0.95rem;
+}
+.bj-coach span {
+  color: var(--ink-500);
+}
+.bj-coach strong {
+  text-transform: capitalize;
+  color: var(--claret-700);
+}
+.bj-note {
+  margin: 0;
+  color: #f3d9a6;
+}
+
+/* controls */
+.bj-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 8px;
+  width: 100%;
+  max-width: 560px;
+}
+.bj-act {
+  min-height: 50px;
+  font-size: 1.02rem;
+}
+.bj-act.is-suggested:not([disabled]) {
+  box-shadow: 0 0 0 3px var(--brass-400), 0 0 16px rgba(216, 191, 124, 0.55);
+}
+.bj-insurance {
+  text-align: center;
+  max-width: 460px;
+}
+.bj-insurance p {
+  margin: 0 0 8px;
+}
+.bj-insurance .row {
+  justify-content: center;
+}
+.bj-betting {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+.bj-circle {
+  position: relative;
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  border: 2px solid rgba(233, 223, 202, 0.55);
+  box-shadow: inset 0 0 0 5px rgba(0, 0, 0, 0.12), inset 0 0 0 6px rgba(233, 223, 202, 0.25);
+  display: grid;
+  place-items: center;
+  margin-top: -2px;
+}
+.bj-circle__hint {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.2rem;
+  opacity: 0.55;
+}
+.bj-circle__amt {
+  position: absolute;
+  bottom: -12px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--felt-800);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.bj-tray {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 6px;
+}
+.bj-chipbtn {
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 50%;
+  line-height: 0;
+  transition: transform 0.12s;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5));
+}
+.bj-chipbtn:hover:not([disabled]) {
+  transform: translateY(-3px);
+}
+.bj-chipbtn:active:not([disabled]) {
+  transform: translateY(1px) scale(0.96);
+}
+.bj-chipbtn[disabled] {
+  opacity: 0.35;
+  cursor: default;
+}
+.bj-betbtns {
+  justify-content: center;
+}
+.bj-deal {
+  min-width: 150px;
+}
+.bj-broke {
+  text-align: center;
+}
+.bj-help {
+  font-size: 0.78rem;
+  opacity: 0.6;
+  margin: 0;
+  text-align: center;
+}
+.bj-ruleslist {
+  padding-left: 18px;
+  margin: 0 0 12px;
+  font-size: 0.95rem;
+}
+.bj-ruleopt {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 420px) {
+  .bj {
+    --card-w: 60px;
+  }
+  .bj-hands.is-many {
+    --card-w: 44px;
+  }
+  .bj-actions {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .bj-help {
+    display: none;
+  }
+}
+@media (min-width: 900px) {
+  .bj {
+    --card-w: 84px;
+  }
+  .bj-dealer {
+    min-height: 170px;
+  }
+  .bj-hands.is-many {
+    --card-w: 64px;
+  }
+}

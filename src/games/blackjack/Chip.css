@@ -1,0 +1,12 @@
+/* play-money chips, shared by Blackjack and Hold'em */
+.chipstack {
+  position: relative;
+  display: inline-block;
+  flex: none;
+}
+.chipstack__chip {
+  position: absolute;
+  left: 0;
+  line-height: 0;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.5));
+}
