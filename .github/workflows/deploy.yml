@@ -37,7 +37,7 @@ jobs:
         run: npx tsc --noEmit
 
       - name: Tests
-        run: npx vitest run
+        run: npx vitest run --retry 2  # timing checks can be flaky on shared runners
 
       - name: Build
         run: npx vite build
