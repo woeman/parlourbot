@@ -7,8 +7,12 @@ import type { GameDef } from './registry';
  */
 export interface GameContext {
   game: GameDef;
-  /** Podrick speaks in the bubble at the bottom of the screen. */
-  say(text: string, pose?: PodrickPose, opts?: { timeoutMs?: number }): void;
+  /**
+   * Podrick speaks in the bubble at the bottom of the screen.
+   * When the player has chosen "Quiet Podrick" in Settings, chatter is skipped unless `important: true`.
+   * (Hint text returned from setHint is always shown.)
+   */
+  say(text: string, pose?: PodrickPose, opts?: { timeoutMs?: number; important?: boolean }): void;
   /** Record a finished game against the active profile. Shows nothing; the game shows its own result dialog via showResult. */
   record(result: ResultInput): ResultSummary;
   /** Shell-styled result dialog. */

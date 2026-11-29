@@ -13,6 +13,7 @@ import { TutorialRunner } from '@/tutorial/TutorialRunner';
 import { tutorialBus } from '@/tutorial/bus';
 import { fmtTime } from '@/ui/format';
 import { go } from './router';
+import { settingsStore } from '@/core/settings';
 
 interface ResultState {
   title: string;
@@ -66,7 +67,10 @@ export function GameScreen({ gameId, startTutorial }: { gameId: string; startTut
       game: def,
       inTutorial: tutorial,
       say: (text, pose, opts) => {
-        if (!tutorial) say(text, pose, opts);
+        if (tutorial) return;
+        // "Quiet" Podrick only speaks when it matters (hints and results still come through).
+        if (settingsStore.get().chattiness === 'quiet' && !opts?.important) return;
+        say(text, pose, opts);
       },
       record: (r) => (tutorial ? { newBestTime: false, newBestScore: false, streak: 0 } : recordResult(gameId, r)),
       showResult: (o) => setResult(o),
@@ -105,7 +109,7 @@ export function GameScreen({ gameId, startTutorial }: { gameId: string; startTut
         {!mod && !err && <p class="center" style={{ opacity: 0.7 }}>Setting up the table…</p>}
         {Game && ctx && <Game key={`${mountKey}-${profileId}`} ctx={ctx} />}
         {/* room for Podrick's bubble so it never covers the last row */}
-        <div style={{ height: 120 }} />
+        <div style={{ height: '120px' }} />
       </main>
       {tutorial && mod && (
         <TutorialRunner

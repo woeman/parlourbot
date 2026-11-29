@@ -65,7 +65,7 @@ export function TutorialRunner({ script, onDone }: { script: TutorialScript; onD
   return (
     <div
       class="tut-spot"
-      style={{ left: rect.left - pad, top: rect.top - pad, width: rect.width + pad * 2, height: rect.height + pad * 2 }}
+      style={{ left: `${rect.left - pad}px`, top: `${rect.top - pad}px`, width: `${rect.width + pad * 2}px`, height: `${rect.height + pad * 2}px` }}
     />
   );
 }

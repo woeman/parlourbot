@@ -1,100 +1,137 @@
 import { useState } from 'preact/hooks';
 import { useStore } from '@/core/store';
-import { profilesStore, activeIdStore, createProfile, switchProfile, deleteProfile, updateProfile, AVATAR_COLOURS, type Profile } from '@/core/profiles';
+import { profilesStore, activeIdStore, createProfile, switchProfile, deleteProfile, updateProfile, readData, AVATAR_COLOURS, type Profile } from '@/core/profiles';
 import { TopBar } from '@/ui/TopBar';
 import { Avatar } from '@/ui/Avatar';
 import { Podrick } from '@/podrick/Podrick';
 import { Modal } from '@/ui/Modal';
+import { say } from '@/podrick/speech';
 import { go } from './router';
+
+const COLOUR_NAMES: Record<string, string> = {
+  '#8c2f39': 'Claret', '#2f5d50': 'Bottle green', '#2b4c7e': 'Navy', '#a8741a': 'Mustard',
+  '#5b3a6e': 'Plum', '#3f6e2a': 'Moss', '#7a4a2a': 'Conker', '#45535e': 'Slate',
+};
+
+function playAs(p: Profile, isNew = false) {
+  switchProfile(p.id);
+  go('');
+  setTimeout(() => say(isNew ? `Delighted to make your acquaintance, ${p.name}. Do pick a room; I shall keep score.` : `Welcome back, ${p.name}. Your chair is just as you left it.`, isNew ? 'bow' : 'wave'), 60);
+}
 
 export function Profiles({ firstRun = false }: { firstRun?: boolean }) {
   const profiles = useStore(profilesStore);
   const active = useStore(activeIdStore);
-  const [editing, setEditing] = useState<Profile | 'new' | null>(firstRun ? 'new' : null);
+  const [editing, setEditing] = useState<Profile | 'new' | null>(null);
+
+  if (firstRun) {
+    return (
+      <div class="screen">
+        <TopBar title="Parlour Bot" hideProfile />
+        <main class="content content--narrow">
+          <div class="welcome">
+            <Podrick pose="wave" size={150} />
+            <div class="bubble welcome__bubble">
+              <strong class="home-hero__greet">Good day, and welcome!</strong> I am Podrick, butler of this games room.
+              Before we begin, may I take your name? Each member of the household gets a place card of their own,
+              so I can keep everyone's scores and streaks.
+            </div>
+          </div>
+          <div class="panel">
+            <ProfileForm submitLabel="Take a seat" onSave={(name, colour) => playAs(createProfile(name, 0, colour), true)} />
+          </div>
+          <p class="center muted-on-bg small">You can add more players later. Everything stays on this device.</p>
+        </main>
+      </div>
+    );
+  }
+
   return (
     <div class="screen">
-      <TopBar title="Who's playing?" backTo={firstRun ? undefined : ''} />
+      <TopBar title="Who's playing?" backTo={active ? '' : undefined} hideProfile={!active} />
       <main class="content content--narrow">
-        <div class="row" style={{ alignItems: 'flex-end', flexWrap: 'nowrap', marginBottom: 12 }}>
+        <div class="podrick-says">
           <Podrick pose="wave" size={90} />
-          <div class="bubble" style={{ marginBottom: 22 }}>
-            {profiles.length
-              ? 'Each member of the household has their own place card. I keep note of everyone’s scores, streaks and ratings.'
-              : 'Good day! Before we begin, may I take your name? Each family member can have their own place card.'}
+          <div class="bubble">
+            {active ? 'Who is taking a seat? Tap a place card to play as that person.' : 'Who is playing today? Tap your place card.'}
           </div>
         </div>
-        <div class="stack">
-          {profiles.map((p) => (
-            <div class="panel row" style={{ flexWrap: 'nowrap', outline: p.id === active ? '3px solid var(--brass-400)' : undefined }}>
-              <Avatar profile={p} size={48} />
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <strong style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem' }}>{p.name}</strong>
-                {p.id === active && <div class="muted" style={{ fontSize: '0.85rem' }}>Playing now</div>}
-              </div>
-              <button class="btn btn--small btn--ghost" onClick={() => setEditing(p)}>Edit</button>
-              {p.id !== active && (
-                <button class="btn btn--small btn--primary" onClick={() => { switchProfile(p.id); go(''); }}>Play</button>
-              )}
-            </div>
-          ))}
-          <button class="btn" onClick={() => setEditing('new')}>+ Add a player</button>
-        </div>
+        <ul class="place-cards" aria-label="Players">
+          {profiles.map((p) => {
+            const isActive = p.id === active;
+            const d = readData(p.id);
+            const played = Object.values(d.games).reduce((n, s) => n + (s?.played ?? 0), 0);
+            return (
+              <li class={`place-card ${isActive ? 'is-active' : ''}`}>
+                <button class="place-card__main" onClick={() => (isActive ? go('') : playAs(p))} aria-label={isActive ? `${p.name}, playing now. Go to the games room` : `Play as ${p.name}`}>
+                  <Avatar profile={p} size={52} />
+                  <span class="place-card__text">
+                    <span class="place-card__name">{p.name}</span>
+                    <span class="place-card__meta">{isActive ? 'Playing now' : played ? `${played} game${played === 1 ? '' : 's'} played` : 'New player'}</span>
+                  </span>
+                </button>
+                <button class="btn btn--small btn--ghost place-card__edit" onClick={() => setEditing(p)} aria-label={`Edit ${p.name}`}>Edit</button>
+              </li>
+            );
+          })}
+        </ul>
+        <button class="btn add-player" onClick={() => setEditing('new')}>+ Add a player</button>
       </main>
       {editing && (
-        <ProfileEditor
-          profile={editing === 'new' ? null : editing}
-          canDelete={editing !== 'new'}
-          onClose={() => setEditing(null)}
-          onSave={(name, colour) => {
-            if (editing === 'new') {
-              const p = createProfile(name, 0, colour);
-              switchProfile(p.id);
-              setEditing(null);
-              go('');
-            } else {
-              updateProfile(editing.id, { name, colour });
-              setEditing(null);
-            }
-          }}
-          onDelete={() => {
-            if (editing !== 'new') deleteProfile(editing.id);
-            setEditing(null);
-          }}
-        />
+        <Modal onClose={() => setEditing(null)} label={editing === 'new' ? 'New player' : 'Edit player'}>
+          <h2>{editing === 'new' ? 'New player' : 'Edit player'}</h2>
+          <ProfileForm
+            profile={editing === 'new' ? null : editing}
+            submitLabel={editing === 'new' ? 'Add and play' : 'Save'}
+            onCancel={() => setEditing(null)}
+            onSave={(name, colour) => {
+              if (editing === 'new') {
+                setEditing(null);
+                playAs(createProfile(name, 0, colour), true);
+              } else {
+                updateProfile(editing.id, { name, colour });
+                setEditing(null);
+              }
+            }}
+            onDelete={editing === 'new' ? undefined : () => { deleteProfile(editing.id); setEditing(null); }}
+          />
+        </Modal>
       )}
     </div>
   );
 }
 
-function ProfileEditor({ profile, onSave, onClose, onDelete, canDelete }: {
-  profile: Profile | null; onSave: (name: string, colour: string) => void; onClose: () => void; onDelete: () => void; canDelete: boolean;
+function ProfileForm({ profile = null, onSave, onCancel, onDelete, submitLabel }: {
+  profile?: Profile | null; onSave: (name: string, colour: string) => void; onCancel?: () => void; onDelete?: () => void; submitLabel: string;
 }) {
   const [name, setName] = useState(profile?.name ?? '');
   const [colour, setColour] = useState(profile?.colour ?? AVATAR_COLOURS[profilesStore.get().length % AVATAR_COLOURS.length]);
   const [confirm, setConfirm] = useState(false);
+  const preview: Profile = { id: 'preview', name: name.trim() || '?', avatar: 0, colour, createdAt: 0 };
   return (
-    <Modal onClose={onClose} label="Player">
-      <h2>{profile ? 'Edit player' : 'New player'}</h2>
-      <form class="stack" onSubmit={(e) => { e.preventDefault(); if (name.trim()) onSave(name.trim(), colour); }}>
-        <label>
-          Name
-          <input class="input" value={name} maxLength={20} autoFocus onInput={(e) => setName((e.target as HTMLInputElement).value)} />
+    <form class="stack profile-form" onSubmit={(e) => { e.preventDefault(); if (name.trim()) onSave(name.trim(), colour); }}>
+      <div class="profile-form__row">
+        <Avatar profile={preview} size={56} />
+        <label class="profile-form__name">
+          <span>Name</span>
+          <input class="input" value={name} maxLength={20} autoFocus autoComplete="off" placeholder="e.g. Grandma, Sam"
+            onInput={(e) => setName((e.target as HTMLInputElement).value)} />
         </label>
-        <div>
-          Colour
-          <div class="row" style={{ marginTop: 6 }}>
-            {AVATAR_COLOURS.map((c) => (
-              <button type="button" aria-label={c} aria-pressed={c === colour} onClick={() => setColour(c)}
-                style={{ width: 36, height: 36, borderRadius: '50%', background: c, border: c === colour ? '3px solid var(--brass-400)' : '2px solid #fff', cursor: 'pointer', boxShadow: 'var(--shadow-1)' }} />
-            ))}
-          </div>
+      </div>
+      <fieldset class="colour-pick">
+        <legend>Colour</legend>
+        <div class="row">
+          {AVATAR_COLOURS.map((c) => (
+            <button type="button" class="colour-swatch" aria-label={COLOUR_NAMES[c] ?? c} aria-pressed={c === colour} onClick={() => setColour(c)} style={{ background: c }} />
+          ))}
         </div>
-        <div class="modal__actions">
-          {canDelete && !confirm && <button type="button" class="btn btn--ghost" onClick={() => setConfirm(true)}>Delete</button>}
-          {confirm && <button type="button" class="btn" style={{ color: 'var(--bad)' }} onClick={onDelete}>Really delete all their records?</button>}
-          <button type="submit" class="btn btn--primary" disabled={!name.trim()}>Save</button>
-        </div>
-      </form>
-    </Modal>
+      </fieldset>
+      <div class="modal__actions">
+        {onDelete && !confirm && <button type="button" class="btn btn--ghost" onClick={() => setConfirm(true)}>Delete</button>}
+        {onDelete && confirm && <button type="button" class="btn btn--danger" onClick={onDelete}>Yes, delete {profile?.name} and their records</button>}
+        {onCancel && <button type="button" class="btn" onClick={onCancel}>Cancel</button>}
+        <button type="submit" class="btn btn--primary" disabled={!name.trim()}>{submitLabel}</button>
+      </div>
+    </form>
   );
 }

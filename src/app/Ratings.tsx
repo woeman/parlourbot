@@ -1,9 +1,112 @@
+import { useState } from 'preact/hooks';
 import { TopBar } from '@/ui/TopBar';
+import { Podrick } from '@/podrick/Podrick';
+import { Segmented } from '@/ui/Segmented';
+import { eloExpected, eloUpdate } from '@/core/ratings';
+
 export function Ratings() {
   return (
     <div class="screen">
-      <TopBar title="Ratings" backTo="" />
-      <main class="content content--narrow"><div class="panel">Coming soon.</div></main>
+      <TopBar title="How ratings work" backTo="" />
+      <main class="content content--narrow">
+        <div class="podrick-says">
+          <Podrick pose="think" size={96} />
+          <div class="bubble">
+            Ah, ratings. A single number that says how strong a player is. Allow me to explain how it is worked out.
+          </div>
+        </div>
+
+        <article class="panel prose">
+          <h2>Elo: the clever idea</h2>
+          <p>
+            Every player has a rating. Before a game, the difference between two ratings predicts the result. On Elo's scale,
+            a player rated 400 points higher is expected to score about ten times as much as their opponent.
+          </p>
+          <p class="formula" aria-label="Your expected score equals 1 divided by, 1 plus 10 to the power of, their rating minus your rating, over 400">
+            E = 1 ÷ (1 + 10<sup>(R<sub>them</sub> − R<sub>you</sub>) ÷ 400</sup>)
+          </p>
+          <p>
+            After the game you gain or lose points according to how much you beat the prediction:
+            <strong> new rating = old rating + K × (result − expected)</strong>, where a win counts 1, a draw ½ and a loss 0.
+            K sets how quickly ratings move. Beat a stronger player and you gain a lot; beat a weaker one and you gain a little.
+          </p>
+          <div class="example">
+            <strong>A worked example.</strong> Ada (1600) plays Bertie (1400). Ada's expected score is 0.76. With K = 32,
+            if Ada wins she gains 32 × (1 − 0.76) ≈ <strong>8</strong> points. If Bertie wins, he gains about <strong>24</strong>, and Ada loses the same.
+          </div>
+
+          <TryIt />
+
+          <h2>Where it came from</h2>
+          <p>
+            Arpad Elo, a Hungarian-American physics professor and keen chess player, devised the system. The United States
+            Chess Federation adopted it in 1960, replacing Kenneth Harkness's earlier system, and the world chess
+            federation, FIDE, followed in 1970.
+          </p>
+
+          <h2>Glicko: how sure are we?</h2>
+          <p>
+            In 1995 the statistician Mark Glickman added a second number, the <em>rating deviation</em> (RD). It says how
+            reliable a rating is. A newcomer starts with a large RD, so their rating moves quickly; it shrinks as they
+            play and grows again if they stay away. <strong>Glicko-2</strong> adds a third number, <em>volatility</em>,
+            for players whose form swings up and down.
+          </p>
+
+          <h2>Why everyone uses them</h2>
+          <p>
+            They are simple, they need nothing but results, and they correct themselves: a rating that is too high soon
+            falls, and one that is too low soon rises. You will find them in chess, on Go servers, in online games and
+            even in sports rankings.
+          </p>
+
+          <h2>How Parlour Bot does it</h2>
+          <p>
+            In rated games you play against club members whose strength is known and fixed. Each player starts at
+            1500 with a wide RD of 350, and after every game Podrick updates your rating with Glicko-2. While your RD
+            is above 110 your rating is marked <em>provisional</em>: a good guess, but not yet settled. About ten
+            games usually settles it. Your rating belongs to you alone, and each game has its own.
+          </p>
+        </article>
+      </main>
     </div>
+  );
+}
+
+function TryIt() {
+  const [a, setA] = useState(1600);
+  const [b, setB] = useState(1400);
+  const [res, setRes] = useState<'1' | '0.5' | '0'>('1');
+  const e = eloExpected(a, b);
+  const score = Number(res);
+  const delta = eloUpdate(a, b, score) - a;
+  const sign = (n: number) => (Math.round(n) > 0 ? '+' : Math.round(n) < 0 ? '−' : '±');
+  return (
+    <section class="tryit" aria-labelledby="tryit-h">
+      <h3 id="tryit-h">Try it yourself</h3>
+      <label class="tryit__row">
+        <span>You <output>{a}</output></span>
+        <input type="range" min={800} max={2600} step={10} value={a} onInput={(ev) => setA(+(ev.target as HTMLInputElement).value)} aria-label="Your rating" />
+      </label>
+      <label class="tryit__row">
+        <span>Opponent <output>{b}</output></span>
+        <input type="range" min={800} max={2600} step={10} value={b} onInput={(ev) => setB(+(ev.target as HTMLInputElement).value)} aria-label="Opponent's rating" />
+      </label>
+      <div class="tryit__row tryit__row--seg">
+        <span>Result</span>
+        <Segmented label="Result" value={res} onChange={setRes} options={[{ id: '1', label: 'Win' }, { id: '0.5', label: 'Draw' }, { id: '0', label: 'Loss' }]} />
+      </div>
+      <div class="tryit__out" aria-live="polite">
+        <div>
+          <span class="muted">Expected score</span>
+          <strong>{e.toFixed(2)}</strong>
+          <span class="muted">{Math.round(e * 100)}% of the points, on average</span>
+        </div>
+        <div>
+          <span class="muted">Rating change</span>
+          <strong class={delta >= 0 ? 'up' : 'down'}>{sign(delta)}{Math.abs(Math.round(delta))}</strong>
+          <span class="muted">new rating {Math.round(a + delta)} (K = 32)</span>
+        </div>
+      </div>
+    </section>
   );
 }

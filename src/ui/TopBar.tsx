@@ -5,7 +5,13 @@ import { useStore } from '@/core/store';
 import { activeIdStore, profilesStore } from '@/core/profiles';
 import { Avatar } from './Avatar';
 
-export function TopBar({ title, backTo, right }: { title: string; backTo?: string; right?: ComponentChildren }) {
+export function TopBar({ title, backTo, right, hideProfile = false }: {
+  title: string;
+  backTo?: string;
+  right?: ComponentChildren;
+  /** hide the player chip (first-run screen) */
+  hideProfile?: boolean;
+}) {
   const id = useStore(activeIdStore);
   const profiles = useStore(profilesStore);
   const p = profiles.find((x) => x.id === id) ?? null;
@@ -15,13 +21,17 @@ export function TopBar({ title, backTo, right }: { title: string; backTo?: strin
         {backTo != null ? (
           <button class="iconbtn" aria-label="Back" onClick={() => go(backTo)}><IconBack /></button>
         ) : (
-          <span style={{ width: 44 }} />
+          <span class="topbar__spacer" aria-hidden="true" />
         )}
-        <div class="topbar__title">{title}</div>
+        <h1 class="topbar__title">{title}</h1>
         {right}
-        <button class="iconbtn" aria-label="Switch player" onClick={() => go('profiles')} title={p?.name}>
-          <Avatar profile={p} size={32} />
-        </button>
+        {hideProfile ? (
+          <span class="topbar__spacer" aria-hidden="true" />
+        ) : (
+          <button class="iconbtn" aria-label={p ? `Playing as ${p.name}. Switch player` : 'Choose player'} onClick={() => go('profiles')} title={p ? `${p.name} (switch player)` : 'Choose player'}>
+            <Avatar profile={p} size={32} />
+          </button>
+        )}
       </div>
     </header>
   );

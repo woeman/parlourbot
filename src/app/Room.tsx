@@ -1,39 +1,55 @@
 import { ROOMS, gamesInRoom, type RoomId } from '@/core/registry';
 import { TopBar } from '@/ui/TopBar';
 import { Podrick } from '@/podrick/Podrick';
-import { getStats } from '@/core/profiles';
+import { getStats, getRating } from '@/core/profiles';
 import { useStore } from '@/core/store';
 import { dataStore } from '@/core/profiles';
+import { settingsStore } from '@/core/settings';
+import { displayRating } from '@/core/ratings';
 import { fmtTime } from '@/ui/format';
+import { ArtImage } from '@/ui/ArtImage';
 
 export function Room({ room }: { room: string }) {
   const def = ROOMS.find((r) => r.id === room) ?? ROOMS[0];
-  useStore(dataStore);
+  const data = useStore(dataStore);
+  const quiet = useStore(settingsStore).chattiness === 'quiet';
   const games = gamesInRoom(def.id as RoomId);
   return (
-    <div class="screen" data-room={def.id}>
+    <div class="screen screen--room" data-room={def.id}>
+      <ArtImage src={`art/rooms/${def.id}.jpg`} class="room-backdrop" />
       <TopBar title={def.name} backTo="" />
       <main class="content">
-        <div class="row" style={{ alignItems: 'flex-end', marginBottom: 14, flexWrap: 'nowrap' }}>
-          <Podrick pose="point" size={86} />
-          <div class="bubble" style={{ marginBottom: 20 }}>{def.podrickLine}</div>
+        <div class="podrick-says">
+          <Podrick pose="point" size={88} />
+          <div class="bubble">{quiet ? def.tagline + '.' : def.podrickLine}</div>
         </div>
-        <div class="game-grid">
+        <ul class="game-grid" aria-label={`Games in ${def.name}`}>
           {games.map((g) => {
             const s = getStats(g.id);
+            const ready = g.status === 'ready';
             const best = Object.values(s.bestTimes);
-            const line = g.status !== 'ready' ? 'Coming soon'
-              : s.played ? `Played ${s.played}${s.won ? ` · won ${s.won}` : ''}${best.length && !g.bots ? ` · best ${fmtTime(Math.min(...best))}` : ''}`
-              : g.tagline;
-            return (
-              <a class="game-tile" href={g.status === 'ready' ? `#/play/${g.id}` : undefined} aria-disabled={g.status !== 'ready'}>
-                <span dangerouslySetInnerHTML={{ __html: `<svg viewBox="0 0 64 64" aria-hidden="true">${g.icon}</svg>` }} />
+            const rated = data.ratings[g.id] ? displayRating(getRating(g.id)) : null;
+            const line = !ready ? 'Coming soon'
+              : s.played
+                ? `Played ${s.played}${s.won ? ` · won ${s.won}` : ''}${rated ? ` · rated ${rated.value}${rated.provisional ? '?' : ''}` : best.length ? ` · best ${fmtTime(Math.min(...best))}` : ''}`
+                : g.tagline;
+            const inner = (
+              <>
+                <span class="game-tile__icon" aria-hidden="true" dangerouslySetInnerHTML={{ __html: `<svg viewBox="0 0 64 64">${g.icon}</svg>` }} />
                 <strong>{g.name}</strong>
                 <small>{line}</small>
-              </a>
+                {!ready && <span class="game-tile__soon">Soon</span>}
+              </>
+            );
+            return (
+              <li>
+                {ready
+                  ? <a class="game-tile" href={`#/play/${g.id}`}>{inner}</a>
+                  : <div class="game-tile" aria-disabled="true">{inner}</div>}
+              </li>
             );
           })}
-        </div>
+        </ul>
       </main>
     </div>
   );

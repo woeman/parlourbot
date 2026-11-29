@@ -47,7 +47,17 @@ export interface ProfileData {
   flags: Record<string, boolean>;
   /** saved in-progress games, by gameId */
   saves: Record<string, unknown>;
+  /** rating after each rated game, by gameId (oldest first, capped). Optional: older saves lack it. */
+  ratingHistory?: Record<string, RatingPoint[]>;
 }
+
+export interface RatingPoint {
+  /** timestamp (ms) */
+  t: number;
+  rating: number;
+  rd: number;
+}
+const HISTORY_CAP = 200;
 
 export const AVATAR_COLOURS = ['#8c2f39', '#2f5d50', '#2b4c7e', '#a8741a', '#5b3a6e', '#3f6e2a', '#7a4a2a', '#45535e'];
 
@@ -175,20 +185,18 @@ export function recordResult(gameId: string, r: ResultInput): ResultSummary {
     summary.streak = s.currentStreak;
     for (const [k, v] of Object.entries(r.counters ?? {})) s.counters[k] = (s.counters[k] ?? 0) + v;
 
-    if (r.opponent && r.outcome !== 'abandon') {
+    if (r.opponent) {
+      // resigning ('abandon') counts as a loss for ratings
       const before = d.ratings[gameId] ?? DEFAULT_GLICKO;
       const score = r.outcome === 'win' ? 1 : r.outcome === 'draw' ? 0.5 : 0;
       const after = glickoUpdate(before, [{ rating: r.opponent.rating, rd: r.opponent.rd ?? 60, score }]);
       d.ratings[gameId] = after;
       summary.ratingBefore = before.rating;
       summary.ratingAfter = after.rating;
-    } else if (r.opponent && r.outcome === 'abandon') {
-      // resigning counts as a loss for ratings
-      const before = d.ratings[gameId] ?? DEFAULT_GLICKO;
-      const after = glickoUpdate(before, [{ rating: r.opponent.rating, rd: r.opponent.rd ?? 60, score: 0 }]);
-      d.ratings[gameId] = after;
-      summary.ratingBefore = before.rating;
-      summary.ratingAfter = after.rating;
+      const hist = (d.ratingHistory ??= {});
+      const h = (hist[gameId] ??= []);
+      h.push({ t: Date.now(), rating: Math.round(after.rating * 10) / 10, rd: Math.round(after.rd * 10) / 10 });
+      if (h.length > HISTORY_CAP) h.splice(0, h.length - HISTORY_CAP);
     }
 
     if (r.daily) {
@@ -232,4 +240,28 @@ export function putSave(gameId: string, state: unknown | undefined) {
     if (state === undefined) delete d.saves[gameId];
     else d.saves[gameId] = state;
   });
+}
+
+export function getRatingHistory(gameId: string, data: ProfileData = dataStore.get()): RatingPoint[] {
+  return data.ratingHistory?.[gameId] ?? [];
+}
+
+/** Forget which tutorials have been seen, for every profile, so Podrick offers them again. */
+export function resetTutorials(): void {
+  for (const p of profilesStore.get()) {
+    const d = readData(p.id);
+    let changed = false;
+    for (const k of Object.keys(d.flags)) if (k.startsWith('tut:')) { delete d.flags[k]; changed = true; }
+    if (changed) save(`profile:${p.id}`, d);
+  }
+  loadData(activeIdStore.get());
+}
+
+/** Re-read profiles and the active profile from storage (after restoring a backup). */
+export function reloadProfiles(): void {
+  profilesStore.set(load('profiles', [] as Profile[]));
+  const id = load('activeProfile', null as string | null);
+  const valid = profilesStore.get().some((p) => p.id === id) ? id : profilesStore.get()[0]?.id ?? null;
+  activeIdStore.set(valid);
+  loadData(valid);
 }

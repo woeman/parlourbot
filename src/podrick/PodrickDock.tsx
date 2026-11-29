@@ -14,7 +14,7 @@ export function PodrickDock() {
           {s.dismissible && (
             <button class="iconbtn bubble__close" aria-label="Close" onClick={hush}><IconClose /></button>
           )}
-          <div style={{ paddingRight: s.dismissible ? 24 : 0 }}>{s.text}</div>
+          <div style={{ paddingRight: s.dismissible ? '24px' : '0' }}>{s.text}</div>
           {s.footer && <div class="tut-progress">{s.footer}</div>}
           {s.actions && (
             <div class="bubble__actions">
