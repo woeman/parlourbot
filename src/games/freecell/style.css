@@ -1,0 +1,138 @@
+/* FreeCell: cards on worn baize */
+.freecell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  user-select: none;
+  -webkit-user-select: none;
+  color: var(--text-on-bg);
+}
+.fc-opts {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+}
+.fc-status {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  flex-wrap: wrap;
+  width: 100%;
+}
+.fc-stat {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(10, 18, 14, 0.35);
+  border: 1px solid rgba(236, 228, 207, 0.18);
+  font-size: 0.9rem;
+}
+.fc-stat__k {
+  opacity: 0.75;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.fc-stat__v {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.fc-board {
+  position: relative;
+  isolation: isolate;
+  margin: 0 auto;
+  touch-action: none;
+}
+.fc-slot {
+  position: absolute;
+}
+.fc-zone {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 8px;
+}
+.fc-card {
+  position: absolute;
+}
+.fc-card--live {
+  cursor: grab;
+}
+.fc-shuffling {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 40%;
+  text-align: center;
+  font-style: italic;
+  opacity: 0.85;
+  animation: fc-pulse 1.4s ease-in-out infinite alternate;
+}
+@keyframes fc-pulse {
+  from { opacity: 0.5; }
+  to { opacity: 0.95; }
+}
+.fc-foot {
+  margin: 0;
+  font-size: 0.85rem;
+  opacity: 0.7;
+  text-align: center;
+}
+@media (max-width: 520px) {
+  .fc-status {
+    gap: 4px;
+  }
+  .fc-stat {
+    padding: 3px 8px;
+    font-size: 0.82rem;
+    gap: 4px;
+  }
+  .fc-stat__k {
+    font-size: 0.7rem;
+    letter-spacing: 0;
+  }
+  .fc-stat--deal .fc-stat__k {
+    display: none;
+  }
+}
+@media (max-width: 400px) {
+  .fc-opts .seg button {
+    padding: 6px 10px;
+    font-size: 0.86rem;
+  }
+}
+
+.fc-dealform {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.fc-dealinput {
+  font: inherit;
+  font-size: 1.3rem;
+  width: 12ch;
+  text-align: center;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line, #bba);
+  background: var(--surface, #fffdf8);
+  color: var(--text, #222);
+}
+.fc-dealerr {
+  margin: 0;
+  color: var(--claret-600, #7b3940);
+  font-size: 0.9rem;
+  text-align: center;
+}
+@media (max-width: 400px) {
+  .fc-stat--opt {
+    display: none;
+  }
+}
