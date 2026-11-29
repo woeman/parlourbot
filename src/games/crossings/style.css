@@ -1,0 +1,407 @@
+/* Crossings: an oxblood leather board under a reading lamp */
+.crossings {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding-bottom: 8px;
+  color: var(--text-on-bg);
+}
+@media (min-width: 900px) {
+  .crossings {
+    max-width: 1120px;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    align-items: start;
+    gap: 20px;
+  }
+}
+.crossings-main {
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+}
+.crossings-boardbox {
+  position: relative;
+  width: 100%;
+  max-width: min(720px, calc(100vh - 240px));
+  min-width: 280px;
+}
+.crossings-boardwrap {
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 12px;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(0, 0, 0, 0.4);
+  background: #2e0f12;
+  overscroll-behavior: contain;
+}
+.crossings.is-zoomed .crossings-boardwrap {
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.crossings-boardinner {
+  width: 100%;
+}
+.crossings.is-zoomed .crossings-boardinner {
+  width: 200%;
+}
+.crossings-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.crossings-zoom {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  opacity: 0.92;
+  min-height: 34px;
+}
+@media (min-width: 900px) {
+  .crossings-zoom { display: none; }
+}
+
+/* board marks */
+.crossings-coord {
+  font-family: var(--font-display);
+  font-size: 10px;
+  fill: #c9ad74;
+  opacity: 0.8;
+}
+.crossings-grid {
+  stroke: #250b0e;
+  stroke-width: 1.3;
+}
+.crossings-legend {
+  font-family: var(--font-display);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  fill: rgba(240, 222, 190, 0.72);
+  pointer-events: none;
+}
+.crossings-legend--DL { fill: rgba(235, 235, 225, 0.75); }
+.crossings-star {
+  fill: #b9a06a;
+  stroke: #4a3416;
+  stroke-width: 0.8;
+  opacity: 0.9;
+}
+.crossings-hit { cursor: pointer; }
+.crossings-hit:hover { fill: rgba(240, 220, 170, 0.12); }
+
+/* tiles */
+.crossings-tile__l {
+  font-family: var(--font-display);
+  font-size: 23px;
+  font-weight: 700;
+  fill: #2a1f18;
+  pointer-events: none;
+}
+.crossings-tile__l.is-blank {
+  fill: #7b3940;
+  font-style: italic;
+}
+.crossings-tile__v {
+  font-family: var(--font-body);
+  font-size: 9.5px;
+  font-weight: 700;
+  fill: #4a3b2c;
+  pointer-events: none;
+}
+.crossings-tile.is-drop {
+  animation: crossings-drop 0.32s ease-out both;
+  transform-box: fill-box;
+}
+@keyframes crossings-drop {
+  from { opacity: 0; translate: 0 -6px; }
+  to { opacity: 1; translate: 0 0; }
+}
+.crossings-lastmark {
+  fill: rgba(226, 196, 124, 0.12);
+  stroke: #e2c47c;
+  stroke-width: 2.2;
+  pointer-events: none;
+}
+.crossings-pending { cursor: grab; touch-action: none; }
+.crossings-pendmark {
+  fill: none;
+  stroke: #e9d79f;
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+  pointer-events: none;
+}
+.crossings-pending.is-bad .crossings-pendmark { stroke: #e06a5a; stroke-dasharray: none; stroke-width: 2.6; }
+.crossings-ghost rect {
+  fill: rgba(240, 225, 190, 0.18);
+  stroke: #e2c47c;
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+  animation: crossings-pulse 1.3s ease-in-out infinite;
+}
+.crossings-ghost text {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  fill: rgba(250, 236, 200, 0.85);
+  pointer-events: none;
+}
+.crossings-ghost { pointer-events: none; }
+@keyframes crossings-pulse { 50% { opacity: 0.45; } }
+.crossings-cursor rect { fill: rgba(216, 191, 124, 0.15); stroke: var(--focus); stroke-width: 2.4; }
+.crossings-cursor path { fill: none; stroke: var(--focus); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* side panel */
+.crossings-side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.crossings-plates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.crossings-plate {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 5px 10px 6px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(187, 160, 102, 0.16), rgba(0, 0, 0, 0.18));
+  box-shadow: inset 0 0 0 1px rgba(187, 160, 102, 0.35), 0 1px 2px rgba(0, 0, 0, 0.4);
+  line-height: 1.15;
+}
+.crossings-plate strong {
+  max-width: 100%;
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.crossings-plate__score {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #f0dfb2;
+}
+.crossings-plate small { font-size: 0.75rem; opacity: 0.85; }
+.crossings-plate.is-active {
+  background: linear-gradient(180deg, rgba(226, 196, 124, 0.32), rgba(110, 80, 30, 0.2));
+  box-shadow: inset 0 0 0 2px var(--brass-400), 0 0 12px rgba(226, 196, 124, 0.25);
+}
+.crossings-bag {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.22);
+  font-size: 0.8rem;
+  line-height: 1.1;
+}
+.crossings-bag svg { width: 26px; height: 26px; }
+.crossings-bag strong { font-family: var(--font-display); font-size: 1.05rem; display: block; }
+.crossings-status {
+  margin: 0;
+  min-height: 1.3em;
+  font-size: 0.92rem;
+}
+.crossings-status__last { opacity: 0.85; font-style: italic; }
+.crossings-preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  min-height: 34px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.25);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4);
+  font-size: 0.9rem;
+}
+.crossings-preview__idle { opacity: 0.75; font-size: 0.85rem; }
+.crossings-preview__err { color: #f1b9a8; }
+.crossings-preview__total { margin-left: auto; font-family: var(--font-display); color: #f0dfb2; }
+.crossings-word {
+  padding: 1px 7px;
+  border-radius: 5px;
+  background: rgba(233, 215, 160, 0.16);
+  font-family: var(--font-display);
+  letter-spacing: 0.04em;
+}
+.crossings-word small { opacity: 0.8; font-family: var(--font-body); }
+.crossings-word.is-bad { text-decoration: line-through; color: #f1b9a8; background: rgba(160, 50, 40, 0.3); }
+.crossings-word.is-bonus { background: rgba(110, 140, 100, 0.3); }
+
+/* the rack: a brass-edged wooden shelf */
+.crossings-rack {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+  padding: 7px 8px 9px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #5a3a26, #3a2418);
+  box-shadow: inset 0 -3px 0 #23150d, inset 0 1px 0 rgba(255, 220, 170, 0.18), 0 3px 8px rgba(0, 0, 0, 0.45);
+  border-bottom: 2px solid var(--brass-500);
+}
+.crossings-slot {
+  aspect-ratio: 1;
+  min-width: 0;
+  max-height: 58px;
+  border-radius: 5px;
+  background: rgba(0, 0, 0, 0.22);
+  display: flex;
+  justify-content: center;
+}
+.crossings-rbtn {
+  all: unset;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 58px;
+  cursor: grab;
+  touch-action: none;
+  border-radius: 6px;
+  transition: transform 0.12s ease;
+}
+.crossings-rbtn:focus-visible { box-shadow: 0 0 0 3px var(--focus); }
+.crossings-rbtn.is-sel { transform: translateY(-6px); }
+.crossings-rbtn.is-sel .crossings-rtile { box-shadow: 0 0 0 2.5px #e2c47c, 0 6px 10px rgba(0, 0, 0, 0.5); }
+.crossings-rbtn.is-dragging { opacity: 0.3; }
+.crossings-rbtn[disabled] { cursor: default; }
+.crossings-rtile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+  background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.25), transparent 60%), linear-gradient(160deg, #f4ead3, #e2d3b1 60%, #c7b38b);
+  box-shadow: inset 0 -2px 0 rgba(110, 85, 50, 0.45), inset 0 0 0 1px rgba(100, 80, 55, 0.5), 0 2px 4px rgba(0, 0, 0, 0.45);
+  color: #2a1f18;
+}
+.crossings-rtile__l {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.2rem, 6vw, 1.75rem);
+  line-height: 1;
+}
+.crossings-rtile.is-blank .crossings-rtile__l { color: #7b3940; font-style: italic; }
+.crossings-rtile__v {
+  position: absolute;
+  right: 4px;
+  bottom: 2px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #4a3b2c;
+}
+.crossings-dragghost {
+  position: fixed;
+  z-index: 60;
+  width: 52px;
+  height: 52px;
+  margin: -40px 0 0 -26px;
+  pointer-events: none;
+  transform: rotate(-4deg);
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.5));
+}
+.crossings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.crossings-actions .btn { flex: 1 1 0; min-width: 0; min-height: 42px; padding-left: 4px; padding-right: 4px; font-size: 0.88rem; }
+.crossings-actions .crossings-play { flex: 1 1 100%; font-size: 1rem; }
+@media (max-width: 899px) {
+  .crossings-actions .crossings-play { flex: 1.5 1 0; }
+}
+.crossings-handover {
+  padding: 12px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.3);
+  text-align: center;
+}
+.crossings-handover p { margin: 0 0 8px; }
+.crossings-log { font-size: 0.85rem; }
+.crossings-log summary { cursor: pointer; opacity: 0.85; }
+.crossings-log ol { margin: 6px 0 0; padding-left: 1.2em; max-height: 220px; overflow: auto; }
+
+/* toolbar */
+.crossings-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.crossings-bar__what { font-size: 0.85rem; opacity: 0.85; margin-right: auto; }
+
+/* dialogs */
+.crossings-letters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
+  gap: 6px;
+  margin: 10px 0;
+}
+.crossings-letterbtn {
+  min-height: 44px;
+  border-radius: 6px;
+  border: 1px solid #8a7656;
+  background: linear-gradient(160deg, #f4ead3, #ddcca8);
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #2a1f18;
+  cursor: pointer;
+}
+.crossings-letterbtn:hover { background: #fff3d6; }
+.crossings-exrack {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 52px));
+  gap: 6px;
+  margin: 10px 0;
+}
+.crossings-exrack .crossings-rbtn { aspect-ratio: 1; cursor: pointer; touch-action: manipulation; }
+.crossings-exrack .crossings-rbtn.is-sel .crossings-rtile { box-shadow: 0 0 0 3px #7b3940, 0 4px 8px rgba(0, 0, 0, 0.4); }
+.crossings-checkform { display: flex; gap: 8px; }
+.crossings-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 42px;
+  padding: 6px 10px;
+  font: inherit;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: #fffaf0;
+  color: var(--text);
+}
+.crossings-checkres { margin: 10px 0 0; padding: 8px 10px; border-radius: 6px; }
+.crossings-checkres.is-ok { background: rgba(60, 100, 70, 0.15); color: var(--ok); }
+.crossings-checkres.is-bad { background: rgba(138, 52, 52, 0.12); color: var(--bad); }
+.crossings-setup { display: flex; flex-direction: column; gap: 12px; }
+.crossings-setup__row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.crossings-setup__label { font-weight: 600; min-width: 84px; }
+.crossings-setup__note { margin: 0; color: var(--text-muted); font-size: 0.92rem; }
+.crossings-check { display: flex; gap: 8px; align-items: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  .crossings-tile.is-drop, .crossings-ghost rect { animation: none; }
+}
+@media (max-width: 420px) {
+  .crossings-actions .btn { font-size: 0.8rem; }
+}
