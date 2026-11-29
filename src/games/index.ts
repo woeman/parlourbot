@@ -8,7 +8,7 @@ import { PLANNED } from './_planned';
 export const RELEASED_ROOMS: RoomId[] = ['puzzle', 'cards'];
 /** Games added after their room was released; they ship only once listed here. */
 const LATE_GAMES = ['killer-sudoku', 'bridges', 'slitherlink', 'codebreaker', 'tea-tiles', 'freecell', 'pyramid', 'cribbage', 'euchre', 'reversi', 'mancala', 'morris', 'broadsides', 'go'];
-export const RELEASED_LATE_GAMES: string[] = [];
+export const RELEASED_LATE_GAMES: string[] = ['codebreaker', 'tea-tiles'];
 
 // Placeholders first (keeps room order), then each game's own def.ts replaces its placeholder.
 PLANNED.forEach(registerGame);
