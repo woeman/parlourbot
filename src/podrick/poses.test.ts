@@ -2,10 +2,10 @@ import { describe, it, expect } from 'vitest';
 import { ART_STANDIN, NEW_POSES, ORIGINAL_POSES, PODRICK_POSES, SVG_POSE, standinChain, podrickArtPath } from './poses';
 
 describe('Podrick poses', () => {
-  it('has the eight originals and sixteen new poses, all unique', () => {
+  it('has the eight originals and seventeen new poses, all unique', () => {
     expect(ORIGINAL_POSES.length).toBe(8);
-    expect(NEW_POSES.length).toBe(16);
-    expect(new Set(PODRICK_POSES).size).toBe(24);
+    expect(NEW_POSES.length).toBe(17);
+    expect(new Set(PODRICK_POSES).size).toBe(25);
   });
   it('every stand-in names a real pose', () => {
     for (const [p, list] of Object.entries(ART_STANDIN)) {

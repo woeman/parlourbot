@@ -44,6 +44,7 @@ export function GameScreen({ gameId, startTutorial, daily = false }: { gameId: s
   const [toolbar, setToolbar] = useState<ComponentChildren>(null);
   const [result, setResult] = useState<ResultState | null>(null);
   const hintFn = useRef<(() => string | null) | null>(null);
+  const hintCount = useRef(0);
   /** the last result recorded, so the result dialog knows the outcome and the opponent */
   const lastRecord = useRef<ResultInput | null>(null);
   const profileId = useStore(activeIdStore);
@@ -115,7 +116,9 @@ export function GameScreen({ gameId, startTutorial, daily = false }: { gameId: s
       return;
     }
     const t = hintFn.current?.();
-    if (t) say(t, 'magnify');
+    hintCount.current += 1;
+    // every third hint in a sitting, Podrick looks down his beak at you
+    if (t) say(t, hintCount.current % 3 === 0 ? 'condescending' : 'magnify');
     else if (!hintFn.current) say('No hints for this one. You are on your own. As are we all.', 'sigh');
   };
 

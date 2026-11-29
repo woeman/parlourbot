@@ -5,7 +5,7 @@
  */
 export const ORIGINAL_POSES = ['idle', 'wave', 'point', 'think', 'cheer', 'oops', 'bow', 'sleep'] as const;
 export const NEW_POSES = [
-  'tea', 'read', 'magnify', 'deal', 'dice', 'trophy', 'clap', 'sigh', 'weep', 'umbrella', 'candle', 'peek', 'party', 'teach', 'chess', 'pencil',
+  'tea', 'read', 'magnify', 'deal', 'dice', 'trophy', 'clap', 'sigh', 'weep', 'umbrella', 'candle', 'peek', 'party', 'teach', 'chess', 'pencil', 'condescending',
 ] as const;
 export type OriginalPose = (typeof ORIGINAL_POSES)[number];
 export type PodrickPose = OriginalPose | (typeof NEW_POSES)[number];
@@ -35,13 +35,14 @@ export const ART_STANDIN: Partial<Record<PodrickPose, PodrickPose[]>> = {
   teach: ['point'],
   chess: ['think'],
   pencil: ['think'],
+  condescending: ['idle'],
 };
 
 /** Which drawn pose stands in for each pose (the SVG only knows the original eight). */
 export const SVG_POSE: Record<PodrickPose, OriginalPose> = {
   idle: 'idle', wave: 'wave', point: 'point', think: 'think', cheer: 'cheer', oops: 'oops', bow: 'bow', sleep: 'sleep',
   tea: 'idle', read: 'think', magnify: 'think', deal: 'point', dice: 'point', trophy: 'cheer', clap: 'cheer', sigh: 'idle',
-  weep: 'oops', umbrella: 'idle', candle: 'idle', peek: 'think', party: 'cheer', teach: 'point', chess: 'think', pencil: 'think',
+  weep: 'oops', umbrella: 'idle', candle: 'idle', peek: 'think', party: 'cheer', teach: 'point', chess: 'think', pencil: 'think', condescending: 'idle',
 };
 
 const isOriginal = (p: PodrickPose): p is OriginalPose => (ORIGINAL_POSES as readonly string[]).includes(p);
