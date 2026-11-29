@@ -1,0 +1,33 @@
+import type { PodrickPose } from '@/podrick/Podrick';
+import type { ResultInput, ResultSummary } from './profiles';
+import type { GameDef } from './registry';
+
+/**
+ * What the shell hands to each game's UI component.
+ */
+export interface GameContext {
+  game: GameDef;
+  /** Podrick speaks in the bubble at the bottom of the screen. */
+  say(text: string, pose?: PodrickPose, opts?: { timeoutMs?: number }): void;
+  /** Record a finished game against the active profile. Shows nothing; the game shows its own result dialog via showResult. */
+  record(result: ResultInput): ResultSummary;
+  /** Shell-styled result dialog. */
+  showResult(opts: {
+    title: string;
+    body?: string;
+    summary?: ResultSummary;
+    pose?: PodrickPose;
+    actions?: { label: string; primary?: boolean; onClick: () => void }[];
+  }): void;
+  /** Register what the hint button does. Return text for Podrick to say, or null if the game handled it. */
+  setHint(fn: (() => string | null) | null): void;
+  /** Tell a running tutorial that something happened (e.g. 'placed', 'won'). */
+  emit(event: string, data?: unknown): void;
+  /** true while the interactive tutorial is running */
+  inTutorial: boolean;
+  /** Save/restore an in-progress game for the active profile. */
+  save(state: unknown | undefined): void;
+  restore<T>(): T | undefined;
+  /** Put controls into the shell's toolbar (new game, difficulty, undo...). */
+  setToolbar(node: preact.ComponentChildren): void;
+}

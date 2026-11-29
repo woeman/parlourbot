@@ -1,0 +1,235 @@
+import { load, save, remove } from './storage';
+import { createStore } from './store';
+import { DEFAULT_GLICKO, Glicko, glickoUpdate } from './ratings';
+import { todayKey } from './rng';
+
+export interface Profile {
+  id: string;
+  name: string;
+  /** index into AVATARS */
+  avatar: number;
+  colour: string;
+  createdAt: number;
+}
+
+export type Outcome = 'win' | 'loss' | 'draw' | 'abandon';
+
+export interface GameStats {
+  played: number;
+  won: number;
+  lost: number;
+  drawn: number;
+  totalTimeMs: number;
+  /** best (lowest) completion time per difficulty key */
+  bestTimes: Record<string, number>;
+  /** best (highest) score per difficulty key, for score-based games */
+  bestScores: Record<string, number>;
+  currentStreak: number;
+  bestStreak: number;
+  lastPlayed: number;
+  /** free-form additive counters: e.g. poker handsPlayed / chipsWon, backgammon movesChecked / errors */
+  counters: Record<string, number>;
+}
+
+export interface DailyRecord {
+  /** dateKey -> outcome summary */
+  history: Record<string, { outcome: Outcome; score?: number; timeMs?: number; detail?: string }>;
+  streak: number;
+  bestStreak: number;
+  lastDate?: string;
+}
+
+export interface ProfileData {
+  games: Record<string, GameStats>;
+  ratings: Record<string, Glicko>;
+  daily: Record<string, DailyRecord>;
+  /** tutorials completed / hints seen etc. */
+  flags: Record<string, boolean>;
+  /** saved in-progress games, by gameId */
+  saves: Record<string, unknown>;
+}
+
+export const AVATAR_COLOURS = ['#8c2f39', '#2f5d50', '#2b4c7e', '#a8741a', '#5b3a6e', '#3f6e2a', '#7a4a2a', '#45535e'];
+
+function uid(): string {
+  return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+}
+
+function emptyData(): ProfileData {
+  return { games: {}, ratings: {}, daily: {}, flags: {}, saves: {} };
+}
+export function emptyStats(): GameStats {
+  return {
+    played: 0, won: 0, lost: 0, drawn: 0, totalTimeMs: 0,
+    bestTimes: {}, bestScores: {}, currentStreak: 0, bestStreak: 0, lastPlayed: 0, counters: {},
+  };
+}
+
+// ---- profile list ----
+export const profilesStore = createStore<Profile[]>(load('profiles', [] as Profile[]));
+export const activeIdStore = createStore<string | null>(load('activeProfile', null as string | null));
+export const dataStore = createStore<ProfileData>(emptyData());
+
+function loadData(id: string | null) {
+  dataStore.set(id ? { ...emptyData(), ...load(`profile:${id}`, emptyData()) } : emptyData());
+}
+loadData(activeIdStore.get());
+
+export function activeProfile(): Profile | null {
+  const id = activeIdStore.get();
+  return profilesStore.get().find((p) => p.id === id) ?? null;
+}
+
+export function createProfile(name: string, avatar = 0, colour = AVATAR_COLOURS[0]): Profile {
+  const p: Profile = { id: uid(), name: name.trim() || 'Guest', avatar, colour, createdAt: Date.now() };
+  const list = [...profilesStore.get(), p];
+  profilesStore.set(list);
+  save('profiles', list);
+  return p;
+}
+
+export function updateProfile(id: string, patch: Partial<Omit<Profile, 'id'>>) {
+  const list = profilesStore.get().map((p) => (p.id === id ? { ...p, ...patch } : p));
+  profilesStore.set(list);
+  save('profiles', list);
+}
+
+export function deleteProfile(id: string) {
+  const list = profilesStore.get().filter((p) => p.id !== id);
+  profilesStore.set(list);
+  save('profiles', list);
+  remove(`profile:${id}`);
+  if (activeIdStore.get() === id) switchProfile(list[0]?.id ?? null);
+}
+
+export function switchProfile(id: string | null) {
+  activeIdStore.set(id);
+  save('activeProfile', id);
+  loadData(id);
+}
+
+export function readData(id: string): ProfileData {
+  return { ...emptyData(), ...load(`profile:${id}`, emptyData()) };
+}
+
+function mutate(fn: (d: ProfileData) => void) {
+  const id = activeIdStore.get();
+  const d: ProfileData = structuredClone(dataStore.get());
+  fn(d);
+  dataStore.set(d);
+  if (id) save(`profile:${id}`, d);
+}
+
+// ---- results ----
+export interface ResultInput {
+  outcome: Outcome;
+  difficulty?: string;
+  timeMs?: number;
+  score?: number;
+  /** For rated head-to-head games. Bots have fixed ratings and a small RD. */
+  opponent?: { rating: number; rd?: number };
+  /** additive counters */
+  counters?: Record<string, number>;
+  /** for daily puzzles: date key the puzzle belongs to */
+  daily?: string;
+  dailyDetail?: string;
+}
+
+export interface ResultSummary {
+  newBestTime: boolean;
+  newBestScore: boolean;
+  streak: number;
+  ratingBefore?: number;
+  ratingAfter?: number;
+  dailyStreak?: number;
+}
+
+export function recordResult(gameId: string, r: ResultInput): ResultSummary {
+  const summary: ResultSummary = { newBestTime: false, newBestScore: false, streak: 0 };
+  mutate((d) => {
+    const s = (d.games[gameId] = { ...emptyStats(), ...d.games[gameId] });
+    s.played++;
+    s.lastPlayed = Date.now();
+    if (r.outcome === 'win') s.won++;
+    else if (r.outcome === 'loss' || r.outcome === 'abandon') s.lost++;
+    else s.drawn++;
+    if (r.timeMs) s.totalTimeMs += r.timeMs;
+    const dk = r.difficulty ?? 'default';
+    if (r.outcome === 'win' && r.timeMs != null) {
+      const prev = s.bestTimes[dk];
+      if (prev == null || r.timeMs < prev) {
+        s.bestTimes[dk] = r.timeMs;
+        summary.newBestTime = true;
+      }
+    }
+    if (r.score != null) {
+      const prev = s.bestScores[dk];
+      if (prev == null || r.score > prev) {
+        s.bestScores[dk] = r.score;
+        summary.newBestScore = true;
+      }
+    }
+    if (r.outcome === 'win') s.currentStreak++;
+    else if (r.outcome !== 'draw') s.currentStreak = 0;
+    s.bestStreak = Math.max(s.bestStreak, s.currentStreak);
+    summary.streak = s.currentStreak;
+    for (const [k, v] of Object.entries(r.counters ?? {})) s.counters[k] = (s.counters[k] ?? 0) + v;
+
+    if (r.opponent && r.outcome !== 'abandon') {
+      const before = d.ratings[gameId] ?? DEFAULT_GLICKO;
+      const score = r.outcome === 'win' ? 1 : r.outcome === 'draw' ? 0.5 : 0;
+      const after = glickoUpdate(before, [{ rating: r.opponent.rating, rd: r.opponent.rd ?? 60, score }]);
+      d.ratings[gameId] = after;
+      summary.ratingBefore = before.rating;
+      summary.ratingAfter = after.rating;
+    } else if (r.opponent && r.outcome === 'abandon') {
+      // resigning counts as a loss for ratings
+      const before = d.ratings[gameId] ?? DEFAULT_GLICKO;
+      const after = glickoUpdate(before, [{ rating: r.opponent.rating, rd: r.opponent.rd ?? 60, score: 0 }]);
+      d.ratings[gameId] = after;
+      summary.ratingBefore = before.rating;
+      summary.ratingAfter = after.rating;
+    }
+
+    if (r.daily) {
+      const dr: DailyRecord = (d.daily[gameId] = d.daily[gameId] ?? { history: {}, streak: 0, bestStreak: 0 });
+      if (!dr.history[r.daily]) {
+        dr.history[r.daily] = { outcome: r.outcome, score: r.score, timeMs: r.timeMs, detail: r.dailyDetail };
+        const yesterday = todayKey(new Date(new Date(r.daily + 'T12:00:00').getTime() - 864e5));
+        if (r.outcome === 'win') dr.streak = dr.lastDate === yesterday ? dr.streak + 1 : 1;
+        else dr.streak = 0;
+        dr.lastDate = r.daily;
+        dr.bestStreak = Math.max(dr.bestStreak, dr.streak);
+      }
+      summary.dailyStreak = dr.streak;
+    }
+  });
+  return summary;
+}
+
+export function getStats(gameId: string): GameStats {
+  return { ...emptyStats(), ...dataStore.get().games[gameId] };
+}
+export function getRating(gameId: string): Glicko {
+  return dataStore.get().ratings[gameId] ?? DEFAULT_GLICKO;
+}
+export function getDaily(gameId: string): DailyRecord {
+  return dataStore.get().daily[gameId] ?? { history: {}, streak: 0, bestStreak: 0 };
+}
+export function getFlag(key: string): boolean {
+  return !!dataStore.get().flags[key];
+}
+export function setFlag(key: string, v = true) {
+  mutate((d) => {
+    d.flags[key] = v;
+  });
+}
+export function getSave<T>(gameId: string): T | undefined {
+  return dataStore.get().saves[gameId] as T | undefined;
+}
+export function putSave(gameId: string, state: unknown | undefined) {
+  mutate((d) => {
+    if (state === undefined) delete d.saves[gameId];
+    else d.saves[gameId] = state;
+  });
+}
