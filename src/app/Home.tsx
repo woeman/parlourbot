@@ -8,6 +8,16 @@ import { IconChart, IconCog } from '@/ui/icons';
 import { HeroScene, DoorDecor, timeOfDay } from './HomeArt';
 import { go } from './router';
 
+/** Home greetings, one per day. The gloom is in the jokes; the instruction at the end stays plain. */
+const DAY_LINES = [
+  'It is raining. It is always raining. Choose a door below.',
+  'I have lit the lamp and lowered my expectations. Choose a door below.',
+  'The tea is cold. The games are not. Choose a door below.',
+  'The portrait disapproves of you. Ignore him. Choose a door below.',
+  'Another day, much like the last. Choose a door below.',
+];
+const LATE_LINE = 'It is very late. Sensible people are asleep. Choose a door below.';
+
 export function Home() {
   const id = useStore(activeIdStore);
   const p = useStore(profilesStore).find((x) => x.id === id);
@@ -34,9 +44,7 @@ export function Home() {
             <div class="home-hero__podrick"><Podrick pose="bow" size={116} /></div>
             <div class="bubble home-hero__bubble">
               <strong class="home-hero__greet">{greet}{p ? `, ${p.name}` : ''}.</strong>
-              {late
-                ? ' The fire is banked and the lamps are low, but there is always time for one more game. Which room shall it be?'
-                : ' Welcome to the games room. The lamps are lit and the tables are set. Which room shall it be?'}
+              {' '}{late ? LATE_LINE : DAY_LINES[new Date().getDate() % DAY_LINES.length]}
             </div>
           </div>
         </section>
@@ -65,7 +73,7 @@ export function Home() {
           })}
         </div>
         <p class="center home-foot">
-          <a class="link-on-bg" href="#/ratings">How do ratings work? Podrick explains Elo and Glicko</a>
+          <a class="link-on-bg" href="#/ratings">How do ratings work? Podrick explains, at length</a>
         </p>
       </main>
     </div>

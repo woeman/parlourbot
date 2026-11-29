@@ -82,7 +82,7 @@ function PlayerStats({ profile, data }: { profile: Profile; data: ProfileData })
       <div class="podrick-says">
         <Podrick pose="sleep" size={96} />
         <div class="bubble">
-          Nothing in the ledger for {profile.name} just yet. Once a game is finished, I shall write it down here, every win and every best time.
+          {profile.name}'s ledger is blank. Restful. Finish a game and I shall record it, win or otherwise.
           <div class="bubble__actions"><button class="btn btn--small btn--primary" onClick={() => go('')}>Choose a game</button></div>
         </div>
       </div>
@@ -112,7 +112,7 @@ function PlayerStats({ profile, data }: { profile: Profile; data: ProfileData })
                 {games.map((g) => <GameCard def={g} data={data} />)}
               </div>
             ) : (
-              <p class="stats-empty">Nothing played here yet.</p>
+              <p class="stats-empty">Nothing played here yet. The room is used to it.</p>
             )}
           </section>
         );
@@ -196,7 +196,7 @@ function RatingLine({ g, hist }: { g: Glicko; hist: RatingPoint[] }) {
         <span class="muted">Rating</span>{' '}
         <strong class="rating-line__value">{r.value}</strong>
         <span class="muted"> ± {Math.round(g.rd)}</span>
-        {r.provisional && <span class="badge" title="Fewer games than needed to be sure: the rating can still move a lot">provisional</span>}
+        {r.provisional && <span class="badge" title="Not enough games to be sure yet. It may lurch about.">provisional</span>}
       </div>
       {hist.length > 1 && <Sparkline points={hist.map((h) => h.rating)} />}
     </div>
@@ -233,7 +233,7 @@ function FamilyTable({ profiles }: { profiles: Profile[] }) {
       <div class="podrick-says">
         <Podrick pose="point" size={96} />
         <div class="bubble">
-          The family table needs at least two players. Shall I lay another place card?
+          A family table for one is just a table. Add a player and I shall compare you, tactlessly.
           <div class="bubble__actions"><button class="btn btn--small btn--primary" onClick={() => go('profiles')}>Add a player</button></div>
         </div>
       </div>
@@ -243,7 +243,7 @@ function FamilyTable({ profiles }: { profiles: Profile[] }) {
     return (
       <div class="podrick-says">
         <Podrick pose="sleep" size={96} />
-        <div class="bubble">No one has finished a game yet. The table is set and waiting.</div>
+        <div class="bubble">No one has finished a game yet. The candles are burning down. No pressure.</div>
       </div>
     );
   }
@@ -298,7 +298,7 @@ function FamilyTable({ profiles }: { profiles: Profile[] }) {
           </tbody>
         </table>
       </div>
-      {rated && <p class="muted small">A question mark means the rating is still provisional.</p>}
+      {rated && <p class="muted small">A question mark means provisional: not settled yet. Like the weather.</p>}
     </section>
   );
 }

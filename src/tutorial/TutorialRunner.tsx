@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useState } from 'preact/hooks';
 import type { TutorialScript } from './types';
-import { tutorialBus } from './bus';
+import { tutorialBus, TUTORIAL_HINT_EVENT } from './bus';
 import { say, hush } from '@/podrick/speech';
 
 /**
@@ -11,6 +11,10 @@ export function TutorialRunner({ script, onDone }: { script: TutorialScript; onD
   const [i, setI] = useState(0);
   const step = script.steps[i];
   const [rect, setRect] = useState<DOMRect | null>(null);
+  /** a hint asked for during this step: shown in the step's own bubble, so the buttons stay */
+  const [note, setNote] = useState<string | null>(null);
+  useEffect(() => setNote(null), [i]);
+  useEffect(() => tutorialBus.on((ev, data) => { if (ev === TUTORIAL_HINT_EVENT) setNote(String(data ?? '')); }), []);
 
   const next = () => (i + 1 >= script.steps.length ? finish(true) : setI(i + 1));
   const finish = (completed: boolean) => {
@@ -21,17 +25,22 @@ export function TutorialRunner({ script, onDone }: { script: TutorialScript; onD
   useEffect(() => {
     if (!step) return;
     const footer = `Lesson ${i + 1} of ${script.steps.length}${step.waitFor && step.hint ? ' · ' + step.hint : ''}`;
+    // dock at the top when the spotlit element sits in the lower half of the screen
+    const el = step.target ? document.querySelector(step.target) : null;
+    const r = el?.getBoundingClientRect();
+    const dock = r && r.top + r.height / 2 > window.innerHeight * 0.5 ? 'top' : 'bottom';
     const actions = [
       { label: 'Skip lesson', onClick: () => finish(false) },
       ...(i > 0 ? [{ label: 'Back', onClick: () => setI(i - 1) }] : []),
       ...(step.waitFor ? [] : [{ label: i + 1 >= script.steps.length ? 'Finish' : 'Next', primary: true, onClick: next }]),
     ];
-    say(step.say, step.pose ?? (step.target ? 'point' : 'idle'), { actions, footer, timeoutMs: 0, dismissible: false });
+    const text = note ? `${step.say}\n\nHint: ${note}` : step.say;
+    say(text, step.pose ?? (step.target ? 'point' : 'idle'), { actions, footer, timeoutMs: 0, dismissible: false, dock, compact: true });
     if (!step.waitFor) return;
     return tutorialBus.on((ev) => {
       if (ev === step.waitFor) setTimeout(next, 350);
     });
-  }, [i]);
+  }, [i, note]);
 
   useLayoutEffect(() => {
     if (!step?.target) {

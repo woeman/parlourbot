@@ -49,10 +49,10 @@ export interface RoomDef {
 }
 
 export const ROOMS: RoomDef[] = [
-  { id: 'puzzle', name: 'The Puzzle Box', tagline: 'Paper, ink and a quiet mind', podrickLine: 'Sharpen your pencil, if you please. Every puzzle here has exactly one answer.' },
-  { id: 'cards', name: 'The Card Table', tagline: 'Green baize and a fresh deck', podrickLine: 'Do take a seat at the felt. I have shuffled the deck most thoroughly.' },
-  { id: 'board', name: 'The Board Games Club', tagline: 'Polished wood and worthy rivals', podrickLine: 'The club members are eager for a game. Some are kinder than others.' },
-  { id: 'word', name: 'The Word Room', tagline: 'Tiles, triple words and a good dictionary', podrickLine: 'Mind the triple word squares. They are terribly tempting.' },
+  { id: 'puzzle', name: 'The Puzzle Box', tagline: 'Foxed paper and a long silence', podrickLine: 'The Puzzle Box contains only puzzles. I checked. Each has one answer, unlike life. Tap one.' },
+  { id: 'cards', name: 'The Card Table', tagline: 'Worn baize under a single gas lamp', podrickLine: 'The baize has seen better decades. So have I. Tap a game to deal.' },
+  { id: 'board', name: 'The Board Games Club', tagline: 'Scuffed walnut and patient rivals', podrickLine: 'The club members have awaited an opponent since 1911. Some are kind. Tap a game to sit.' },
+  { id: 'word', name: 'The Word Room', tagline: 'Cracked leather, heavy dictionary', podrickLine: 'Mind the triple word squares. They look generous. Most things do. Tap a game.' },
 ];
 
 const games: GameDef[] = [];

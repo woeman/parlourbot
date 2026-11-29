@@ -25,9 +25,9 @@ export default defineConfig({
       manifest: {
         name: 'Parlour Bot',
         short_name: 'Parlour',
-        description: 'A cosy family games room, hosted by Podrick the Pigeon.',
-        theme_color: '#3b2418',
-        background_color: '#f4ecdd',
+        description: 'A family games room in a damp old house, hosted by Podrick the Pigeon.',
+        theme_color: '#251d18',
+        background_color: '#251d18',
         display: 'standalone',
         start_url: './',
         icons: [

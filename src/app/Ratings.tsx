@@ -12,7 +12,7 @@ export function Ratings() {
         <div class="podrick-says">
           <Podrick pose="think" size={96} />
           <div class="bubble">
-            Ah, ratings. A single number that says how strong a player is. Allow me to explain how it is worked out.
+            Ratings: your whole ability as one number. Brutal. Allow me to explain.
           </div>
         </div>
 
@@ -28,7 +28,7 @@ export function Ratings() {
           <p>
             After the game you gain or lose points according to how much you beat the prediction:
             <strong> new rating = old rating + K × (result − expected)</strong>, where a win counts 1, a draw ½ and a loss 0.
-            K sets how quickly ratings move. Beat a stronger player and you gain a lot; beat a weaker one and you gain a little.
+            K sets how quickly ratings move. Beat a stronger player and gain a lot. Beat a weaker one and the world shrugs.
           </p>
           <div class="example">
             <strong>A worked example.</strong> Ada (1600) plays Bertie (1400). Ada's expected score is 0.76. With K = 32,
@@ -40,31 +40,30 @@ export function Ratings() {
           <h2>Where it came from</h2>
           <p>
             Arpad Elo, a Hungarian-American physics professor and keen chess player, devised the system. The United States
-            Chess Federation adopted it in 1960, replacing Kenneth Harkness's earlier system, and the world chess
-            federation, FIDE, followed in 1970.
+            Chess Federation adopted it in 1960, replacing Kenneth Harkness's earlier system, now remembered mainly for being replaced. The world chess federation, FIDE, followed in 1970.
           </p>
 
           <h2>Glicko: how sure are we?</h2>
           <p>
             In 1995 the statistician Mark Glickman added a second number, the <em>rating deviation</em> (RD). It says how
             reliable a rating is. A newcomer starts with a large RD, so their rating moves quickly; it shrinks as they
-            play and grows again if they stay away. <strong>Glicko-2</strong> adds a third number, <em>volatility</em>,
-            for players whose form swings up and down.
+            play, and grows again if they stay away. Absence makes the rating less certain.{" "}
+            <strong>Glicko-2</strong> adds a third number, <em>volatility</em>, for players whose form swings like a loose shutter.
           </p>
 
           <h2>Why everyone uses them</h2>
           <p>
             They are simple, they need nothing but results, and they correct themselves: a rating that is too high soon
-            falls, and one that is too low soon rises. You will find them in chess, on Go servers, in online games and
-            even in sports rankings.
+            falls, and one that is too low soon rises. Justice, of a sort. You will find them in chess, on Go servers, in
+            online games and even in sports rankings.
           </p>
 
           <h2>How Parlour Bot does it</h2>
           <p>
-            In rated games you play against club members whose strength is known and fixed. Each player starts at
+            In rated games you play against club members whose strength is known and, sadly, fixed. Each player starts at
             1500 with a wide RD of 350, and after every game Podrick updates your rating with Glicko-2. While your RD
             is above 110 your rating is marked <em>provisional</em>: a good guess, but not yet settled. About ten
-            games usually settles it. Your rating belongs to you alone, and each game has its own.
+            games usually settles it. Each game has its own rating, so being dreadful at one spoils nothing else.
           </p>
         </article>
       </main>

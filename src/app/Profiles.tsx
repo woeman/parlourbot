@@ -9,6 +9,8 @@ import { say } from '@/podrick/speech';
 import { go } from './router';
 
 const COLOUR_NAMES: Record<string, string> = {
+  '#7b3940': 'Dusty claret', '#34584a': 'Bottle green', '#3a4a6b': 'Ink blue', '#8a6a2e': 'Tarnished brass',
+  '#5a4865': 'Bruised violet', '#4a5e34': 'Moss', '#6a4a32': 'Conker', '#4a5258': 'Slate',
   '#8c2f39': 'Claret', '#2f5d50': 'Bottle green', '#2b4c7e': 'Navy', '#a8741a': 'Mustard',
   '#5b3a6e': 'Plum', '#3f6e2a': 'Moss', '#7a4a2a': 'Conker', '#45535e': 'Slate',
 };
@@ -16,7 +18,14 @@ const COLOUR_NAMES: Record<string, string> = {
 function playAs(p: Profile, isNew = false) {
   switchProfile(p.id);
   go('');
-  setTimeout(() => say(isNew ? `Delighted to make your acquaintance, ${p.name}. Do pick a room; I shall keep score.` : `Welcome back, ${p.name}. Your chair is just as you left it.`, isNew ? 'bow' : 'wave'), 60);
+  const back = [
+    `Ah, ${p.name}. You came back. They usually do.`,
+    `Welcome back, ${p.name}. Nothing has changed. Nothing ever does.`,
+    `${p.name}. I had almost given up hope. My natural state.`,
+  ];
+  setTimeout(() => say(isNew
+    ? `Charmed, ${p.name}. Pick a room. I shall keep score, and my opinions to myself. Mostly.`
+    : back[Math.floor(Math.random() * back.length)], isNew ? 'bow' : 'wave'), 60);
 }
 
 export function Profiles({ firstRun = false }: { firstRun?: boolean }) {
@@ -32,15 +41,14 @@ export function Profiles({ firstRun = false }: { firstRun?: boolean }) {
           <div class="welcome">
             <Podrick pose="wave" size={150} />
             <div class="bubble welcome__bubble">
-              <strong class="home-hero__greet">Good day, and welcome!</strong> I am Podrick, butler of this games room.
-              Before we begin, may I take your name? Each member of the household gets a place card of their own,
-              so I can keep everyone's scores and streaks.
+              <strong class="home-hero__greet">Good day. I am Podrick,</strong> butler of this house, such as it is.
+              Type your name, pick a colour, and press <em>Take a seat</em>.
             </div>
           </div>
           <div class="panel">
             <ProfileForm submitLabel="Take a seat" onSave={(name, colour) => playAs(createProfile(name, 0, colour), true)} />
           </div>
-          <p class="center muted-on-bg small">You can add more players later. Everything stays on this device.</p>
+          <p class="center muted-on-bg small">You can add more players later. It all stays on this device. No one will ever know.</p>
         </main>
       </div>
     );
@@ -53,7 +61,7 @@ export function Profiles({ firstRun = false }: { firstRun?: boolean }) {
         <div class="podrick-says">
           <Podrick pose="wave" size={90} />
           <div class="bubble">
-            {active ? 'Who is taking a seat? Tap a place card to play as that person.' : 'Who is playing today? Tap your place card.'}
+            {active ? 'Tap your place card to play. Tap Edit to change it. I have no favourites. Officially.' : 'Who is playing? Tap your place card. The rest of us will wait.'}
           </div>
         </div>
         <ul class="place-cards" aria-label="Players">
@@ -67,7 +75,7 @@ export function Profiles({ firstRun = false }: { firstRun?: boolean }) {
                   <Avatar profile={p} size={52} />
                   <span class="place-card__text">
                     <span class="place-card__name">{p.name}</span>
-                    <span class="place-card__meta">{isActive ? 'Playing now' : played ? `${played} game${played === 1 ? '' : 's'} played` : 'New player'}</span>
+                    <span class="place-card__meta">{isActive ? 'Playing now' : played ? `${played} game${played === 1 ? '' : 's'} played` : 'No games yet. Lucky them.'}</span>
                   </span>
                 </button>
                 <button class="btn btn--small btn--ghost place-card__edit" onClick={() => setEditing(p)} aria-label={`Edit ${p.name}`}>Edit</button>
@@ -78,8 +86,8 @@ export function Profiles({ firstRun = false }: { firstRun?: boolean }) {
         <button class="btn add-player" onClick={() => setEditing('new')}>+ Add a player</button>
       </main>
       {editing && (
-        <Modal onClose={() => setEditing(null)} label={editing === 'new' ? 'New player' : 'Edit player'}>
-          <h2>{editing === 'new' ? 'New player' : 'Edit player'}</h2>
+        <Modal onClose={() => setEditing(null)} label={editing === 'new' ? 'No games yet. Lucky them.' : 'Edit player'}>
+          <h2>{editing === 'new' ? 'No games yet. Lucky them.' : 'Edit player'}</h2>
           <ProfileForm
             profile={editing === 'new' ? null : editing}
             submitLabel={editing === 'new' ? 'Add and play' : 'Save'}
@@ -128,7 +136,7 @@ function ProfileForm({ profile = null, onSave, onCancel, onDelete, submitLabel }
       </fieldset>
       <div class="modal__actions">
         {onDelete && !confirm && <button type="button" class="btn btn--ghost" onClick={() => setConfirm(true)}>Delete</button>}
-        {onDelete && confirm && <button type="button" class="btn btn--danger" onClick={onDelete}>Yes, delete {profile?.name} and their records</button>}
+        {onDelete && confirm && <button type="button" class="btn btn--danger" onClick={onDelete}>Yes, delete {profile?.name} and their records for ever</button>}
         {onCancel && <button type="button" class="btn" onClick={onCancel}>Cancel</button>}
         <button type="submit" class="btn btn--primary" disabled={!name.trim()}>{submitLabel}</button>
       </div>

@@ -1,34 +1,49 @@
 /* ===== Parlour Bot style system =====
    One house palette; each room overrides a few tokens via [data-room]. */
+/* House style: a melancholy Victorian storybook. Sepia, iron-gall ink and charcoal, with faded accents
+   (dusty claret, tarnished brass, bottle green, bruised violet). Gloomy, never illegible:
+   every text/background pair here keeps at least WCAG AA contrast. */
 :root {
   --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
   --font-body: 'Lora', Georgia, 'Times New Roman', serif;
 
-  /* house: walnut panelling, cream paper, brass */
-  --walnut-900: #24150d;
-  --walnut-800: #3b2418;
-  --walnut-700: #553422;
-  --walnut-600: #6e4630;
-  --cream-50: #fbf7ef;
-  --cream-100: #f4ecdd;
-  --cream-200: #e9dcc4;
-  --cream-300: #d8c6a5;
-  --brass-400: #d4a845;
-  --brass-500: #b88a2c;
-  --brass-600: #8a6a1e;
-  --claret-600: #8c2f39;
-  --claret-700: #6a1d2a;
-  --ink-900: #1d1a17;
-  --ink-700: #3c3630;
-  --ink-500: #6b6259;
-  --felt-700: #1e5a3c;
-  --felt-800: #164630;
-  --ok: #2f6b3f;
-  --bad: #9b2c2c;
+  /* house: sooty walnut, foxed paper, tarnished brass */
+  --walnut-900: #17120f;
+  --walnut-800: #251d18;
+  --walnut-700: #382c25;
+  --walnut-600: #524238;
+  --cream-50: #f3ecdc;
+  --cream-100: #e9dfca;
+  --cream-200: #dcceb2;
+  --cream-300: #c5b593;
+  --brass-400: #bba066;
+  --brass-500: #9b8248;
+  --brass-600: #6f5d34;
+  --claret-600: #7b3940;
+  --claret-700: #5a2a30;
+  --violet-600: #5a4865;
+  --bottle-600: #34584a;
+  --ink-900: #221c18;
+  --ink-700: #3a322c;
+  --ink-500: #5e544b;
+  --felt-700: #2a4236;
+  --felt-800: #1e3128;
+  --ok: #3c6446;
+  --bad: #8a3434;
+
+  /* textures: tiny inline SVGs, no image files */
+  --tex-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .13 0 0 0 0 .1 0 0 0 0 .08 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  --tex-hatch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M-1 7L7 -1' stroke='%23221c18' stroke-width='.6' opacity='.18'/%3E%3C/svg%3E");
+  --tex-crosshatch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='7'%3E%3Cpath d='M-1 8L8 -1M-1 -1L8 8' stroke='%23000' stroke-width='.5' opacity='.22'/%3E%3C/svg%3E");
+  --tex-foxing: radial-gradient(circle at 12% 18%, rgba(140, 95, 45, 0.07) 0 2px, transparent 14px),
+    radial-gradient(circle at 86% 74%, rgba(140, 95, 45, 0.055) 0 3px, transparent 22px),
+    radial-gradient(circle at 64% 12%, rgba(140, 95, 45, 0.06) 0 1px, transparent 10px),
+    radial-gradient(ellipse at 50% 50%, transparent 60%, rgba(120, 85, 40, 0.1));
+  --vignette: radial-gradient(ellipse at 50% 35%, transparent 50%, rgba(8, 5, 3, 0.55) 100%);
 
   /* semantic (house default) */
   --bg: var(--walnut-800);
-  --bg-pattern: none;
+  --bg-pattern: var(--tex-crosshatch);
   --surface: var(--cream-50);
   --surface-2: var(--cream-100);
   --surface-3: var(--cream-200);
@@ -38,53 +53,57 @@
   --accent: var(--claret-600);
   --accent-ink: #fff;
   --line: var(--cream-300);
-  --focus: var(--brass-400);
-  --radius: 14px;
-  --radius-sm: 8px;
-  --shadow-1: 0 1px 2px rgba(20, 10, 5, 0.18), 0 2px 6px rgba(20, 10, 5, 0.12);
-  --shadow-2: 0 4px 10px rgba(20, 10, 5, 0.25), 0 12px 30px rgba(20, 10, 5, 0.25);
+  --focus: #d8bf7c;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow-1: 0 1px 2px rgba(10, 6, 4, 0.25), 0 3px 8px rgba(10, 6, 4, 0.18);
+  --shadow-2: 0 6px 12px rgba(10, 6, 4, 0.3), 0 18px 40px rgba(10, 6, 4, 0.35);
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --header-h: 56px;
   color-scheme: light;
 }
 
-/* Puzzle Box: clean paper and ink */
+/* Puzzle Box: foxed paper and iron-gall ink */
 [data-room='puzzle'] {
-  --bg: #ece6d8;
-  --bg-pattern: linear-gradient(rgba(60, 80, 120, 0.06) 1px, transparent 1px) 0 0 / 100% 28px;
-  --surface: #fffdf8;
-  --surface-2: #f7f3ea;
-  --surface-3: #ebe4d4;
+  --bg: #e2d8c2;
+  --bg-pattern: linear-gradient(rgba(44, 53, 80, 0.07) 1px, transparent 1px) 0 0 / 100% 28px, var(--tex-foxing);
+  --surface: #f5efe0;
+  --surface-2: #ede4d0;
+  --surface-3: #ded3ba;
   --text-on-bg: var(--ink-900);
-  --accent: #23406e; /* fountain-pen blue */
-  --line: #d9d0bd;
-  --pen: #23406e;
-  --pencil: #77706a;
+  --accent: #2c3550; /* iron-gall ink, blue-black */
+  --line: #cdbf9f;
+  --pen: #2c3550;
+  --pencil: #6a6259;
 }
-/* Card Table: green felt */
+/* Card Table: faded, worn green baize under a single gaslight */
 [data-room='cards'] {
   --bg: var(--felt-700);
-  --bg-pattern: radial-gradient(ellipse at 50% 35%, rgba(255, 255, 255, 0.09), transparent 65%),
-    repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.03) 0 2px, transparent 2px 4px);
-  --text-on-bg: #f3efe2;
+  --bg-pattern: radial-gradient(ellipse 70% 55% at 50% 0%, rgba(255, 214, 150, 0.16), transparent 70%),
+    radial-gradient(ellipse at 30% 70%, rgba(255, 255, 255, 0.04), transparent 40%),
+    radial-gradient(ellipse at 75% 55%, rgba(0, 0, 0, 0.12), transparent 35%),
+    repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.05) 0 1px, transparent 1px 3px);
+  --text-on-bg: #ece4cf;
   --accent: var(--claret-600);
 }
-/* Board Games Club: polished wood */
+/* Board Games Club: dark, scuffed old walnut */
 [data-room='board'] {
-  --bg: #5a321c;
-  --bg-pattern: repeating-linear-gradient(92deg, rgba(255, 220, 170, 0.05) 0 3px, transparent 3px 11px),
-    repeating-linear-gradient(88deg, rgba(0, 0, 0, 0.07) 0 1px, transparent 1px 23px),
-    linear-gradient(180deg, #6b3d22, #4a2814);
-  --text-on-bg: #f6e8d0;
-  --accent: #2f5d50;
+  --bg: #36241a;
+  --bg-pattern: repeating-linear-gradient(17deg, transparent 0 140px, rgba(255, 230, 200, 0.04) 140px 141px, transparent 141px 260px),
+    repeating-linear-gradient(-23deg, transparent 0 90px, rgba(0, 0, 0, 0.12) 90px 91px, transparent 91px 210px),
+    repeating-linear-gradient(91deg, rgba(255, 220, 170, 0.035) 0 3px, transparent 3px 11px),
+    linear-gradient(180deg, #402a1d, #2a1a12);
+  --text-on-bg: #eadcc4;
+  --accent: var(--bottle-600);
 }
-/* Word Room: library green leather and brass */
+/* Word Room: a dim library, cracked oxblood leather */
 [data-room='word'] {
-  --bg: #233a33;
-  --bg-pattern: radial-gradient(ellipse at 50% 20%, rgba(255, 240, 200, 0.08), transparent 60%);
-  --text-on-bg: #f1e9d2;
-  --accent: #8a5a1e;
+  --bg: #3a1f22;
+  --bg-pattern: radial-gradient(ellipse 60% 50% at 50% 10%, rgba(255, 220, 160, 0.09), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cpath d='M0 30 L22 34 L30 60 L58 64 M30 60 L26 92 L52 120 M58 64 L84 50 L120 58 M84 50 L90 20 L120 12 M58 64 L72 96 L102 104 L120 96' fill='none' stroke='%23000' stroke-width='.8' opacity='.25'/%3E%3C/svg%3E");
+  --text-on-bg: #ecdfc8;
+  --accent: #7a5a28;
 }
 
 *,
@@ -142,7 +161,9 @@ a {
 .screen {
   min-height: 100vh;
   min-height: 100dvh;
-  background: var(--bg-pattern), var(--bg);
+  /* vignette (fixed to the viewport), paper grain, the room's pattern, the room's colour */
+  background: var(--vignette), var(--tex-grain), var(--bg-pattern), var(--bg);
+  background-attachment: fixed, scroll, scroll, scroll;
   color: var(--text-on-bg);
   display: flex;
   flex-direction: column;
@@ -152,9 +173,10 @@ a {
   top: 0;
   z-index: 20;
   padding-top: var(--safe-top);
-  background: linear-gradient(180deg, var(--walnut-900), var(--walnut-800));
+  background: var(--tex-crosshatch), linear-gradient(180deg, var(--walnut-900), var(--walnut-800));
   color: var(--cream-100);
-  box-shadow: 0 2px 0 var(--brass-600), var(--shadow-1);
+  /* an etched double rule in tarnished brass */
+  box-shadow: 0 1px 0 var(--brass-600), 0 3px 0 var(--walnut-900), 0 4px 0 rgba(187, 160, 102, 0.45), var(--shadow-1);
 }
 .topbar__inner {
   height: var(--header-h);
@@ -201,13 +223,13 @@ a {
   min-height: 44px;
   padding: 8px 18px;
   border-radius: 999px;
-  border: 1.5px solid var(--brass-600);
-  background: linear-gradient(180deg, #fffaf0, var(--cream-200));
+  border: 1.5px solid var(--ink-700);
+  background: var(--tex-grain), linear-gradient(180deg, #f7f1e3, var(--cream-200));
   color: var(--ink-900);
   font-weight: 600;
   letter-spacing: 0.01em;
   cursor: pointer;
-  box-shadow: inset 0 1px 0 #fff, var(--shadow-1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), var(--shadow-1);
   transition: transform 0.08s ease, box-shadow 0.15s ease, filter 0.15s;
   user-select: none;
 }
@@ -219,8 +241,8 @@ a {
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.15);
 }
 .btn--primary {
-  background: linear-gradient(180deg, #a43a46, var(--claret-700));
-  border-color: #4d1420;
+  background: var(--tex-hatch), linear-gradient(180deg, #8d4750, var(--claret-700));
+  border-color: #3a181c;
   color: #fff;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), var(--shadow-1);
 }
@@ -261,10 +283,11 @@ a {
 
 /* ===== Cards / panels ===== */
 .panel {
-  background: var(--surface);
+  background: var(--tex-grain), var(--tex-foxing), var(--surface);
   color: var(--text);
   border-radius: var(--radius);
-  box-shadow: var(--shadow-1);
+  /* a hairline etched border just inside the edge */
+  box-shadow: var(--shadow-1), inset 0 0 0 1px rgba(34, 28, 24, 0.18), inset 0 0 0 4px var(--surface), inset 0 0 0 5px rgba(34, 28, 24, 0.08);
   padding: 16px;
 }
 .muted {
@@ -326,11 +349,11 @@ a {
   width: min(460px, 100%);
   max-height: 90vh;
   overflow: auto;
-  background: var(--cream-50);
+  background: var(--tex-grain), var(--tex-foxing), var(--cream-50);
   color: var(--ink-900);
-  border-radius: 18px;
-  box-shadow: var(--shadow-2);
-  border: 2px solid var(--brass-500);
+  border-radius: 12px;
+  box-shadow: var(--shadow-2), inset 0 0 0 5px var(--cream-50), inset 0 0 0 6px rgba(34, 28, 24, 0.35);
+  border: 2px solid var(--ink-700);
   padding: 20px;
   animation: pop 0.22s cubic-bezier(0.2, 1.4, 0.5, 1);
 }
@@ -385,10 +408,10 @@ a {
 .bubble {
   position: relative;
   flex: 1;
-  background: var(--cream-50);
+  background: var(--tex-grain), var(--tex-foxing), var(--cream-50);
   color: var(--ink-900);
-  border: 2px solid var(--walnut-600);
-  border-radius: 16px;
+  border: 2px solid var(--ink-700);
+  border-radius: 14px 16px 15px 13px;
   padding: 10px 14px;
   box-shadow: var(--shadow-2);
   font-size: 1rem;
@@ -400,7 +423,7 @@ a {
   left: -12px;
   bottom: 14px;
   border: 8px solid transparent;
-  border-right: 12px solid var(--walnut-600);
+  border-right: 12px solid var(--ink-700);
   border-left: 0;
 }
 .bubble__close {
@@ -756,7 +779,7 @@ a {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  max-width: 78%;
+  max-width: 60%;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
 }
 .room-door__name {
@@ -777,31 +800,55 @@ a {
 }
 .room-door[data-door='puzzle'] {
   --door-ink: var(--ink-900);
-  background:
-    linear-gradient(rgba(60, 80, 120, 0.08) 1px, transparent 1px) 0 0 / 100% 22px,
-    radial-gradient(ellipse at 30% 20%, #fffdf6, transparent 70%),
-    linear-gradient(160deg, #f7f1e3 0%, #ded2b6 100%);
+  background: var(--tex-grain), var(--tex-foxing),
+    linear-gradient(rgba(44, 53, 80, 0.08) 1px, transparent 1px) 0 0 / 100% 22px,
+    linear-gradient(160deg, #efe6d2 0%, #d6c8a8 100%);
 }
 .room-door[data-door='puzzle'] .room-door__text {
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+  text-shadow: 0 1px 0 rgba(255, 250, 235, 0.6);
 }
 .room-door[data-door='cards'] {
-  background:
-    repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.05) 0 2px, transparent 2px 4px),
-    radial-gradient(ellipse at 60% 30%, #2f8459, #123a26 80%);
+  background: var(--tex-grain),
+    radial-gradient(ellipse 80% 60% at 55% 0%, rgba(255, 214, 150, 0.2), transparent 70%),
+    repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.06) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at 60% 40%, #3a5a49, #17261e 85%);
 }
 .room-door[data-door='board'] {
-  background:
-    repeating-linear-gradient(92deg, rgba(255, 220, 170, 0.07) 0 3px, transparent 3px 11px),
-    repeating-linear-gradient(88deg, rgba(0, 0, 0, 0.1) 0 1px, transparent 1px 27px),
-    radial-gradient(ellipse at 70% 0%, rgba(255, 200, 140, 0.2), transparent 60%),
-    linear-gradient(160deg, #7a4626, #3e2010);
+  background: var(--tex-grain),
+    repeating-linear-gradient(17deg, transparent 0 60px, rgba(255, 230, 200, 0.06) 60px 61px, transparent 61px 130px),
+    repeating-linear-gradient(92deg, rgba(255, 220, 170, 0.05) 0 3px, transparent 3px 11px),
+    linear-gradient(160deg, #523523, #241610);
 }
 .room-door[data-door='word'] {
-  background:
-    radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.04) 0 1px, transparent 2px) 0 0 / 7px 7px,
-    radial-gradient(ellipse at 50% 15%, #456a5c, #17281f 85%);
-  box-shadow: var(--shadow-1), inset 0 0 0 7px #17281f, inset 0 0 0 8.5px rgba(212, 168, 69, 0.7);
+  background: var(--tex-grain),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cpath d='M0 30 L22 34 L30 60 L58 64 M30 60 L26 92 L52 120 M58 64 L84 50 L120 58 M84 50 L90 20 L120 12 M58 64 L72 96 L102 104 L120 96' fill='none' stroke='%23000' stroke-width='.9' opacity='.3'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 50% 15%, #6a3237, #2a1416 85%);
+  box-shadow: var(--shadow-1), inset 0 0 0 7px #2a1416, inset 0 0 0 8.5px rgba(187, 160, 102, 0.55);
+}
+/* tall doors with a shallow arch, hung slightly crooked, as old houses do */
+.room-door {
+  border-radius: 46% 46% 8px 8px / 26px 26px 8px 8px;
+  border-color: var(--ink-700);
+}
+.room-door::before {
+  /* etched cross-hatching gathering in the lower corners: long shadows */
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--tex-crosshatch);
+  -webkit-mask-image: radial-gradient(ellipse at 30% 10%, transparent 45%, #000 100%);
+  mask-image: radial-gradient(ellipse at 30% 10%, transparent 45%, #000 100%);
+  pointer-events: none;
+}
+.room-grid > .room-door:nth-child(odd) {
+  transform: rotate(-0.5deg);
+}
+.room-grid > .room-door:nth-child(even) {
+  transform: rotate(0.4deg);
+}
+.room-grid > .room-door:hover {
+  transform: translateY(-3px) rotate(0deg);
 }
 
 /* ===== Rooms ===== */
@@ -914,7 +961,7 @@ a.game-tile:hover {
     bottom: auto;
     transform: translateX(-50%);
     border: 8px solid transparent;
-    border-bottom: 12px solid var(--walnut-600);
+    border-bottom: 12px solid var(--ink-700);
     border-top: 0;
   }
 }
@@ -1479,11 +1526,11 @@ label.setting {
 
 @media (min-width: 760px) {
   .room-door {
-    min-height: 220px;
+    min-height: 232px;
   }
   .room-door__decor {
-    width: 40%;
-    max-width: 112px;
+    width: 38%;
+    max-width: 100px;
   }
   .room-door__text {
     max-width: 100%;
@@ -1507,5 +1554,111 @@ label.setting {
     height: 44px;
     top: -4px;
     right: -4px;
+  }
+}
+
+/* ===== Gloom: rain and flames in the home illustration ===== */
+.hero-rain {
+  animation: hero-rain 0.7s linear infinite;
+}
+@keyframes hero-rain {
+  from { transform: translate(0, 0); }
+  to { transform: translate(0, 44px); }
+}
+.hero-flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: hero-gutter 2.6s ease-in-out infinite;
+}
+.hero-flame--candle {
+  animation-duration: 1.7s;
+}
+@keyframes hero-gutter {
+  0%, 100% { transform: scale(1, 1) skewX(0); opacity: 1; }
+  30% { transform: scale(0.92, 1.08) skewX(4deg); }
+  55% { transform: scale(1.05, 0.88) skewX(-3deg); opacity: 0.85; }
+  80% { transform: scale(0.97, 1.03) skewX(2deg); }
+}
+
+/* paper grain and an etched hairline on every paper card */
+.game-tile,
+.stat-card,
+.tile,
+.place-card,
+.tryit,
+.who-chip[aria-pressed='true'] {
+  background-image: var(--tex-grain), var(--tex-foxing);
+}
+.game-tile,
+.stat-card {
+  border-color: rgba(34, 28, 24, 0.28);
+}
+.tile {
+  border-top-color: var(--brass-500);
+}
+.setting__text {
+  flex: 1;
+}
+.setting > .seg,
+.setting > .btn {
+  flex: none;
+}
+.seg button,
+.setting > .btn {
+  white-space: nowrap;
+}
+
+/* ===== Podrick dock: compact (tutorials) and top-docked variants ===== */
+.podrick-dock__inner .bubble > div:first-of-type {
+  white-space: pre-line;
+}
+.podrick-dock--top {
+  bottom: auto;
+  top: calc(var(--header-h) + var(--safe-top) + 8px);
+}
+.podrick-dock--top .podrick-dock__inner {
+  align-items: flex-start;
+  animation-name: slidedown;
+}
+.podrick-dock--top .bubble {
+  margin-bottom: 0;
+  margin-top: 14px;
+}
+.podrick-dock--top .bubble::after {
+  bottom: auto;
+  top: 18px;
+}
+@keyframes slidedown {
+  from { transform: translateY(-20px); opacity: 0; }
+}
+@media (max-width: 520px) {
+  .podrick-dock--compact .podrick {
+    width: 52px;
+    height: auto;
+  }
+  .podrick-dock--compact .bubble {
+    padding: 7px 10px;
+    font-size: 0.92rem;
+    line-height: 1.38;
+    margin-bottom: 14px;
+  }
+  .podrick-dock--top.podrick-dock--compact .bubble {
+    margin: 8px 0 0;
+  }
+  .podrick-dock--compact .bubble__actions {
+    flex-wrap: nowrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .podrick-dock--compact .bubble__actions .btn {
+    min-height: 40px;
+    padding: 4px 10px;
+    font-size: 0.85rem;
+  }
+  .podrick-dock--compact .bubble__actions .btn:first-child {
+    margin-right: auto;
+  }
+  .podrick-dock--compact .tut-progress {
+    font-size: 0.75rem;
   }
 }

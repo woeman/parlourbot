@@ -7,7 +7,7 @@ export function PodrickDock() {
   const s = useStore(speechStore);
   if (!s) return null;
   return (
-    <div class="podrick-dock" aria-live="polite">
+    <div class={`podrick-dock ${s.dock === 'top' ? 'podrick-dock--top' : ''} ${s.compact ? 'podrick-dock--compact' : ''}`} aria-live="polite">
       <div class="podrick-dock__inner" key={s.id}>
         <Podrick pose={s.pose} size={84} />
         <div class="bubble">

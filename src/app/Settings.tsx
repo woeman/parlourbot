@@ -30,7 +30,7 @@ export function Settings() {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-    setMsg('Backup saved. Keep it somewhere safe, such as your email or cloud drive.');
+    setMsg('Backup saved. Keep it somewhere safer than the attic.');
   };
 
   const pickFile = async (e: Event) => {
@@ -46,7 +46,7 @@ export function Settings() {
       const players = Array.isArray(data['pb:profiles']) ? (data['pb:profiles'] as unknown[]).length : 0;
       setPendingRestore({ data, players });
     } catch {
-      setMsg('Sorry, that file does not look like a Parlour Bot backup.');
+      setMsg('That is not a Parlour Bot backup. Possibly a shopping list.');
     }
   };
 
@@ -56,7 +56,7 @@ export function Settings() {
     reloadSettings();
     reloadProfiles();
     setPendingRestore(null);
-    setMsg('All restored. Every score and streak is back where it belongs.');
+    setMsg('All restored. Every score is back, for better or worse.');
   };
 
   return (
@@ -67,14 +67,14 @@ export function Settings() {
           <h2 id="set-comfort">Comfort</h2>
           <Toggle
             label="Large text"
-            desc="Makes all writing bigger and easier to read."
+            desc="Bigger writing. Squinting helps no one."
             checked={s.largeText}
             onChange={(v) => updateSettings({ largeText: v })}
           />
           <div class="setting">
             <div class="setting__text">
               <strong id="lbl-motion">Animations</strong>
-              <span class="muted">Fewer animations can be gentler on the eyes.</span>
+              <span class="muted">Fewer things wobbling about. Kinder to the nerves.</span>
             </div>
             <Segmented
               label="Animations"
@@ -85,21 +85,21 @@ export function Settings() {
           </div>
           <Toggle
             label="Sounds"
-            desc="Soft clicks and chimes."
+            desc="Soft clicks and chimes. Nothing jolly."
             checked={s.sound}
             onChange={(v) => { updateSettings({ sound: v }); if (v) playSound('chime'); }}
           />
           <div class="setting">
             <div class="setting__text">
               <strong>Podrick's chattiness</strong>
-              <span class="muted">Quiet: he only speaks when you ask for a hint, or at the end of a game.</span>
+              <span class="muted">Quiet: Podrick only speaks for hints and results. He will sulk silently.</span>
             </div>
             <Segmented
               label="Podrick's chattiness"
               value={s.chattiness}
               onChange={(v) => {
                 updateSettings({ chattiness: v });
-                say(v === 'quiet' ? 'Very good. I shall be as quiet as a church mouse. A pigeon mouse.' : 'Delighted to be of service. Do call on me any time.', v === 'quiet' ? 'bow' : 'wave');
+                say(v === 'quiet' ? 'Very good. I shall stand in the corner, like a coat stand with feelings.' : 'Splendid. The commentary resumes. You were warned.', v === 'quiet' ? 'bow' : 'wave');
               }}
               options={[{ id: 'quiet', label: 'Quiet' }, { id: 'normal', label: 'Normal' }]}
             />
@@ -111,9 +111,9 @@ export function Settings() {
           <div class="setting">
             <div class="setting__text">
               <strong>Show the tutorials again</strong>
-              <span class="muted">Podrick will offer each game's lesson again, for every player.</span>
+              <span class="muted">Podrick offers every lesson again, to everyone. He is used to repeating himself.</span>
             </div>
-            <button class="btn" onClick={() => { resetTutorials(); setMsg('Done. Podrick will offer each lesson again.'); }}>Reset tutorials</button>
+            <button class="btn" onClick={() => { resetTutorials(); setMsg('Done. I shall explain everything again. Marvellous.'); }}>Reset tutorials</button>
           </div>
         </section>
 
@@ -121,7 +121,7 @@ export function Settings() {
           <h2 id="set-data">Your records</h2>
           <p class="muted" style={{ marginTop: '0' }}>
             Everything is kept on this device only: {profiles.length} player{profiles.length === 1 ? '' : 's'}, their scores, streaks and ratings.
-            Make a backup to move to a new phone or computer.
+            Back up to move to a new device. Devices do not last. Little does.
           </p>
           <div class="row">
             <button class="btn btn--primary" onClick={backup}>Back up to a file</button>
@@ -138,7 +138,7 @@ export function Settings() {
             <Podrick pose="bow" size={72} />
             <p style={{ margin: '0' }}>
               <strong>Parlour Bot</strong> version {VERSION}<br />
-              <span class="muted">A cosy family games room, hosted by Podrick the Pigeon. Works offline once loaded.</span>
+              <span class="muted">A family games room in a damp house, hosted by Podrick the Pigeon. Works offline, unlike the boiler.</span>
             </p>
           </div>
           <div class="wardrobe" aria-label="Podrick's poses">
@@ -151,7 +151,7 @@ export function Settings() {
           </div>
           <h3>Credits</h3>
           <ul class="about-list">
-            <li>Design, games and Podrick: the Parlour Bot household.</li>
+            <li>Design, games and Podrick: the Parlour Bot household, who should get out more.</li>
             <li>Built with Preact, Vite and Workbox (MIT licence).</li>
             <li>Ratings use Mark Glickman's Glicko-2 system.</li>
           </ul>
@@ -169,7 +169,7 @@ export function Settings() {
           <h2>Restore this backup?</h2>
           <p class="center">
             It holds {pendingRestore.players} player{pendingRestore.players === 1 ? '' : 's'}.
-            Restoring replaces everything on this device with the backup.
+            This replaces everything on this device. It cannot be undone, like most decisions.
           </p>
           <div class="modal__actions">
             <button class="btn" onClick={() => setPendingRestore(null)}>Cancel</button>

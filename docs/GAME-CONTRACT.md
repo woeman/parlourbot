@@ -68,8 +68,12 @@ export const tutorial: TutorialScript = {
 };
 ```
 Steps without `waitFor` show a Next button; steps with `waitFor` wait until the game calls `ctx.emit(name)`.
-Put `data-tut="..."` attributes on the elements you spotlight. Podrick's voice: a polite, warm pigeon butler,
-gently funny, never sarcastic; short sentences; clear for a child or a grandparent. Explain the rules,
+Put `data-tut="..."` attributes on the elements you spotlight. Podrick's voice: a long-suffering British pigeon
+butler in a gloomy Victorian house. As much dry satire, sarcasm and sharp British glumness as possible: deadpan,
+weary, faintly appalled, darkly comic ("Ah. A new game. How thrilling. I shall try to contain myself.").
+The gloom goes into the jokes, never into the instructions: every rule and every step must still be crystal clear,
+in short sentences, for a child or a grandparent. Sarcasm is aimed at life, fate, the weather and the game itself,
+never cruelly at the player. Vary the jokes; don't repeat one gag. SUCCINCT: one sharp line beats a paragraph. Most lines under ~20 words; the joke is a short aside after the clear instruction. Explain the rules,
 then walk through the interface (every button), then let them make 2–4 real moves. 6–14 steps.
 
 ## Look and feel
@@ -79,7 +83,7 @@ then walk through the interface (every button), then let them make 2–4 real mo
 - Draw everything with SVG/CSS. No images, no emoji in the game UI.
 - Must work at 360px wide (phone portrait) up to desktop. Touch targets at least 40px on phone.
   The board should fit the screen width on a phone without horizontal scrolling. Support mouse, touch and keyboard where natural.
-- Quality bar: "squeaky clean, classic but impressive". Subtle animations, satisfying feedback, no clutter.
+- Quality bar: classic and impressive, in a satirical-sad gothic storybook style: muted sepia and iron-gall ink, crosshatching, melancholy Victorian gloom. Legibility always wins over gloom. Subtle animations, satisfying feedback, no clutter.
 - Leave ~120px at the bottom free (the shell already pads) so Podrick's bubble doesn't hide controls.
 
 ## Rules for working in this repo

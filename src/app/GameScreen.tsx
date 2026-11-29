@@ -2,7 +2,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { getGame, type GameModule } from '@/core/registry';
 import type { GameContext } from '@/core/context';
-import { recordResult, getFlag, setFlag, getSave, putSave, activeIdStore, type ResultSummary } from '@/core/profiles';
+import { recordResult, getFlag, setFlag, getSave, putSave, getStats, getDaily, activeIdStore, type ResultSummary } from '@/core/profiles';
 import { useStore } from '@/core/store';
 import { say, hush } from '@/podrick/speech';
 import { Podrick, type PodrickPose } from '@/podrick/Podrick';
@@ -10,7 +10,7 @@ import { TopBar } from '@/ui/TopBar';
 import { IconBulb, IconHelp } from '@/ui/icons';
 import { Modal } from '@/ui/Modal';
 import { TutorialRunner } from '@/tutorial/TutorialRunner';
-import { tutorialBus } from '@/tutorial/bus';
+import { tutorialBus, TUTORIAL_HINT_EVENT } from '@/tutorial/bus';
 import { fmtTime } from '@/ui/format';
 import { go } from './router';
 import { settingsStore } from '@/core/settings';
@@ -44,7 +44,7 @@ export function GameScreen({ gameId, startTutorial }: { gameId: string; startTut
     if (!mod || tutorial) return;
     const key = `tut:${gameId}`;
     if (!getFlag(key)) {
-      say(`Welcome to ${def!.name}! Shall I show you how it works? It only takes a minute.`, 'wave', {
+      say(`${def!.name}. Shall I show you how to play? One minute. You won't get it back.`, 'wave', {
         actions: [
           { label: 'No thanks', onClick: () => { setFlag(key); hush(); } },
           { label: 'Show me how', primary: true, onClick: () => beginTutorial() },
@@ -79,6 +79,8 @@ export function GameScreen({ gameId, startTutorial }: { gameId: string; startTut
       save: (state) => { if (!tutorial) putSave(gameId, state); },
       restore: <T,>() => (tutorial ? undefined : getSave<T>(gameId)),
       setToolbar: (n) => setToolbar(n),
+      getStats: () => structuredClone(getStats(gameId)),
+      getDaily: () => structuredClone(getDaily(gameId)),
     };
   }, [def, tutorial, mountKey, profileId]);
 
@@ -86,9 +88,15 @@ export function GameScreen({ gameId, startTutorial }: { gameId: string; startTut
   const Game = mod?.default;
 
   const onHint = () => {
+    if (tutorial) {
+      // never clobber the lesson bubble: the runner shows the hint inside the current step
+      const t = hintFn.current?.();
+      tutorialBus.emit(TUTORIAL_HINT_EVENT, t ?? 'Just follow the lesson for now. Hints come later, like regrets.');
+      return;
+    }
     const t = hintFn.current?.();
     if (t) say(t, 'think');
-    else if (!hintFn.current) say('Hmm. No hints for this one, I am afraid. Trust your instincts!', 'think');
+    else if (!hintFn.current) say('No hints for this one. You are on your own. As are we all.', 'think');
   };
 
   return (
@@ -105,8 +113,8 @@ export function GameScreen({ gameId, startTutorial }: { gameId: string; startTut
       />
       <main class="content">
         {toolbar && <div class="gamebar">{toolbar}</div>}
-        {err && <p>Sorry, this game could not be loaded. {err}</p>}
-        {!mod && !err && <p class="center" style={{ opacity: 0.7 }}>Setting up the table…</p>}
+        {err && <p>Sorry, this game would not load. It is sulking. ({err})</p>}
+        {!mod && !err && <p class="center" style={{ opacity: 0.7 }}>Setting up the table. Dusting it, too…</p>}
         {Game && ctx && <Game key={`${mountKey}-${profileId}`} ctx={ctx} />}
         {/* room for Podrick's bubble so it never covers the last row */}
         <div style={{ height: '120px' }} />
@@ -120,7 +128,7 @@ export function GameScreen({ gameId, startTutorial }: { gameId: string; startTut
             setTutorial(false);
             setResult(null);
             setMountKey((k) => k + 1);
-            if (completed) setTimeout(() => say('Splendid. You are ready for a proper game. Good luck!', 'cheer'), 50);
+            if (completed) setTimeout(() => say('There. You now know everything I know. Sobering. On to a real game.', 'bow'), 50);
           }}
         />
       )}
@@ -143,10 +151,10 @@ export function GameScreen({ gameId, startTutorial }: { gameId: string; startTut
 
 function SummaryLines({ s }: { s: ResultSummary }) {
   const lines: string[] = [];
-  if (s.newBestTime) lines.push('A new personal best time!');
-  if (s.newBestScore) lines.push('A new personal best score!');
-  if (s.streak > 1) lines.push(`Winning streak: ${s.streak}`);
-  if (s.dailyStreak) lines.push(`Daily streak: ${s.dailyStreak} day${s.dailyStreak === 1 ? '' : 's'}`);
+  if (s.newBestTime) lines.push('A new best time. I am briefly impressed.');
+  if (s.newBestScore) lines.push('A new best score. Try not to gloat.');
+  if (s.streak > 1) lines.push(`Winning streak: ${s.streak}. It won't last. Enjoy it.`);
+  if (s.dailyStreak) lines.push(`Daily streak: ${s.dailyStreak} day${s.dailyStreak === 1 ? '' : 's'} in a row`);
   if (s.ratingAfter != null && s.ratingBefore != null) {
     const d = Math.round(s.ratingAfter - s.ratingBefore);
     lines.push(`Rating: ${Math.round(s.ratingAfter)} (${d >= 0 ? '+' : ''}${d})`);
@@ -161,7 +169,7 @@ function Missing() {
       <TopBar title="Not found" backTo="" />
       <main class="content center">
         <Podrick pose="oops" size={120} />
-        <p>Podrick has searched every cupboard and cannot find that game.</p>
+        <p>I searched every cupboard and behind the piano. That game is not here. Possibly it never was.</p>
         <button class="btn btn--primary" onClick={() => go('')}>Back to the hall</button>
       </main>
     </div>

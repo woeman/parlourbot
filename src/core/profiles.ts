@@ -59,7 +59,8 @@ export interface RatingPoint {
 }
 const HISTORY_CAP = 200;
 
-export const AVATAR_COLOURS = ['#8c2f39', '#2f5d50', '#2b4c7e', '#a8741a', '#5b3a6e', '#3f6e2a', '#7a4a2a', '#45535e'];
+/** Faded storybook colours (dusty claret, bottle green, ink blue, tarnished brass, bruised violet, moss, conker, slate). */
+export const AVATAR_COLOURS = ['#7b3940', '#34584a', '#3a4a6b', '#8a6a2e', '#5a4865', '#4a5e34', '#6a4a32', '#4a5258'];
 
 function uid(): string {
   return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);

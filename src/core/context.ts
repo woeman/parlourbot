@@ -1,5 +1,5 @@
 import type { PodrickPose } from '@/podrick/Podrick';
-import type { ResultInput, ResultSummary } from './profiles';
+import type { ResultInput, ResultSummary, GameStats, DailyRecord } from './profiles';
 import type { GameDef } from './registry';
 
 /**
@@ -34,4 +34,8 @@ export interface GameContext {
   restore<T>(): T | undefined;
   /** Put controls into the shell's toolbar (new game, difficulty, undo...). */
   setToolbar(node: preact.ComponentChildren): void;
+  /** Read-only copy of the active profile's stats for this game (same as getStats(gameId) from @/core/profiles). */
+  getStats(): GameStats;
+  /** Read-only copy of the active profile's daily record for this game (same as getDaily(gameId)). */
+  getDaily(): DailyRecord;
 }
