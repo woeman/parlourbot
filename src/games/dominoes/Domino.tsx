@@ -16,9 +16,9 @@ export function DominoDefs() {
     <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true" focusable="false">
       <defs>
         <linearGradient id="dominoes-ivory" x1="0" y1="0" x2="0.35" y2="1">
-          <stop offset="0" stop-color="#fffaee" />
-          <stop offset="0.5" stop-color="#efe5cd" />
-          <stop offset="1" stop-color="#d4c4a0" />
+          <stop offset="0" style={{ stopColor: 'var(--dom-ivory-1, #fffaee)' }} />
+          <stop offset="0.5" style={{ stopColor: 'var(--dom-ivory-2, #efe5cd)' }} />
+          <stop offset="1" style={{ stopColor: 'var(--dom-ivory-3, #d4c4a0)' }} />
         </linearGradient>
         <radialGradient id="dominoes-pip" cx="0.45" cy="0.35" r="0.65">
           <stop offset="0" stop-color="#000" />
@@ -26,9 +26,9 @@ export function DominoDefs() {
           <stop offset="1" stop-color="#3b2e24" />
         </radialGradient>
         <linearGradient id="dominoes-ebony" x1="0" y1="0" x2="0.3" y2="1">
-          <stop offset="0" stop-color="#3a2a22" />
-          <stop offset="0.5" stop-color="#1d1410" />
-          <stop offset="1" stop-color="#0b0705" />
+          <stop offset="0" style={{ stopColor: 'var(--dom-back-1, #3a2a22)' }} />
+          <stop offset="0.5" style={{ stopColor: 'var(--dom-back-2, #1d1410)' }} />
+          <stop offset="1" style={{ stopColor: 'var(--dom-back-3, #0b0705)' }} />
         </linearGradient>
         <radialGradient id="dominoes-brass" cx="0.4" cy="0.35" r="0.7">
           <stop offset="0" stop-color="#f3e2ad" />

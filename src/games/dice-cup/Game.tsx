@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { GameContext } from '@/core/context';
 import { mulberry32, randomSeed } from '@/core/rng';
 import { prefersReducedMotion } from '@/core/settings';
-import { activeProfile } from '@/core/profiles';
+import { activeProfile, profilesStore } from '@/core/profiles';
+import { PickPlayers, defaultSeats } from '@/ui/PickPlayers';
 import { Segmented } from '@/ui/Segmented';
 import { playSound } from '@/ui/sound';
 import {
@@ -16,7 +17,8 @@ import def from './def';
 import './style.css';
 
 type Mode = 'solo' | 'bots' | 'family';
-interface Setup { mode: Mode; bots: number; level: DCLevel; names: string[] }
+/** seats: family profile id per family-mode player (null = guest), parallel to names */
+interface Setup { mode: Mode; bots: number; level: DCLevel; names: string[]; seats?: (string | null)[] }
 interface Saved { v: 1; setup: Setup; game?: DCState; tilts?: number[] }
 
 const BOT_NAMES = ['Cousin Mortimer', 'Mrs Pettigrew', 'The Undertaker'];
@@ -30,6 +32,7 @@ const TUTORIAL_DICE = [5, 5, 2, 5, 3, 5, 1, 4, 3, 2, 5, 6];
 const NO_HOLD = [false, false, false, false, false];
 
 const myName = () => activeProfile()?.name ?? 'You';
+const profileName = (id: string | null | undefined) => (id ? profilesStore.get().find((p) => p.id === id)?.name : undefined);
 const defaultSetup = (): Setup => ({ mode: 'bots', bots: 1, level: 'regular', names: [myName(), 'Player 2'] });
 
 function playersFor(setup: Setup): { name: string; kind: 'human' | 'bot'; level?: DCLevel }[] {
@@ -150,6 +153,12 @@ export default function Game({ ctx }: { ctx: GameContext }) {
     } else {
       const outcome = best === mine ? (winners.length > 1 ? 'draw' : 'win') : 'loss';
       summary = ctx.record({ outcome, difficulty: 'family', score: mine, counters: { gamesPlayed: 1 } });
+      // head-to-head for every pair of family members at the table
+      const seats = setup.seats ?? [];
+      for (let i = 0; i < sc.length; i++) for (let j = i + 1; j < sc.length; j++) {
+        const a = seats[i], b = seats[j];
+        if (a && b && a !== b) ctx.recordHeadToHead({ players: [a, b], winner: sc[i] > sc[j] ? a : sc[j] > sc[i] ? b : 'draw' });
+      }
       title = winners.length > 1 ? 'A shared victory' : `${n.players[winners[0]].name} wins`;
       body = `Top score ${best}. ${winners.length > 1 ? 'A tie. Everyone sulks equally.' : 'The rest of the family will be insufferable about it. Or worse, gracious.'}`;
     }
@@ -356,10 +365,16 @@ function countCups(n: DCState, seat: number) {
 function SetupPanel({ setup, onChange, onStart, onCancel, best }: { setup: Setup; onChange: (s: Setup) => void; onStart: () => void; onCancel?: () => void; best?: number }) {
   const set = (p: Partial<Setup>) => onChange({ ...setup, ...p });
   const bot = def.bots!.find((b) => b.id === setup.level)!;
+  const seats = setup.names.map((_, i) => setup.seats?.[i] ?? null);
   return (
     <div class="dice-cup-setup panel" data-tut="setup">
       <h2>Who is playing?</h2>
-      <Segmented label="Mode" options={MODES} value={setup.mode} onChange={(mode) => set({ mode })} />
+      <Segmented label="Mode" options={MODES} value={setup.mode} onChange={(mode) => {
+        if (mode !== 'family' || setup.seats) return set({ mode });
+        // first time at the family table: seat the family, active player first
+        const seats = defaultSeats(setup.names.length);
+        set({ mode, seats, names: setup.names.map((n, i) => profileName(seats[i]) ?? n) });
+      }} />
       {setup.mode === 'solo' && <p class="muted">Thirteen turns, just you. {best != null ? `Your best is ${best}.` : 'Set a best score to beat.'}</p>}
       {setup.mode === 'bots' && (
         <>
@@ -378,10 +393,15 @@ function SetupPanel({ setup, onChange, onStart, onCancel, best }: { setup: Setup
                 <span class="sr-only">Player {i + 1}</span>
                 <input class="input" value={n} maxLength={16} onInput={(e) => set({ names: setup.names.map((x, k) => (k === i ? (e.target as HTMLInputElement).value : x)) })} />
               </label>
-              {setup.names.length > 2 && <button class="btn btn--small" aria-label={`Remove ${n || 'player'}`} onClick={() => set({ names: setup.names.filter((_, k) => k !== i) })}>Remove</button>}
+              {setup.names.length > 2 && <button class="btn btn--small" aria-label={`Remove ${n || 'player'}`} onClick={() => set({ names: setup.names.filter((_, k) => k !== i), seats: seats.filter((_, k) => k !== i) })}>Remove</button>}
             </div>
           ))}
-          {setup.names.length < 6 && <button class="btn btn--small" onClick={() => set({ names: [...setup.names, `Player ${setup.names.length + 1}`] })}>Add a player</button>}
+          {setup.names.length < 6 && <button class="btn btn--small" onClick={() => {
+            const next = profilesStore.get().find((p) => !seats.includes(p.id));
+            set({ names: [...setup.names, next?.name ?? `Player ${setup.names.length + 1}`], seats: [...seats, next?.id ?? null] });
+          }}>Add a player</button>}
+          <PickPlayers seats={seats} labels={setup.names.map((_, i) => `Player ${i + 1}`)} label="Who is who? (for the family ledger)"
+            onChange={(next) => set({ seats: next, names: setup.names.map((n, i) => (next[i] !== seats[i] ? profileName(next[i]) ?? (next[i] === null ? `Player ${i + 1}` : n) : n)) })} />
           <p class="muted">Pass the device round. Each person plays their own column.</p>
         </div>
       )}

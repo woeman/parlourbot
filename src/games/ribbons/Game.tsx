@@ -4,7 +4,9 @@ import { Segmented } from '@/ui/Segmented';
 import { useTimer } from '@/ui/useTimer';
 import { fmtTime } from '@/ui/format';
 import { IconUndo, IconRefresh } from '@/ui/icons';
-import { randomSeed } from '@/core/rng';
+import { randomSeed, todayKey } from '@/core/rng';
+import { dailyDifficulty, dailyPuzzleSeed } from '@/core/daily';
+import { withDailySlot, todaysDaily, dailyDoneBody } from './dailySlot';
 import {
   type DifficultyId, type Puzzle, type PlayState, type Drag, type Mark,
   PALETTE, TUTORIAL_PUZZLE, generate, emptyPlay, startDrag, dragTo, dragView, stepsBetween,
@@ -62,10 +64,15 @@ function makePuzzle(difficulty: DifficultyId, seed: number): Promise<Puzzle> {
   });
 }
 
-export default function Game({ ctx }: { ctx: GameContext }) {
-  const saved = useMemo(() => (ctx.inTutorial ? undefined : ctx.restore<Saved>()), []);
+export default function Game({ ctx: shell }: { ctx: GameContext }) {
+  // the daily puzzle has its own save slot, so an everyday save never stands in for it
+  const ctx = useMemo(() => withDailySlot(shell), [shell]);
+  const daily = ctx.daily;
+  const doneToday = useMemo(() => todaysDaily(ctx), []);
+  const dailyDiff = (dailyDifficulty(DIFFS.map((d) => d.id)) ?? 'medium') as DifficultyId;
+  const saved = useMemo(() => (ctx.inTutorial || doneToday ? undefined : ctx.restore<Saved>()), []);
   const valid = saved && saved.v === 1 && saved.puzzle?.dots;
-  const [difficulty, setDifficulty] = useState<DifficultyId>(valid ? saved!.difficulty : 'easy');
+  const [difficulty, setDifficulty] = useState<DifficultyId>(daily ? dailyDiff : valid ? saved!.difficulty : 'easy');
   const [puzzle, setPuzzle] = useState<Puzzle | null>(ctx.inTutorial ? TUTORIAL_PUZZLE : valid ? saved!.puzzle : null);
   const [play, setPlay] = useState<PlayState>(() =>
     ctx.inTutorial ? emptyPlay(TUTORIAL_PUZZLE) : valid ? { paths: saved!.paths } : { paths: [] });
@@ -85,14 +92,23 @@ export default function Game({ ctx }: { ctx: GameContext }) {
     setPuzzle(null);
     setDrag(null);
     dragRef.current = null;
-    makePuzzle(d, randomSeed()).then((p) => {
+    if (daily) d = dailyDiff;
+    makePuzzle(d, daily ? dailyPuzzleSeed(ctx.game.id) : randomSeed()).then((p) => {
+      const finished = daily && !!doneToday;
       setPuzzle(p);
-      setPlay(emptyPlay(p));
+      setPlay(finished ? { paths: p.solution.map((x) => x.slice()) } : emptyPlay(p));
       setHistory([]);
       setMoves(0);
       setHints(0);
-      setSolved(false);
-      timer.reset(0);
+      setSolved(finished);
+      timer.reset(finished ? doneToday!.timeMs ?? 0 : 0);
+      if (finished) {
+        // today's daily is already done: show the tied ribbons, not a fresh puzzle
+        ctx.showResult({ title: 'Today’s paper is done', body: dailyDoneBody(doneToday!), pose: 'bow', actions: [
+          { label: 'Admire it', onClick: () => {} },
+          { label: 'Everyday puzzles', primary: true, onClick: () => { location.hash = `#/play/${ctx.game.id}`; } },
+        ] });
+      }
     });
   };
 
@@ -134,7 +150,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
     ctx.emit('solved');
     if (ctx.inTutorial) return;
     const timeMs = timer.ms;
-    const summary = ctx.record({ outcome: 'win', difficulty, timeMs, counters: { hints, moves } });
+    const summary = ctx.record({ outcome: 'win', difficulty, timeMs, daily: daily ? todayKey() : undefined, counters: { hints, moves } });
     ctx.save(undefined);
     setTimeout(() => {
       ctx.showResult({
@@ -144,7 +160,9 @@ export default function Game({ ctx }: { ctx: GameContext }) {
         pose: 'cheer',
         actions: [
           { label: 'Admire it', onClick: () => {} },
-          { label: 'Another puzzle', primary: true, onClick: () => newGame() },
+          daily
+            ? { label: 'Everyday puzzles', primary: true, onClick: () => { location.hash = `#/play/${ctx.game.id}`; } }
+            : { label: 'Another puzzle', primary: true, onClick: () => newGame() },
         ],
       });
     }, 700);
@@ -186,6 +204,15 @@ export default function Game({ ctx }: { ctx: GameContext }) {
   useEffect(() => {
     if (ctx.inTutorial) {
       ctx.setToolbar(null);
+      return;
+    }
+    if (daily) {
+      ctx.setToolbar(
+        <>
+          <span class="muted small">Daily paper · {DIFFS.find((x) => x.id === dailyDiff)!.label} · the same for the whole house</span>
+          <a class="btn btn--small" href={`#/play/${ctx.game.id}`}>Everyday puzzles</a>
+        </>,
+      );
       return;
     }
     ctx.setToolbar(

@@ -6,6 +6,8 @@ import { playSound } from '@/ui/sound';
 import { Modal } from '@/ui/Modal';
 import { Segmented } from '@/ui/Segmented';
 import { BotPicker } from '@/cards/BotPicker';
+import { PickPlayers, defaultSeats, seatsRecordable } from '@/ui/PickPlayers';
+import { profilesStore } from '@/core/profiles';
 import { COLS, ROWS, apply, canPlay, height, idx, newGame, toMove, type FourState } from './engine';
 import { chooseMove, suggest, type FourLevel, type Hint } from './bot';
 import type { FourWorkerBody, FourWorkerReq } from './worker';
@@ -15,11 +17,13 @@ import './style.css';
 
 type Mode = 'bot' | 'local';
 type Side = 'first' | 'second' | 'random';
-interface Setup { mode: Mode; level: FourLevel; side: Side; rated: boolean }
-interface Match { mode: Mode; level: FourLevel; humanSeat: number; rated: boolean }
+/** players: family profile ids in each seat for pass and play (null = guest) */
+interface Setup { mode: Mode; level: FourLevel; side: Side; rated: boolean; players?: (string | null)[] }
+interface Match { mode: Mode; level: FourLevel; humanSeat: number; rated: boolean; players?: (string | null)[] }
 interface Saved { v: 1; setup: Setup; match?: Match; state?: FourState; recorded?: boolean }
 
 const COLOUR = ['Claret', 'Ochre'];
+const profileName = (id: string | null | undefined) => (id ? profilesStore.get().find((p) => p.id === id)?.name : undefined);
 const DEFAULT_SETUP: Setup = { mode: 'bot', level: 'thimble', side: 'first', rated: true };
 
 // ---- worker plumbing (falls back to the main thread if workers are unavailable) ----
@@ -98,7 +102,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
 
   const botLevel = def.bots!.find((b) => b.id === match.level)!;
   const nameOf = (seat: number) => {
-    if (match.mode === 'local') return `${COLOUR[seat]}`;
+    if (match.mode === 'local') return profileName(match.players?.[seat]) ?? COLOUR[seat];
     return seat === match.humanSeat ? 'You' : botLevel.name;
   };
 
@@ -144,6 +148,13 @@ export default function Game({ ctx }: { ctx: GameContext }) {
   }, [state, busy, match]);
 
   // ---- ending ----
+  /** pass and play between two family members: one head-to-head record per game */
+  const recordLocal = (winnerSeat: number | null) => {
+    if (recorded.current) return;
+    recorded.current = true;
+    const seats = match.players ?? [];
+    if (seatsRecordable(seats)) ctx.recordHeadToHead({ players: [seats[0], seats[1]], winner: winnerSeat == null ? 'draw' : seats[winnerSeat] });
+  };
   const onOver = (n: FourState) => {
     if (tut) {
       ctx.emit(n.result === 0 ? 'won' : 'over');
@@ -153,10 +164,11 @@ export default function Game({ ctx }: { ctx: GameContext }) {
     }
     const draw = n.result === 2;
     if (match.mode === 'local') {
+      recordLocal(draw ? null : n.result);
       playSound(draw ? 'chime' : 'win');
       ctx.showResult({
-        title: draw ? 'A draw' : `${COLOUR[n.result]} wins`,
-        body: draw ? 'The frame is full and nobody won. Very English.' : `Four in a row for ${COLOUR[n.result]}. The other player may now sulk.`,
+        title: draw ? 'A draw' : `${nameOf(n.result)} wins`,
+        body: draw ? 'The frame is full and nobody won. Very English.' : `Four in a row for ${nameOf(n.result)} (${COLOUR[n.result]}). The other player may now sulk.`,
         pose: draw ? 'idle' : 'cheer',
         actions: [{ label: 'Look at the board', onClick: () => {} }, { label: 'Play again', primary: true, onClick: () => restart() }],
       });
@@ -187,7 +199,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
   const begin = (su: Setup) => {
     const humanSeat = su.side === 'first' ? 0 : su.side === 'second' ? 1 : Math.random() < 0.5 ? 0 : 1;
     recorded.current = false;
-    setMatch({ mode: su.mode, level: su.level, humanSeat: su.mode === 'local' ? 0 : humanSeat, rated: su.mode === 'bot' && su.rated });
+    setMatch({ mode: su.mode, level: su.level, humanSeat: su.mode === 'local' ? 0 : humanSeat, rated: su.mode === 'bot' && su.rated, players: su.mode === 'local' ? su.players ?? defaultSeats(2) : undefined });
     setFreshMove(-1);
     setHintCol(null);
     setState(newGame());
@@ -229,13 +241,16 @@ export default function Game({ ctx }: { ctx: GameContext }) {
       recorded.current = true;
       ctx.record({ outcome: 'loss', difficulty: match.level, counters: { games: 1 } });
     }
+    // pass and play: the player to move resigns
+    const loser = match.mode === 'local' ? Math.max(0, toMove(stateRef.current)) : match.humanSeat;
+    if (match.mode === 'local') recordLocal(1 - loser);
     ctx.showResult({
-      title: 'You resigned',
+      title: match.mode === 'local' ? `${nameOf(loser)} resigned` : 'You resigned',
       body: 'A dignified retreat. The discs will be put away with full honours.',
       pose: 'bow',
       actions: [{ label: 'Play again', primary: true, onClick: () => restart() }],
     });
-    setState({ ...stateRef.current, result: match.humanSeat === 0 ? 1 : 0 });
+    setState({ ...stateRef.current, result: loser === 0 ? 1 : 0 });
   };
 
   // ---- hint ----
@@ -301,9 +316,9 @@ export default function Game({ ctx }: { ctx: GameContext }) {
   // ---- status ----
   const status = (() => {
     if (state.result === 2) return 'A draw. The frame is full.';
-    if (state.result >= 0) return match.mode === 'local' ? `${COLOUR[state.result]} wins` : state.result === match.humanSeat ? 'You win' : `${botLevel.name} wins`;
+    if (state.result >= 0) return match.mode === 'local' ? `${nameOf(state.result)} wins` : state.result === match.humanSeat ? 'You win' : `${botLevel.name} wins`;
     if (thinking) return `${botLevel.name} is thinking…`;
-    if (match.mode === 'local') return `${COLOUR[turn]} to play`;
+    if (match.mode === 'local') return `${nameOf(turn)} to play`;
     return isHumanTurn ? 'Your turn: tap a column' : `${botLevel.name} to play`;
   })();
 
@@ -356,6 +371,9 @@ function SetupForm({ value, onChange, onStart, onCancel, inProgress }: {
   return (
     <div class="fr-setup">
       <Segmented label="Players" options={[{ id: 'bot', label: 'Against the club' }, { id: 'local', label: 'Pass and play' }]} value={value.mode} onChange={(m) => up({ mode: m as Mode })} />
+      {value.mode === 'local' && (
+        <PickPlayers seats={value.players ?? defaultSeats(2)} onChange={(players) => up({ players })} labels={['Claret (first)', 'Ochre']} />
+      )}
       {value.mode === 'bot' && (
         <>
           <BotPicker bots={def.bots!} value={value.level} onChange={(id) => up({ level: id as FourLevel })} />
@@ -478,10 +496,10 @@ function Board({ state, hover, hintCol, freshMove, still, turn, onHover, onDrop,
             <stop offset="1" stop-color="#6b5221" />
           </radialGradient>
           <linearGradient id="fr-oak" x1="0" y1="0" x2="1" y2=".25">
-            <stop offset="0" stop-color="#6e4a2c" />
-            <stop offset=".35" stop-color="#5b3c23" />
-            <stop offset=".7" stop-color="#6a4629" />
-            <stop offset="1" stop-color="#4e331e" />
+            <stop offset="0" style={{ stopColor: 'var(--fr-oak-1)' }} />
+            <stop offset=".35" style={{ stopColor: 'var(--fr-oak-2)' }} />
+            <stop offset=".7" style={{ stopColor: 'var(--fr-oak-3)' }} />
+            <stop offset="1" style={{ stopColor: 'var(--fr-oak-4)' }} />
           </linearGradient>
           <pattern id="fr-grain" width="240" height="60" patternUnits="userSpaceOnUse">
             <path d="M0 10 C60 4 120 18 240 9 M0 26 C80 20 150 34 240 24 M0 44 C70 38 160 52 240 42 M0 55 C90 50 150 60 240 53" fill="none" stroke="rgba(30,16,6,.35)" stroke-width="1.4" />
@@ -499,7 +517,7 @@ function Board({ state, hover, hintCol, freshMove, still, turn, onHover, onDrop,
         </defs>
 
         {/* the dark back of the frame, seen through the holes */}
-        <rect x={FRAME - 6} y={TOP + FRAME - 6} width={COLS * CELL + 12} height={ROWS * CELL + 12} fill="#1b120c" />
+        <rect x={FRAME - 6} y={TOP + FRAME - 6} width={COLS * CELL + 12} height={ROWS * CELL + 12} style={{ fill: 'var(--fr-back)' }} />
         {/* column highlight for hints and hover */}
         {hintCol != null && <rect class="fr-hintcol" x={FRAME + hintCol * CELL} y={TOP + FRAME - 4} width={CELL} height={ROWS * CELL + 8} />}
         {hover != null && <rect x={FRAME + hover * CELL} y={TOP + FRAME} width={CELL} height={ROWS * CELL} fill="rgba(235,210,160,.07)" />}
@@ -529,7 +547,7 @@ function Board({ state, hover, hintCol, freshMove, still, turn, onHover, onDrop,
         <path d={framePath} fill="url(#fr-grain)" fill-rule="evenodd" />
         {state.cells.map((_, i) => {
           const c = Math.floor(i / ROWS), r = i % ROWS;
-          return <circle cx={cx(c)} cy={cy(r)} r={HOLE_R} fill="url(#fr-holeShade)" stroke="rgba(20,10,4,.6)" stroke-width="2.5" pointer-events="none" />;
+          return <circle cx={cx(c)} cy={cy(r)} r={HOLE_R} fill="url(#fr-holeShade)" style={{ stroke: 'var(--fr-hole-rim)' }} stroke-width="2.5" pointer-events="none" />;
         })}
         {/* bevels */}
         <rect x="1.5" y={TOP + 1.5} width={W - 3} height={ROWS * CELL + FRAME * 2 - 3} fill="none" stroke="rgba(255,225,180,.16)" stroke-width="3" rx="6" />

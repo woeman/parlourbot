@@ -52,3 +52,8 @@ export function freshPuzzle(difficulty: DifficultyId): Promise<KakuroPuzzle> {
   p.then(() => ahead.set(difficulty, make(difficulty, randomSeed()))).catch(() => {});
   return p;
 }
+
+/** A puzzle from a fixed seed (today's daily): the same for everyone. */
+export function seededPuzzle(difficulty: DifficultyId, seed: number): Promise<KakuroPuzzle> {
+  return make(difficulty, seed);
+}

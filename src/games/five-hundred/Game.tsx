@@ -175,6 +175,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
       const mine = n.history.filter((x) => x.contract?.seat === me);
       const summary = ctx.record({
         outcome: won ? 'win' : 'loss',
+        difficulty: gameLevel, // bot level, for the "Beat <bot>" trophies
         score: n.scores[0],
         opponent: { rating, rd: 60 },
         counters: { gamesPlayed: 1, handsPlayed: n.history.filter((x) => x.contract).length, contractsBid: mine.length, contractsMade: mine.filter((x) => x.made).length },

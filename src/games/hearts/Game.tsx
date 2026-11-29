@@ -125,6 +125,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
       const rating = bots.reduce((a, b) => a + b.rating, 0) / Math.max(1, bots.length);
       const summary = ctx.record({
         outcome: w === me ? 'win' : 'loss',
+        difficulty: gameLevel, // bot level, for the "Beat <bot>" trophies
         score: n.scores[me],
         opponent: { rating, rd: 60 },
         counters: { gamesPlayed: 1, handsPlayed: n.history.length, moonsShot: n.history.filter((x) => x.moon === me).length },

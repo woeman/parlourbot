@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { GameContext } from '@/core/context';
 import { getStats } from '@/core/profiles';
-import { mulberry32, randomSeed } from '@/core/rng';
+import { mulberry32, randomSeed, todayKey } from '@/core/rng';
+import { dailyDifficulty, dailyPuzzleSeed } from '@/core/daily';
+import { withDailySlot, todaysDaily, dailyDoneBody } from './dailySlot';
 import { Segmented } from '@/ui/Segmented';
 import { Modal } from '@/ui/Modal';
 import { useTimer } from '@/ui/useTimer';
@@ -50,17 +52,53 @@ function newGame(level: LevelId, custom: Saved['custom']): Game {
   return { level, w, h, count, mines: null, state: Array(w * h).fill(COVERED), status: 'ready', timeMs: 0, exploded: -1 };
 }
 
-export default function Game({ ctx }: { ctx: GameContext }) {
+/**
+ * Today's daily field: the same mines for the whole house. Mines are laid in the standard
+ * orientation from the daily seed with the centre square guaranteed safe and already opened
+ * (so nobody's first tap decides the board), then turned on its side for tall phones.
+ */
+const DAILY_LEVELS: LevelId[] = ['beginner', 'intermediate', 'expert'];
+function dailyGame(level: LevelId, seed: number, finished?: { outcome?: string }): Game {
+  let { w, h, mines: count } = LEVELS.find((l) => l.id === level)!;
+  const first = Math.floor(h / 2) * w + Math.floor(w / 2);
+  let mines = generate(w, h, count, first, mulberry32(seed)).mines;
+  let start = first;
+  if (w > h && isPhonePortrait() && w > 16) {
+    const tr = (i: number) => (i % w) * h + Math.floor(i / w);
+    mines = mines.map(tr).sort((a, b) => a - b);
+    start = tr(first);
+    [w, h] = [h, w];
+  }
+  const b = makeBoard(w, h, mines);
+  const st = new Uint8Array(w * h).fill(COVERED);
+  floodOpen(b, st, start);
+  const g: Game = { level, w, h, count, mines, state: [...st], status: 'ready', timeMs: 0, exploded: -1 };
+  if (finished) {
+    // already done today: show how it ended
+    if (finished.outcome === 'win') return { ...g, status: 'won', state: g.state.map((_, i) => (b.mines[i] ? FLAG : OPEN)) };
+    return { ...g, status: 'lost' };
+  }
+  return g;
+}
+
+export default function Game({ ctx: shell }: { ctx: GameContext }) {
+  // the daily field has its own save slot, so an everyday save never stands in for it
+  const ctx = useMemo(() => withDailySlot(shell), [shell]);
   const tut = ctx.inTutorial;
-  const saved = useMemo(() => (tut ? undefined : ctx.restore<Saved>()), []);
-  const [level, setLevel] = useState<LevelId>(saved?.level ?? 'beginner');
+  const daily = ctx.daily;
+  const doneToday = useMemo(() => todaysDaily(ctx), []);
+  const dailyLevel = (dailyDifficulty(DAILY_LEVELS) ?? 'beginner') as LevelId;
+  const saved = useMemo(() => (tut || doneToday ? undefined : ctx.restore<Saved>()), []);
+  const [level, setLevel] = useState<LevelId>(daily ? dailyLevel : saved?.level ?? 'beginner');
   const [custom, setCustom] = useState(saved?.custom ?? { w: 20, h: 12, mines: 40 });
   const [game, setGame] = useState<Game>(() => {
     if (tut) {
       const T = TUTORIAL_BOARD;
       return { level: 'beginner', w: T.w, h: T.h, count: T.mines.length, mines: T.mines, state: Array(T.w * T.h).fill(COVERED), status: 'ready', timeMs: 0, exploded: -1 };
     }
-    return saved?.game && saved.game.status !== 'won' && saved.game.status !== 'lost' ? saved.game : newGame(saved?.level ?? 'beginner', saved?.custom ?? { w: 20, h: 12, mines: 40 });
+    if (saved?.game && saved.game.status !== 'won' && saved.game.status !== 'lost') return saved.game;
+    if (daily) return { ...dailyGame(dailyLevel, dailyPuzzleSeed(ctx.game.id), doneToday), timeMs: doneToday?.timeMs ?? 0 };
+    return newGame(saved?.level ?? 'beginner', saved?.custom ?? { w: 20, h: 12, mines: 40 });
   });
   const [mode, setMode] = useState<'dig' | 'flag'>('dig');
   const [fresh, setFresh] = useState<Map<number, number>>(new Map());
@@ -133,6 +171,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
   }, [level, custom]);
 
   const start = (lv: LevelId = level, cu = custom) => {
+    if (daily) { location.hash = `#/play/${ctx.game.id}`; return; } // one daily field a day
     const g = newGame(lv, cu);
     setGame(g);
     setFresh(new Map());
@@ -153,6 +192,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
       outcome: won ? 'win' : 'loss',
       difficulty: g.level,
       timeMs,
+      daily: daily ? todayKey() : undefined,
       counters: { hints: hintsUsed.current, ...(won && hintsUsed.current === 0 ? { cleanWins: 1 } : {}) },
     });
     hintsUsed.current = 0;
@@ -165,7 +205,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
           body: `${label} in ${fmtTime(timeMs)}. Not one explosion. Most unlike this house.${best != null && !summary.newBestTime ? ` Your best is ${fmtTime(best)}.` : ''}`,
           summary,
           pose: 'cheer',
-          actions: [{ label: 'Close', onClick: () => {} }, { label: 'Another field', primary: true, onClick: () => start(g.level) }],
+          actions: [{ label: 'Close', onClick: () => {} }, { label: daily ? 'Everyday fields' : 'Another field', primary: true, onClick: () => start(g.level) }],
         });
       } else {
         ctx.showResult({
@@ -173,7 +213,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
           body: 'The mine has gone off. I did mention it might. There was always a safe way through; the lightbulb can show you next time.',
           summary,
           pose: 'oops',
-          actions: [{ label: 'Survey the damage', onClick: () => {} }, { label: 'Try again', primary: true, onClick: () => start(g.level) }],
+          actions: [{ label: 'Survey the damage', onClick: () => {} }, { label: daily ? 'Everyday fields' : 'Try again', primary: true, onClick: () => start(g.level) }],
         });
       }
     }, won ? 700 : 900);
@@ -417,8 +457,26 @@ export default function Game({ ctx }: { ctx: GameContext }) {
     return () => ctx.setHint(null);
   }, []);
 
+  // today's daily is already done: show the finished field, not a fresh one
+  useEffect(() => {
+    if (!doneToday) return;
+    ctx.showResult({ title: 'Today’s field is done', body: dailyDoneBody(doneToday), pose: 'bow', actions: [
+      { label: 'Survey it', onClick: () => {} },
+      { label: 'Everyday fields', primary: true, onClick: () => { location.hash = `#/play/${ctx.game.id}`; } },
+    ] });
+  }, []);
+
   // ---- toolbar ----
   useEffect(() => {
+    if (daily) {
+      ctx.setToolbar(
+        <div class="minefield-bar">
+          <span class="muted small">Daily field · {LEVELS.find((l) => l.id === dailyLevel)!.label} · the same for the whole house</span>
+          <a class="btn btn--small" href={`#/play/${ctx.game.id}`}>Everyday fields</a>
+        </div>,
+      );
+      return;
+    }
     ctx.setToolbar(
       <div class="minefield-bar" data-tut="levels">
         <Segmented
@@ -555,7 +613,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
         </label>
       )}
       <p class={`minefield-help ${note ? 'is-note' : 'muted'}`} aria-live="polite">
-        {note ? note : tut ? '' : g.status === 'ready' ? 'Tap any square to begin. The first one is always safe. Unlike most things.' : 'Long-press or right-click to flag. Tap a finished number to clear around it.'}
+        {note ? note : tut ? '' : g.status === 'ready' ? (daily ? 'Today’s field, already opened in the middle. Carry on from there; no guessing needed.' : 'Tap any square to begin. The first one is always safe. Unlike most things.') : 'Long-press or right-click to flag. Tap a finished number to clear around it.'}
       </p>
       {showCustom && (
         <CustomDialog

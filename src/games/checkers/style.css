@@ -149,3 +149,39 @@
   opacity: 0.62;
   text-align: center;
 }
+
+/* ---- board style tokens (Wardrobe). Default: this game's own walnut and maple; an unlocked style
+   (data-board-style on <html>) swaps in the house --board-* / --piece-* tokens. ---- */
+.ck {
+  --ck-sq-dark: #4b2f1f;
+  --ck-sq-light: #cdb68a;
+  --ck-frame-hi: #4a2e1c;
+  --ck-frame: #341f13;
+  --ck-frame-lo: #24150c;
+  --ck-pd-hi: #6a302b;
+  --ck-pd: #3e1a17;
+  --ck-pd-lo: #1c0b0a;
+  --ck-pd-side: #1a0c0b;
+  --ck-pl-hi: #f3e7c6;
+  --ck-pl: #dcc797;
+  --ck-pl-lo: #ad9460;
+  --ck-pl-side: #8f7849;
+  --ck-rim: transparent;
+}
+[data-board-style] .ck {
+  --ck-sq-dark: var(--board-dark, #4b2f1f);
+  --ck-sq-light: var(--board-light, #cdb68a);
+  --ck-frame-hi: color-mix(in srgb, var(--board-frame, #341f13), #fff 10%);
+  --ck-frame: var(--board-frame, #341f13);
+  --ck-frame-lo: color-mix(in srgb, var(--board-frame, #341f13), #000 30%);
+  --ck-pd-hi: color-mix(in srgb, var(--piece-dark, #3e1a17), #fff 22%);
+  --ck-pd: var(--piece-dark, #3e1a17);
+  --ck-pd-lo: color-mix(in srgb, var(--piece-dark, #3e1a17), #000 50%);
+  --ck-pd-side: color-mix(in srgb, var(--piece-dark, #3e1a17), #000 60%);
+  --ck-pl-hi: color-mix(in srgb, var(--piece-light, #dcc797), #fff 30%);
+  --ck-pl: var(--piece-light, #dcc797);
+  --ck-pl-lo: color-mix(in srgb, var(--piece-light, #dcc797), #000 25%);
+  --ck-pl-side: color-mix(in srgb, var(--piece-light, #dcc797), #000 40%);
+  --ck-rim: var(--piece-rim, transparent);
+}
+.ck-rim { stroke: var(--ck-rim); stroke-width: 2.4; }

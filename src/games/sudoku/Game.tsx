@@ -4,7 +4,10 @@ import { Segmented } from '@/ui/Segmented';
 import { useTimer } from '@/ui/useTimer';
 import { fmtTime } from '@/ui/format';
 import { boxOf, colOf, rowOf, hintFor, UNITS, PEERS, type DifficultyId, type Puzzle } from './engine';
-import { freshPuzzle } from './gen';
+import { freshPuzzle, seededPuzzle } from './gen';
+import { dailyDifficulty, dailyPuzzleSeed } from '@/core/daily';
+import { todayKey } from '@/core/rng';
+import { withDailySlot, todaysDaily, dailyDoneBody } from './dailySlot';
 import { TUTORIAL_PUZZLE } from './tutorial';
 import { WIN_LINES, WIN_TITLES, HINT_ASIDES, MISTAKE_ASIDE, pick } from './voice';
 import './style.css';
@@ -31,11 +34,16 @@ type Change = { cell: number; value: number; notes: number };
 
 const bit = (d: number) => 1 << (d - 1);
 
-export default function Game({ ctx }: { ctx: GameContext }) {
+export default function Game({ ctx: shell }: { ctx: GameContext }) {
+  // the daily puzzle has its own save slot, so an everyday save never stands in for it
+  const ctx = useMemo(() => withDailySlot(shell), [shell]);
   const tut = ctx.inTutorial;
-  const saved = useMemo(() => (tut ? undefined : ctx.restore<Saved>()), []);
+  const daily = ctx.daily;
+  const doneToday = useMemo(() => todaysDaily(ctx), []);
+  const dailyDiff = (dailyDifficulty(DIFFS.map((d) => d.id)) ?? 'medium') as DifficultyId;
+  const saved = useMemo(() => (tut || doneToday ? undefined : ctx.restore<Saved>()), []);
   const [puzzle, setPuzzle] = useState<Puzzle | null>(tut ? TUTORIAL_PUZZLE : saved?.v === 1 ? saved.p : null);
-  const [difficulty, setDifficulty] = useState<DifficultyId>(saved?.p.difficulty ?? 'easy');
+  const [difficulty, setDifficulty] = useState<DifficultyId>(daily ? dailyDiff : saved?.p.difficulty ?? 'easy');
   const [values, setValues] = useState<number[]>(() => (tut ? TUTORIAL_PUZZLE.givens.slice() : saved?.values ?? []));
   const [notes, setNotes] = useState<number[]>(() => saved?.notes ?? new Array(81).fill(0));
   const [sel, setSel] = useState<number>(-1);
@@ -61,9 +69,10 @@ export default function Game({ ctx }: { ctx: GameContext }) {
     setLoading(true);
     setDone(false);
     setHintCells(null);
-    freshPuzzle(d).then((p) => {
+    if (daily) d = dailyDiff;
+    (daily ? seededPuzzle(d, dailyPuzzleSeed(ctx.game.id)) : freshPuzzle(d)).then((p) => {
       setPuzzle(p);
-      setValues(p.givens.slice());
+      setValues((daily && doneToday ? p.solution : p.givens).slice());
       setNotes(new Array(81).fill(0));
       setSel(-1);
       setNotesMode(false);
@@ -71,8 +80,16 @@ export default function Game({ ctx }: { ctx: GameContext }) {
       elims.current = [];
       hints.current = 0;
       history.current = [];
-      timer.reset(0);
+      timer.reset(daily && doneToday ? doneToday.timeMs ?? 0 : 0);
       setLoading(false);
+      if (daily && doneToday) {
+        // today's daily is already done: show the finished grid, not a fresh one
+        setDone(true);
+        ctx.showResult({ title: 'Today’s paper is done', body: dailyDoneBody(doneToday), pose: 'bow', actions: [
+          { label: 'Admire it', onClick: () => {} },
+          { label: 'Everyday puzzles', primary: true, onClick: () => { location.hash = `#/play/${ctx.game.id}`; } },
+        ] });
+      }
     });
   };
   useEffect(() => {
@@ -102,6 +119,15 @@ export default function Game({ ctx }: { ctx: GameContext }) {
   useEffect(() => {
     if (tut) {
       ctx.setToolbar(null);
+      return;
+    }
+    if (daily) {
+      ctx.setToolbar(
+        <>
+          <span class="muted small">Daily paper · {LABEL[dailyDiff]} · the same for the whole house</span>
+          <a class="btn btn--small" href={`#/play/${ctx.game.id}`}>Everyday puzzles</a>
+        </>,
+      );
       return;
     }
     ctx.setToolbar(
@@ -204,7 +230,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
     if (tut) return;
     const timeMs = Math.round(msRef.current);
     ctx.save(undefined);
-    const summary = ctx.record({ outcome: 'win', difficulty: puzzle.difficulty, timeMs, counters: { hints: hints.current } });
+    const summary = ctx.record({ outcome: 'win', difficulty: puzzle.difficulty, timeMs, daily: daily ? todayKey() : undefined, counters: { hints: hints.current } });
     setTimeout(() => {
       ctx.showResult({
         title: pick(WIN_TITLES, timeMs),
@@ -213,7 +239,9 @@ export default function Game({ ctx }: { ctx: GameContext }) {
         pose: 'cheer',
         actions: [
           { label: 'Admire it', onClick: () => {} },
-          { label: 'New puzzle', primary: true, onClick: () => newGame(puzzle.difficulty) },
+          daily
+            ? { label: 'Everyday puzzles', primary: true, onClick: () => { location.hash = `#/play/${ctx.game.id}`; } }
+            : { label: 'New puzzle', primary: true, onClick: () => newGame(puzzle.difficulty) },
         ],
       });
     }, 900);
@@ -365,7 +393,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
     <div class={`sudoku ${done ? 'sudoku--done' : ''}`}>
       <div class="sudoku-main">
         <div class="sudoku-status">
-          <span class="sudoku-status__level">{tut ? 'Lesson' : LABEL[puzzle.difficulty]}</span>
+          <span class="sudoku-status__level">{tut ? 'Lesson' : daily ? `Daily · ${LABEL[puzzle.difficulty]}` : LABEL[puzzle.difficulty]}</span>
           {!tut && <span class="sudoku-status__no">No. {String(puzzle.seed % 100000).padStart(5, '0')}</span>}
           <span class="sudoku-status__time" data-tut="timer" aria-label="Time">{tut ? '' : fmtTime(timer.ms)}</span>
         </div>

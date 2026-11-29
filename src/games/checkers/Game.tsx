@@ -6,6 +6,8 @@ import { playSound } from '@/ui/sound';
 import { Modal } from '@/ui/Modal';
 import { Segmented } from '@/ui/Segmented';
 import { BotPicker } from '@/cards/BotPicker';
+import { PickPlayers, defaultSeats, seatsRecordable } from '@/ui/PickPlayers';
+import { profilesStore } from '@/core/profiles';
 import {
   apply, colOf, countPieces, finish, legalRaw, newGame, rowOf, toMove, FORTY_MOVE_PLIES,
   type CkState, type RawMove,
@@ -18,11 +20,13 @@ import './style.css';
 
 type Mode = 'bot' | 'local';
 type Side = 'dark' | 'light' | 'random';
-interface Setup { mode: Mode; level: CkLevel; side: Side; rated: boolean }
-interface Match { mode: Mode; level: CkLevel; humanSeat: 0 | 1; rated: boolean }
+/** players: family profile ids in each seat for pass and play (null = guest) */
+interface Setup { mode: Mode; level: CkLevel; side: Side; rated: boolean; players?: (string | null)[] }
+interface Match { mode: Mode; level: CkLevel; humanSeat: 0 | 1; rated: boolean; players?: (string | null)[] }
 interface Saved { v: 1; setup: Setup; match?: Match; state?: CkState; recorded?: boolean }
 
 const SIDE_NAME = ['Dark', 'Light'];
+const profileName = (id: string | null | undefined) => (id ? profilesStore.get().find((p) => p.id === id)?.name : undefined);
 const DEFAULT_SETUP: Setup = { mode: 'bot', level: 'thimble', side: 'dark', rated: true };
 
 // ---- worker plumbing ----
@@ -116,7 +120,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
   const candidates = useMemo(() => (partial.length ? legal.filter((m) => partial.every((x, i) => m.path[i] === x)) : []), [legal, partial]);
   const targets = useMemo(() => new Set(candidates.map((m) => m.path[partial.length]).filter((x) => x != null)), [candidates, partial]);
 
-  const nameOf = (seat: number) => (match.mode === 'local' ? SIDE_NAME[seat] : seat === match.humanSeat ? 'You' : botLevel.name);
+  const nameOf = (seat: number) => (match.mode === 'local' ? profileName(match.players?.[seat]) ?? SIDE_NAME[seat] : seat === match.humanSeat ? 'You' : botLevel.name);
 
   // ---- committing a move (with a step-by-step slide for jumps) ----
   const commit = (raw: RawMove, by: 'human' | 'bot') => {
@@ -188,7 +192,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
         : 'A draw, agreed like gentlefolk. Nobody is happy. Very proper.';
       return { title: 'A draw', body, outcome: 'draw' };
     }
-    if (match.mode === 'local') return { title: `${SIDE_NAME[n.result]} wins`, body: `${SIDE_NAME[n.result]} ${reason}. The other side may now sulk.`, outcome: 'win' };
+    if (match.mode === 'local') return { title: `${winner} wins`, body: `${winner} (${SIDE_NAME[n.result]}) ${reason}. The other side may now sulk.`, outcome: 'win' };
     return won
       ? { title: 'You win', body: `You ${reason}. ${botLevel.name} is putting the pieces away rather loudly.`, outcome: 'win' }
       : { title: `${winner} wins`, body: `${winner} ${reason}. The board, as ever, is indifferent.`, outcome: 'loss' };
@@ -202,6 +206,11 @@ export default function Game({ ctx }: { ctx: GameContext }) {
     }
     const t = endText(n);
     let summary;
+    if (match.mode === 'local' && !recorded.current) {
+      recorded.current = true;
+      const seats = match.players ?? [];
+      if (seatsRecordable(seats)) ctx.recordHeadToHead({ players: [seats[0], seats[1]], winner: n.result === 2 ? 'draw' : seats[n.result as 0 | 1] });
+    }
     if (match.mode === 'bot' && !recorded.current) {
       recorded.current = true;
       const c = countPieces(n.board);
@@ -223,7 +232,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
   const begin = (su: Setup) => {
     const humanSeat: 0 | 1 = su.side === 'dark' ? 0 : su.side === 'light' ? 1 : Math.random() < 0.5 ? 0 : 1;
     recorded.current = false;
-    setMatch({ mode: su.mode, level: su.level, humanSeat: su.mode === 'local' ? 0 : humanSeat, rated: su.mode === 'bot' && su.rated });
+    setMatch({ mode: su.mode, level: su.level, humanSeat: su.mode === 'local' ? 0 : humanSeat, rated: su.mode === 'bot' && su.rated, players: su.mode === 'local' ? su.players ?? defaultSeats(2) : undefined });
     setPast([]);
     setPartial([]);
     setHint(null);
@@ -358,7 +367,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
     if (over) return endText(state).title;
     if (thinking) return `${botLevel.name} is thinking…`;
     if (anim) return '…';
-    const who = match.mode === 'local' ? `${SIDE_NAME[turn]} to move` : isHumanTurn ? 'Your move' : `${botLevel.name} to move`;
+    const who = match.mode === 'local' ? `${nameOf(turn)} to move` : isHumanTurn ? 'Your move' : `${botLevel.name} to move`;
     if (isHumanTurn && partial.length > 1) return 'Keep jumping: tap the next square';
     if (isHumanTurn && mustJump) return `${who}: you must jump`;
     return who;
@@ -432,6 +441,9 @@ function SetupForm({ value, onChange, onStart, onCancel, inProgress }: {
   return (
     <div class="ck-setup">
       <Segmented label="Players" options={[{ id: 'bot', label: 'Against the club' }, { id: 'local', label: 'Pass and play' }]} value={value.mode} onChange={(m) => up({ mode: m as Mode })} />
+      {value.mode === 'local' && (
+        <PickPlayers seats={value.players ?? defaultSeats(2)} onChange={(players) => up({ players })} labels={['Dark (first)', 'Light']} />
+      )}
       {value.mode === 'bot' && (
         <>
           <BotPicker bots={def.bots!} value={value.level} onChange={(id) => up({ level: id as CkLevel })} />
@@ -465,12 +477,13 @@ export function Piece({ v, glow }: { v: number; glow?: boolean }) {
   const dark = v > 0;
   const king = v === 2 || v === -2;
   const top = dark ? 'url(#ck-dark)' : 'url(#ck-light)';
-  const side = dark ? '#1a0c0b' : '#8f7849';
+  const side = dark ? 'var(--ck-pd-side)' : 'var(--ck-pl-side)';
   const one = (dy: number) => (
     <g transform={`translate(0 ${dy})`}>
-      <circle r="38" cy="7" fill={side} />
+      <circle r="38" cy="7" style={{ fill: side }} />
       <circle r="38" fill={top} />
       <circle r="38" fill="none" stroke={dark ? 'rgba(0,0,0,.6)' : 'rgba(70,50,20,.55)'} stroke-width="1.6" />
+      <circle r="38" fill="none" class="ck-rim" />
       <circle r="30" fill="none" stroke={dark ? 'rgba(255,200,170,.12)' : 'rgba(80,58,24,.35)'} stroke-width="2.2" />
       <circle r="27.5" fill="none" stroke={dark ? 'rgba(0,0,0,.45)' : 'rgba(255,250,230,.35)'} stroke-width="1.2" />
       <circle r="17" fill="none" stroke={dark ? 'rgba(0,0,0,.35)' : 'rgba(80,58,24,.28)'} stroke-width="1.6" />
@@ -520,14 +533,14 @@ function Board({ state, anim, flip, partial, targets, paths, rings, movable, hin
       <svg viewBox={`0 0 ${SIZE} ${SIZE}`} role="img" aria-label="Checkers board">
         <defs>
           <radialGradient id="ck-dark" cx="38%" cy="32%" r="75%">
-            <stop offset="0" stop-color="#6a302b" />
-            <stop offset=".5" stop-color="#3e1a17" />
-            <stop offset="1" stop-color="#1c0b0a" />
+            <stop offset="0" style={{ stopColor: 'var(--ck-pd-hi)' }} />
+            <stop offset=".5" style={{ stopColor: 'var(--ck-pd)' }} />
+            <stop offset="1" style={{ stopColor: 'var(--ck-pd-lo)' }} />
           </radialGradient>
           <radialGradient id="ck-light" cx="38%" cy="32%" r="75%">
-            <stop offset="0" stop-color="#f3e7c6" />
-            <stop offset=".55" stop-color="#dcc797" />
-            <stop offset="1" stop-color="#ad9460" />
+            <stop offset="0" style={{ stopColor: 'var(--ck-pl-hi)' }} />
+            <stop offset=".55" style={{ stopColor: 'var(--ck-pl)' }} />
+            <stop offset="1" style={{ stopColor: 'var(--ck-pl-lo)' }} />
           </radialGradient>
           <linearGradient id="ck-brass" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stop-color="#e2cb87" />
@@ -535,19 +548,19 @@ function Board({ state, anim, flip, partial, targets, paths, rings, movable, hin
             <stop offset="1" stop-color="#6a5427" />
           </linearGradient>
           <pattern id="ck-walnut" width="200" height="100" patternUnits="userSpaceOnUse">
-            <rect width="200" height="100" fill="#4b2f1f" />
+            <rect width="200" height="100" style={{ fill: 'var(--ck-sq-dark)' }} />
             <path d="M0 14 C50 8 120 22 200 12 M0 38 C70 32 130 46 200 36 M0 63 C60 57 140 71 200 61 M0 86 C80 80 120 94 200 84" fill="none" stroke="rgba(20,10,4,.4)" stroke-width="2" />
             <path d="M0 25 C60 21 130 31 200 24 M0 74 C50 70 150 80 200 72" fill="none" stroke="rgba(255,210,160,.06)" stroke-width="1.4" />
           </pattern>
           <pattern id="ck-maple" width="200" height="100" patternUnits="userSpaceOnUse">
-            <rect width="200" height="100" fill="#cdb68a" />
+            <rect width="200" height="100" style={{ fill: 'var(--ck-sq-light)' }} />
             <path d="M0 18 C60 12 120 26 200 16 M0 47 C70 41 130 55 200 45 M0 78 C60 72 140 86 200 76" fill="none" stroke="rgba(110,80,40,.22)" stroke-width="1.6" />
             <path d="M0 32 C50 28 150 38 200 30 M0 62 C70 58 130 68 200 60" fill="none" stroke="rgba(255,250,230,.18)" stroke-width="1.2" />
           </pattern>
           <linearGradient id="ck-frame" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#4a2e1c" />
-            <stop offset=".5" stop-color="#341f13" />
-            <stop offset="1" stop-color="#24150c" />
+            <stop offset="0" style={{ stopColor: 'var(--ck-frame-hi)' }} />
+            <stop offset=".5" style={{ stopColor: 'var(--ck-frame)' }} />
+            <stop offset="1" style={{ stopColor: 'var(--ck-frame-lo)' }} />
           </linearGradient>
         </defs>
 

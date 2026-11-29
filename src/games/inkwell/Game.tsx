@@ -66,7 +66,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
   const tut = ctx.inTutorial;
   const [lists, setLists] = useState<WordLists | null>(null);
   const saved = useMemo(() => (tut ? undefined : ctx.restore<Saved>()), []);
-  const [mode, setMode] = useState<Mode>(tut ? 'daily' : saved?.mode ?? 'daily');
+  const [mode, setMode] = useState<Mode>(tut || ctx.daily ? 'daily' : saved?.mode ?? 'daily'); // ?daily=1 always opens today's word
   const [strict, setStrict] = useState<boolean>(saved?.strict ?? false);
   const [board, setBoard] = useState<Board | null>(null);
   const [current, setCurrent] = useState('');

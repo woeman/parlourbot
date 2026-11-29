@@ -167,3 +167,23 @@
   color: var(--bad);
   font-size: 0.9rem;
 }
+
+/* ---- board style tokens (Wardrobe). Default: this game's own oak frame; an unlocked style
+   (data-board-style on <html>) tints the frame from the house --board-* tokens. The discs stay
+   claret and ochre, because the game names the players by those colours. ---- */
+.fr {
+  --fr-oak-1: #6e4a2c;
+  --fr-oak-2: #5b3c23;
+  --fr-oak-3: #6a4629;
+  --fr-oak-4: #4e331e;
+  --fr-back: #1b120c;
+  --fr-hole-rim: rgba(20, 10, 4, 0.6);
+}
+[data-board-style] .fr {
+  --fr-oak-1: color-mix(in srgb, var(--board-dark, #5b3c23), #fff 10%);
+  --fr-oak-2: var(--board-dark, #5b3c23);
+  --fr-oak-3: color-mix(in srgb, var(--board-dark, #5b3c23), #fff 6%);
+  --fr-oak-4: color-mix(in srgb, var(--board-dark, #5b3c23), #000 22%);
+  --fr-back: color-mix(in srgb, var(--board-frame, #1b120c), #000 55%);
+  --fr-hole-rim: color-mix(in srgb, var(--board-line, #c6a04e) 45%, transparent);
+}
