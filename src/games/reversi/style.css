@@ -1,0 +1,133 @@
+.reversi {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 620px;
+  margin: 0 auto;
+  padding-bottom: 8px;
+}
+.reversi-plates {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+.reversi-board {
+  width: 100%;
+  max-width: min(600px, calc(100vh - 300px));
+  min-width: 280px;
+  border-radius: 14px;
+  outline: none;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45));
+}
+.reversi-board:focus-visible {
+  box-shadow: 0 0 0 3px var(--focus);
+}
+.reversi-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: manipulation;
+  user-select: none;
+}
+.reversi-label {
+  font-family: var(--font-display);
+  font-size: 14px;
+  fill: #c9b07a;
+  opacity: 0.85;
+}
+.reversi-hit {
+  cursor: pointer;
+}
+.reversi-dot {
+  animation: reversi-dot-in 0.3s ease both;
+  pointer-events: none;
+}
+.reversi-hint {
+  fill: none;
+  stroke: #e2c47c;
+  stroke-width: 3;
+  stroke-dasharray: 5 4;
+  pointer-events: none;
+  animation: reversi-pulse 1.2s ease-in-out infinite;
+}
+.reversi-cursor {
+  fill: none;
+  stroke: var(--focus);
+  stroke-width: 2.5;
+  pointer-events: none;
+}
+.reversi-disc {
+  transform-box: fill-box;
+  transform-origin: center;
+  pointer-events: none;
+}
+.reversi-disc.is-new {
+  animation: reversi-drop 0.28s cubic-bezier(0.3, 1.4, 0.6, 1) both;
+}
+.reversi-disc.is-flip {
+  animation: reversi-flip 0.42s ease-in-out both;
+}
+.reversi-old {
+  animation: reversi-old 0.42s steps(1, end) both;
+}
+@keyframes reversi-flip {
+  0% { transform: scaleX(1); }
+  50% { transform: scaleX(0.06) scaleY(1.06); }
+  100% { transform: scaleX(1); }
+}
+@keyframes reversi-old {
+  0% { opacity: 1; }
+  50% { opacity: 0; }
+  100% { opacity: 0; }
+}
+@keyframes reversi-drop {
+  0% { transform: scale(1.35); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes reversi-dot-in {
+  from { opacity: 0; }
+}
+@keyframes reversi-pulse {
+  50% { opacity: 0.35; }
+}
+.reversi-status {
+  margin: 0;
+  min-height: 1.5em;
+  color: var(--text-on-bg);
+  text-align: center;
+  font-style: italic;
+}
+.reversi-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  width: 100%;
+}
+.reversi-bar__what {
+  flex: 1 1 auto;
+  color: var(--text-on-bg);
+  font-size: 0.92rem;
+  min-width: 0;
+}
+.reversi-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  cursor: pointer;
+}
+.reversi-check input {
+  width: 20px;
+  height: 20px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reversi-disc,
+  .reversi-old,
+  .reversi-dot,
+  .reversi-hint {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,164 @@
+.mancala {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+}
+.mancala-plates {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  max-width: 620px;
+}
+.mancala-board {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.5));
+}
+.mancala-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  touch-action: manipulation;
+}
+.mancala--v .mancala-svg {
+  width: auto;
+  height: calc(100vh - 300px);
+  height: calc(100dvh - 300px);
+  min-height: 460px;
+  max-width: 100%;
+}
+.mancala--h .mancala-svg {
+  max-height: calc(100vh - 280px);
+}
+.mancala-pit {
+  outline: none;
+}
+.mancala-pit__lip {
+  fill: none;
+  stroke: rgba(255, 226, 180, 0.16);
+  stroke-width: 2;
+}
+.mancala-pit__bowl {
+  stroke: #1d1009;
+  stroke-width: 1.5;
+  transition: stroke 0.2s, filter 0.2s;
+}
+.mancala-pit.is-playable {
+  cursor: pointer;
+}
+.mancala-pit.is-playable .mancala-pit__lip {
+  stroke: rgba(226, 196, 124, 0.55);
+}
+.mancala-pit.is-playable:hover .mancala-pit__lip,
+.mancala-pit.is-playable:focus-visible .mancala-pit__lip {
+  stroke: #e2c47c;
+  stroke-width: 3;
+}
+.mancala-pit.is-source .mancala-pit__lip {
+  stroke: #e2c47c;
+  stroke-width: 3;
+}
+.mancala-pit.is-capture .mancala-pit__lip {
+  stroke: #b0525c;
+  stroke-width: 4;
+}
+.mancala-stone {
+  stroke: rgba(20, 12, 6, 0.55);
+  stroke-width: 0.8;
+  pointer-events: none;
+}
+.mancala-stone.is-drop {
+  animation: mancala-drop 0.22s cubic-bezier(0.3, 1.5, 0.6, 1) both;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes mancala-drop {
+  0% { transform: translateY(-14px) scale(1.25); opacity: 0.2; }
+  100% { transform: none; opacity: 1; }
+}
+.mancala-count {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 19px;
+  fill: #f0e3c8;
+  paint-order: stroke;
+  stroke: #24150b;
+  stroke-width: 3px;
+  pointer-events: none;
+}
+.mancala-count.is-store {
+  font-size: 24px;
+}
+.mancala--h .mancala-count {
+  font-size: 20px;
+}
+.mancala-hint {
+  fill: none;
+  stroke: #e2c47c;
+  stroke-width: 3;
+  stroke-dasharray: 6 5;
+  pointer-events: none;
+  animation: mancala-pulse 1.2s ease-in-out infinite;
+}
+.mancala-last {
+  fill: none;
+  stroke: rgba(176, 82, 92, 0.7);
+  stroke-width: 2;
+  pointer-events: none;
+}
+@keyframes mancala-pulse {
+  50% { opacity: 0.35; }
+}
+.mancala-status {
+  margin: 0;
+  min-height: 1.5em;
+  color: var(--text-on-bg);
+  text-align: center;
+  font-style: italic;
+}
+.mancala-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  width: 100%;
+}
+.mancala-bar__what {
+  flex: 1 1 auto;
+  color: var(--text-on-bg);
+  font-size: 0.92rem;
+  min-width: 0;
+}
+.mancala-setup-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.mancala-setup-label {
+  font-weight: 600;
+}
+.mancala-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  cursor: pointer;
+}
+.mancala-check input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mancala-stone,
+  .mancala-hint {
+    animation: none !important;
+  }
+}
