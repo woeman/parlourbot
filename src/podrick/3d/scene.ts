@@ -15,7 +15,7 @@ import {
   type Object3D,
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { HOP_TIME, IDLE_SPIN, hopHeight, relaxSpin } from './decide';
+import { HOP_TIME, clampYaw, easeYaw, hopHeight, swayYaw } from './decide';
 
 export interface Podrick3D {
   dispose(): void;
@@ -87,8 +87,8 @@ export async function mountPodrick3D(canvas: HTMLCanvasElement, model: ArrayBuff
   resize();
 
   // ---- motion state ----
-  let yaw = -0.35;
-  let vel = IDLE_SPIN;
+  let yaw = 0;
+  let clock = 0;
   let pitch = 0;
   let hopT = -1;
   let dragging = false;
@@ -103,7 +103,6 @@ export async function mountPodrick3D(canvas: HTMLCanvasElement, model: ArrayBuff
     lastX = downX = e.clientX;
     lastY = downY = e.clientY;
     lastT = downT = performance.now();
-    vel = 0;
     wake();
   };
   const onMove = (e: PointerEvent) => {
@@ -111,11 +110,9 @@ export async function mountPodrick3D(canvas: HTMLCanvasElement, model: ArrayBuff
     const now = performance.now();
     const dx = e.clientX - lastX;
     const dy = e.clientY - lastY;
-    const dt = Math.max(1, now - lastT) / 1000;
     const k = 0.012; // radians per px
-    yaw += dx * k;
+    yaw = clampYaw(yaw + dx * k);
     pitch = Math.max(-0.35, Math.min(0.35, pitch + dy * k * 0.5));
-    vel = vel * 0.6 + ((dx * k) / dt) * 0.4; // smoothed fling speed
     lastX = e.clientX;
     lastY = e.clientY;
     lastT = now;
@@ -124,8 +121,6 @@ export async function mountPodrick3D(canvas: HTMLCanvasElement, model: ArrayBuff
     if (e.pointerId !== pointerId) return;
     pointerId = null;
     dragging = false;
-    if (performance.now() - lastT > 80) vel = 0; // held still before letting go: no fling
-    vel = Math.max(-12, Math.min(12, vel));
     const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
     if (e.type === 'pointerup' && moved < TAP_MOVE && performance.now() - downT < TAP_MS) {
       hopT = 0;
@@ -148,8 +143,8 @@ export async function mountPodrick3D(canvas: HTMLCanvasElement, model: ArrayBuff
     const dt = prev ? Math.min(0.05, (t - prev) / 1000) : 0;
     prev = t;
     if (!dragging) {
-      vel = relaxSpin(vel, dt);
-      yaw += vel * dt;
+      clock += dt;
+      yaw = easeYaw(yaw, swayYaw(clock), dt);
       pitch *= Math.exp(-4 * dt);
     }
     let lift = 0, nod = 0;

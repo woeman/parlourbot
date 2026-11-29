@@ -63,6 +63,17 @@ export function relaxSpin(velocity: number, dt: number, idle = IDLE_SPIN, rate =
   return idle + (velocity - idle) * Math.exp(-rate * dt);
 }
 
+/**
+ * Podrick faces the room: no full turns. He sways gently around facing forward, a drag can turn him at most
+ * MAX_YAW either way, and on release he eases back towards the sway.
+ */
+export const MAX_YAW = (35 * Math.PI) / 180;
+export const clampYaw = (yaw: number, max = MAX_YAW) => Math.max(-max, Math.min(max, yaw));
+/** the idle sway angle at time t seconds: a slow, small look left and right */
+export const swayYaw = (t: number) => 0.16 * Math.sin(t * 0.55) + 0.04 * Math.sin(t * 1.3);
+/** ease the current angle towards a target (exponential, frame-rate independent) */
+export const easeYaw = (yaw: number, target: number, dt: number, rate = 3.2) => target + (yaw - target) * Math.exp(-rate * dt);
+
 /** Height of the little hop at time t seconds into it (0 outside the hop). */
 export const HOP_TIME = 0.45;
 export function hopHeight(t: number, h = 0.12): number {

@@ -45,9 +45,9 @@ interface Ring { x: number; y: number; t: number; max: number }
 
 const LAYERS = [
   // far, mid, near: [length px, speed px/s, line width, alpha, share of drops]
-  { len: 14, speed: 520, w: 0.6, a: 0.22, share: 0.5 },
-  { len: 26, speed: 820, w: 0.9, a: 0.3, share: 0.35 },
-  { len: 44, speed: 1250, w: 1.3, a: 0.36, share: 0.15 },
+  { len: 22, speed: 760, w: 0.7, a: 0.26, share: 0.5 },
+  { len: 40, speed: 1150, w: 1.0, a: 0.34, share: 0.33 },
+  { len: 70, speed: 1700, w: 1.5, a: 0.42, share: 0.17 },
 ];
 
 export function startMansionRain(canvas: HTMLCanvasElement, variant: MansionVariant): () => void {
@@ -80,7 +80,8 @@ export function startMansionRain(canvas: HTMLCanvasElement, variant: MansionVari
     s = Math.max(W / cw, H / ch);
     ox = (W - cw * s) / 2;
     oy = (H - ch * s) / 2;
-    const count = Math.round(Math.min(320, Math.max(70, (W * H) / 3200)));
+    // a proper downpour, but capped lower on small screens so phones stay cool
+    const count = Math.round(Math.min(small() ? 300 : 750, Math.max(160, (W * H) / 1300)));
     drops = [];
     for (let i = 0; i < count; i++) drops.push(spawn(true));
   }
@@ -168,7 +169,7 @@ export function startMansionRain(canvas: HTMLCanvasElement, variant: MansionVari
     }
 
     // puddle splashes: little rings that widen and fade
-    if (rings.length < 10 && Math.random() < dt * 14) {
+    if (rings.length < (small() ? 16 : 28) && Math.random() < dt * 40) {
       const p = PUDDLES[(Math.random() * PUDDLES.length) | 0];
       const ang = Math.random() * Math.PI * 2, rr = Math.sqrt(Math.random());
       rings.push({ x: p.x + Math.cos(ang) * p.rx * rr, y: p.y + Math.sin(ang) * p.ry * rr, t: 0, max: 5 + Math.random() * 6 });

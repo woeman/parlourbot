@@ -43,3 +43,17 @@ describe('turntable maths', () => {
     expect(hopHeight(HOP_TIME / 2)).toBeCloseTo(0.12);
   });
 });
+
+import { MAX_YAW, clampYaw, easeYaw, swayYaw } from './decide';
+describe('facing forward', () => {
+  it('never turns further than 35 degrees either way', () => {
+    expect(clampYaw(10)).toBeCloseTo(MAX_YAW);
+    expect(clampYaw(-10)).toBeCloseTo(-MAX_YAW);
+    for (let t = 0; t < 120; t += 0.37) expect(Math.abs(swayYaw(t))).toBeLessThan(MAX_YAW);
+  });
+  it('eases back towards the sway after a drag', () => {
+    let y = MAX_YAW;
+    for (let i = 0; i < 120; i++) y = easeYaw(y, 0, 1 / 60);
+    expect(Math.abs(y)).toBeLessThan(0.02);
+  });
+});
