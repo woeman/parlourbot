@@ -1,0 +1,304 @@
+.nonogram {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+  width: 100%;
+}
+.nonogram-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+}
+.nonogram-controls {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.nonogram-controls svg {
+  width: 18px;
+  height: 18px;
+}
+.nonogram-on {
+  background: var(--surface-3);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+.nonogram-status {
+  display: flex;
+  gap: 14px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-on-bg);
+  font-size: 0.95rem;
+}
+.nonogram-status__k {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.7;
+}
+.nonogram-title {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  min-height: 0;
+  height: 0;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.8s ease 0.9s, transform 0.8s ease 0.9s, height 0.3s;
+  color: var(--text-on-bg);
+  text-align: center;
+}
+.nonogram-title strong {
+  display: block;
+  font-size: 1.5rem;
+}
+.nonogram-title em {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  opacity: 0.8;
+}
+.nonogram-title.is-shown {
+  height: auto;
+  min-height: 3.6rem;
+  opacity: 1;
+  transform: none;
+}
+.nonogram-scroll {
+  max-width: 100%;
+  overflow: visible;
+}
+.nonogram-scroll.is-zoomed {
+  overflow: auto;
+  max-height: calc(100dvh - 250px);
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px var(--line);
+  overscroll-behavior: contain;
+}
+.nonogram-grid {
+  display: grid;
+  background: var(--surface);
+  border-radius: 12px;
+  box-shadow: var(--shadow-1);
+  padding: 4px 8px 8px 4px;
+  width: max-content;
+  margin: 0 auto;
+}
+.nonogram-corner {
+  position: sticky;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  background: var(--surface);
+}
+.nonogram-colclues {
+  display: flex;
+  align-items: flex-end;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--surface);
+  padding-bottom: 4px;
+}
+.nonogram-rowclues {
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: var(--surface);
+  padding-right: 6px;
+}
+.nonogram-cc,
+.nonogram-rc {
+  display: flex;
+  font-size: var(--clue-font);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  line-height: 1;
+  border-radius: 4px;
+  transition: background 0.15s, color 0.2s;
+}
+.nonogram-cc {
+  width: var(--cell);
+  font-size: var(--col-font, var(--clue-font));
+  letter-spacing: -0.04em;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+.nonogram-cc span {
+  height: var(--slot);
+  display: grid;
+  place-items: center;
+}
+.nonogram-rc {
+  height: var(--cell);
+  justify-content: flex-end;
+  align-items: center;
+}
+.nonogram-rc span {
+  width: var(--slot);
+  text-align: center;
+}
+.nonogram-cc.is-hl,
+.nonogram-rc.is-hl {
+  background: color-mix(in srgb, var(--pen, var(--accent)) 12%, transparent);
+}
+.nonogram-cc.is-hint,
+.nonogram-rc.is-hint {
+  background: color-mix(in srgb, var(--focus) 35%, transparent);
+}
+.nonogram-cc span.is-sat,
+.nonogram-rc span.is-sat {
+  color: var(--pencil, var(--text-muted));
+  opacity: 0.55;
+  font-weight: 400;
+}
+.nonogram-cc.is-done span,
+.nonogram-rc.is-done span {
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+.nonogram-board {
+  display: block;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: crosshair;
+}
+.nonogram-board.tool-pan {
+  touch-action: auto;
+  cursor: grab;
+}
+.nonogram-board:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.nonogram-paper {
+  fill: var(--surface);
+}
+.nonogram-hl {
+  fill: var(--pen, var(--accent));
+  opacity: 0.07;
+}
+.nonogram-hintline {
+  fill: var(--focus);
+  opacity: 0.22;
+}
+.nonogram-fill {
+  fill: var(--pen, var(--accent));
+  transition: fill 1.1s ease;
+}
+.nonogram-fill.is-wrong {
+  fill: var(--bad);
+}
+.nonogram-x {
+  stroke: var(--pencil, var(--text-muted));
+  stroke-width: 0.09;
+  stroke-linecap: round;
+  fill: none;
+}
+.nonogram-lines line {
+  stroke: var(--line);
+  stroke-width: 0.03;
+}
+.nonogram-lines line.is-major {
+  stroke: var(--text-muted);
+  stroke-width: 0.06;
+}
+.nonogram-frame {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 0.08;
+}
+.nonogram-hintcell {
+  fill: none;
+  stroke: var(--focus);
+  stroke-width: 0.12;
+  animation: nonogram-pulse 0.9s ease-in-out infinite alternate;
+}
+.nonogram-hintcell.is-empty {
+  stroke-dasharray: 0.2 0.12;
+}
+.nonogram-hintcell.is-mistake {
+  stroke: var(--bad);
+}
+@keyframes nonogram-pulse {
+  from {
+    opacity: 0.45;
+  }
+}
+.nonogram-cursor {
+  fill: none;
+  stroke: var(--focus);
+  stroke-width: 0.08;
+  pointer-events: none;
+}
+.nonogram--solved .nonogram-lines,
+.nonogram--solved .nonogram-x {
+  opacity: 0;
+  transition: opacity 1.2s ease 0.4s;
+}
+.nonogram--solved .is-done span {
+  text-decoration: none;
+}
+.nonogram--solved .nonogram-grid {
+  animation: nonogram-glow 2.4s ease;
+}
+@keyframes nonogram-glow {
+  40% {
+    box-shadow: 0 0 0 3px var(--brass-400), 0 0 28px rgba(212, 168, 69, 0.55);
+  }
+}
+
+.nonogram-side,
+.nonogram-main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+}
+.nonogram-fill.is-wrong {
+  stroke: var(--bad);
+  stroke-width: 0.08;
+  fill: color-mix(in srgb, var(--bad) 70%, transparent);
+}
+@media (min-width: 860px) {
+  .nonogram {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 24px;
+  }
+  .nonogram-side {
+    width: 210px;
+    position: sticky;
+    top: 80px;
+  }
+  .nonogram-bar,
+  .nonogram-controls {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+  .nonogram-controls .btn {
+    width: 100%;
+  }
+  .nonogram-tools .seg {
+    width: 100%;
+  }
+  .nonogram-tools .seg button {
+    flex: 1;
+  }
+  .nonogram-status {
+    flex-direction: column;
+    gap: 2px;
+    align-items: center;
+  }
+}
