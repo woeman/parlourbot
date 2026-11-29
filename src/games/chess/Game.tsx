@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { Suspense, lazy } from 'preact/compat';
 import type { GameContext } from '@/core/context';
 import type { PodrickPose } from '@/podrick/Podrick';
 import type { ResultSummary } from '@/core/profiles';
@@ -18,6 +19,7 @@ import { levelSpec } from './bot';
 import { ideaOf, explainPlayed } from './explain';
 import { TUTORIAL_STAGES } from './tutorial';
 import def from './def';
+import { readMode, writeMode, withAcademySlot } from './academy/progress';
 import './style.css';
 
 type ClockId = 'none' | '10' | '5+3';
@@ -42,13 +44,25 @@ const botRating = (id: string) => def.bots!.find((b) => b.id === id)?.rating ?? 
 const other = (c: Color): Color => (c === 'w' ? 'b' : 'w');
 
 export default function Game({ ctx }: { ctx: GameContext }) {
+  const [mode, setMode] = useState<'play' | 'academy'>(() => (ctx.inTutorial ? 'play' : readMode(ctx)));
+  const playCtx = useMemo(() => withAcademySlot(ctx), [ctx]);
   if (ctx.inTutorial) return <TutorialChess ctx={ctx} />;
-  return <PlayChess ctx={ctx} />;
+  const go = (m: 'play' | 'academy') => { writeMode(ctx, m); setMode(m); };
+  if (mode === 'academy') {
+    return (
+      <Suspense fallback={<p class="chess__status">Podrick is unlocking the Academy…</p>}>
+        <Academy ctx={ctx} onExit={() => go('play')} />
+      </Suspense>
+    );
+  }
+  return <PlayChess ctx={playCtx} onAcademy={() => go('academy')} />;
 }
+
+const Academy = lazy(() => import('./academy/Academy'));
 
 // ======================================================================= play
 
-function PlayChess({ ctx }: { ctx: GameContext }) {
+function PlayChess({ ctx, onAcademy }: { ctx: GameContext; onAcademy: () => void }) {
   const saved = useMemo(() => ctx.restore<Saved>(), []);
   const resume = saved?.game && !saved.game.result ? saved : undefined;
   const [setup, setSetup] = useState<Setup>(resume?.setup ?? saved?.setup ?? DEFAULT_SETUP);
@@ -304,6 +318,7 @@ function PlayChess({ ctx }: { ctx: GameContext }) {
       <>
         <button class="btn btn--small btn--primary" data-tut="newgame" onClick={() => setShowSetup(true)}>New game</button>
         <button class="btn btn--small" onClick={() => setFlipped((f) => !f)} aria-label="Flip the board">Flip board</button>
+        <button class="btn btn--small" data-tut="academy" onClick={onAcademy}>Academy</button>
       </>,
     );
   }, []);
