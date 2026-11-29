@@ -56,6 +56,8 @@ export default defineConfig({
   ],
   test: {
     environment: 'node',
+    // CI runners are 2-4x slower than a laptop; engine-backed tests (chess search, generators) need the headroom
+    testTimeout: 30000,
     include: ['src/**/*.test.ts'],
   },
 });
