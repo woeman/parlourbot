@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { TutorialScript } from './types';
 import { tutorialBus, TUTORIAL_HINT_EVENT } from './bus';
 import { say, hush } from '@/podrick/speech';
@@ -14,7 +14,12 @@ export function TutorialRunner({ script, onDone }: { script: TutorialScript; onD
   /** a hint asked for during this step: shown in the step's own bubble, so the buttons stay */
   const [note, setNote] = useState<string | null>(null);
   useEffect(() => setNote(null), [i]);
-  useEffect(() => tutorialBus.on((ev, data) => { if (ev === TUTORIAL_HINT_EVENT) setNote(String(data ?? '')); }), []);
+  /** events the player triggered before the step that waits for them (so doing things early never strands the lesson) */
+  const pending = useRef(new Set<string>());
+  useEffect(() => tutorialBus.on((ev, data) => {
+    if (ev === TUTORIAL_HINT_EVENT) setNote(String(data ?? ''));
+    else pending.current.add(ev);
+  }), []);
 
   const next = () => (i + 1 >= script.steps.length ? finish(true) : setI(i + 1));
   const finish = (completed: boolean) => {
@@ -31,14 +36,22 @@ export function TutorialRunner({ script, onDone }: { script: TutorialScript; onD
     const dock = r && r.top + r.height / 2 > window.innerHeight * 0.5 ? 'top' : 'bottom';
     const actions = [
       { label: 'Skip lesson', onClick: () => finish(false) },
-      ...(i > 0 ? [{ label: 'Back', onClick: () => setI(i - 1) }] : []),
+      ...(i > 0 ? [{ label: 'Back', onClick: () => { pending.current.clear(); setI(i - 1); } }] : []),
       ...(step.waitFor ? [] : [{ label: i + 1 >= script.steps.length ? 'Finish' : 'Next', primary: true, onClick: next }]),
     ];
     const text = note ? `${step.say}\n\nHint: ${note}` : step.say;
     say(text, step.pose ?? (step.target ? 'point' : 'idle'), { actions, footer, timeoutMs: 0, dismissible: false, dock, compact: true });
     if (!step.waitFor) return;
+    if (pending.current.has(step.waitFor)) {
+      pending.current.delete(step.waitFor);
+      const t = setTimeout(next, 600);
+      return () => clearTimeout(t);
+    }
     return tutorialBus.on((ev) => {
-      if (ev === step.waitFor) setTimeout(next, 350);
+      if (ev === step.waitFor) {
+        pending.current.delete(ev);
+        setTimeout(next, 350);
+      }
     });
   }, [i, note]);
 
