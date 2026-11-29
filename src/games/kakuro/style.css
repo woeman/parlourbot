@@ -1,0 +1,457 @@
+/* ===== Kakuro: paper, iron-gall ink, crosshatched blocks ===== */
+.kakuro {
+  --kk-ink: var(--text, #1d1a17);
+  --kk-paper: var(--surface, #fffdf8);
+  --kk-pen: var(--pen, #23406e);
+  --kk-pencil: var(--pencil, #77706a);
+  --kk-block: color-mix(in srgb, var(--kk-ink) 88%, var(--kk-paper));
+  --kk-block-text: var(--kk-paper);
+  --kk-run: color-mix(in srgb, var(--kk-pen) 10%, transparent);
+  --kk-sel: color-mix(in srgb, var(--kk-pen) 22%, transparent);
+  --kk-same: color-mix(in srgb, var(--kk-pen) 16%, transparent);
+  --kk-bad: var(--bad, #9b2c2c);
+  --kk-glow: color-mix(in srgb, var(--brass-400, #d4a845) 55%, var(--kk-paper));
+  --kk-gold: color-mix(in srgb, var(--brass-400, #d4a845) 80%, var(--kk-paper));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: var(--kk-ink);
+  user-select: none;
+  -webkit-user-select: none;
+}
+@media (min-width: 880px) {
+  .kakuro {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 28px;
+  }
+}
+
+.kakuro-main {
+  width: min(100%, 600px);
+}
+@media (min-width: 880px) {
+  .kakuro-main {
+    width: min(600px, calc(100dvh - 290px));
+    min-width: 420px;
+  }
+}
+
+.kakuro-status {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 0 2px 6px;
+  font-family: var(--font-display);
+  color: var(--text, #3c3630);
+}
+.kakuro-status__level {
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.kakuro-status__no {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+.kakuro-status__time {
+  margin-left: auto;
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-size: 1.05rem;
+}
+
+.kakuro-board {
+  container-type: inline-size;
+  display: grid;
+  aspect-ratio: 1;
+  width: 100%;
+  gap: 1px;
+  padding: 2px;
+  background: var(--kk-ink);
+  border-radius: 3px;
+  box-shadow: 0 6px 18px rgba(40, 30, 15, 0.18), 0 1px 3px rgba(40, 30, 15, 0.25);
+}
+
+.kakuro-block {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 4px),
+    var(--kk-block);
+}
+.kakuro-block--clue {
+  background:
+    repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.12) 0 1px, transparent 1px 5px),
+    var(--kk-block);
+}
+.kakuro-block svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.kakuro-diag {
+  stroke: color-mix(in srgb, var(--kk-block-text) 45%, transparent);
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+}
+.kakuro-sum {
+  fill: var(--kk-block-text);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 36px;
+  text-anchor: middle;
+  font-variant-numeric: tabular-nums lining-nums;
+  transition: fill 0.15s;
+}
+.kakuro-sum--on {
+  fill: var(--kk-gold);
+  font-weight: 700;
+}
+.kakuro-sum--hint {
+  fill: var(--kk-gold);
+  animation: kakuro-pulse 1.2s ease-in-out infinite alternate;
+}
+@keyframes kakuro-pulse {
+  to { opacity: 0.55; }
+}
+
+.kakuro-cell {
+  position: relative;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  min-height: 0;
+  background: var(--kk-paper);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  outline: none;
+  touch-action: manipulation;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.kakuro-cell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: background-color 0.12s ease, box-shadow 0.12s ease;
+}
+.kakuro-cell--run::after { background: var(--kk-run); }
+.kakuro-cell--same::after { background: var(--kk-same); }
+.kakuro-cell--sel::after {
+  background: var(--kk-sel);
+  box-shadow: inset 0 0 0 2px var(--kk-pen);
+}
+.kakuro-cell--hintrun::after { background: color-mix(in srgb, var(--kk-glow) 30%, transparent); }
+.kakuro-cell--hint::after {
+  background: var(--kk-glow);
+  box-shadow: inset 0 0 0 2px var(--brass-500, #b88a2c);
+  animation: kakuro-glow 1.4s ease-in-out infinite alternate;
+}
+.kakuro-cell--sel.kakuro-cell--hint::after { box-shadow: inset 0 0 0 2px var(--kk-pen), inset 0 0 0 4px var(--kk-glow); }
+.kakuro-cell--hintbad::after {
+  box-shadow: inset 0 0 0 2px var(--kk-bad);
+  background: color-mix(in srgb, var(--kk-bad) 10%, transparent);
+}
+@keyframes kakuro-glow {
+  to { background: color-mix(in srgb, var(--kk-glow) 40%, transparent); }
+}
+
+.kakuro-digit {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-body);
+  font-weight: 500;
+  color: var(--kk-pen);
+  font-size: calc(100cqw / var(--kk-n) * 0.6);
+  line-height: 1;
+  animation: kakuro-ink 0.22s ease-out;
+}
+.kakuro-cell--wrong .kakuro-digit {
+  color: var(--kk-bad);
+  text-decoration: underline wavy color-mix(in srgb, var(--kk-bad) 55%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.kakuro-cell--clash .kakuro-digit {
+  color: color-mix(in srgb, var(--kk-bad) 70%, var(--kk-pen));
+}
+@keyframes kakuro-ink {
+  from { opacity: 0; transform: scale(1.35); filter: blur(1px); }
+}
+
+.kakuro-notes {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  padding: 5%;
+}
+.kakuro-note {
+  display: grid;
+  place-items: center;
+  font-family: var(--font-body);
+  font-size: calc(100cqw / var(--kk-n) * 0.25);
+  line-height: 1;
+  color: var(--kk-pencil);
+}
+
+/* completed-run ripple */
+.kakuro-cell--flash::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle, var(--kk-glow), transparent 70%);
+  opacity: 0;
+  animation: kakuro-flash 0.7s ease-out both;
+  animation-delay: inherit;
+}
+.kakuro-cell--flash .kakuro-digit {
+  animation: kakuro-hop 0.5s ease-out both;
+  animation-delay: inherit;
+}
+.kakuro-block--flash .kakuro-sum {
+  animation: kakuro-clue 0.8s ease-out both;
+  animation-delay: inherit;
+}
+@keyframes kakuro-flash {
+  30% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes kakuro-hop {
+  40% { transform: translateY(-8%) scale(1.12); }
+}
+@keyframes kakuro-clue {
+  35% { fill: var(--kk-gold); }
+}
+.kakuro--done .kakuro-board {
+  animation: kakuro-done 1.1s ease-out;
+}
+@keyframes kakuro-done {
+  30% { box-shadow: 0 0 0 4px var(--kk-glow), 0 6px 18px rgba(40, 30, 15, 0.18); }
+}
+
+/* side: helper, tools, pad */
+.kakuro-side {
+  width: min(100%, 600px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+@media (min-width: 880px) {
+  .kakuro-side {
+    width: 300px;
+    margin-top: 34px;
+  }
+}
+
+.kakuro-helper {
+  background: var(--kk-paper);
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  padding: 6px 10px;
+  min-height: 76px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  box-shadow: 0 1px 2px rgba(40, 30, 15, 0.08);
+}
+.kakuro-helper__empty {
+  margin: 0;
+  font-size: 0.88rem;
+  font-style: italic;
+  color: var(--text-muted);
+  text-align: center;
+}
+.kakuro-helper__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+}
+@media (min-width: 880px) {
+  .kakuro-helper__row { flex-direction: column; align-items: flex-start; gap: 3px; }
+  .kakuro-helper { padding: 10px 12px; gap: 10px; }
+}
+.kakuro-helper__head {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  flex: none;
+  min-width: 104px;
+}
+.kakuro-helper__dir {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  min-width: 3.6em;
+}
+.kakuro-helper__sum {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.15rem;
+  font-variant-numeric: lining-nums;
+}
+.kakuro-helper__len {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+.kakuro-helper__left {
+  font-size: 0.78rem;
+  color: var(--kk-pen);
+  font-style: italic;
+  margin-left: 4px;
+}
+.kakuro-helper__combos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.kakuro-helper__left--over { color: var(--kk-bad); }
+.kakuro-combo {
+  display: inline-flex;
+  gap: 2px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--surface-2, #f7f3ea);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+.kakuro-combo__d--in {
+  color: var(--kk-pen);
+  font-weight: 700;
+}
+.kakuro-combo--out {
+  opacity: 0.38;
+  text-decoration: line-through;
+}
+
+.kakuro-tools {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.kakuro-tool {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-height: 50px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: var(--kk-paper);
+  color: var(--text, #3c3630);
+  cursor: pointer;
+  font-size: 0.78rem;
+  line-height: 1.15;
+  box-shadow: 0 1px 2px rgba(40, 30, 15, 0.08);
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.kakuro-tool svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.kakuro-tool:hover { border-color: var(--kk-pen); }
+.kakuro-tool:active { transform: translateY(1px); }
+.kakuro-tool--on {
+  background: var(--kk-pen);
+  border-color: var(--kk-pen);
+  color: var(--kk-paper);
+}
+
+.kakuro-pad {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 4px;
+}
+@media (min-width: 880px) {
+  .kakuro-pad { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+}
+.kakuro-key {
+  min-height: 50px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: var(--kk-paper);
+  color: var(--kk-pen);
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  line-height: 1;
+  font-variant-numeric: lining-nums;
+  box-shadow: 0 1px 2px rgba(40, 30, 15, 0.1);
+  transition: transform 0.06s, border-color 0.15s;
+  touch-action: manipulation;
+  padding: 0;
+}
+@media (min-width: 880px) {
+  .kakuro-key { min-height: 64px; font-size: 1.9rem; }
+}
+.kakuro-key:hover { border-color: var(--kk-pen); }
+.kakuro-key:active { transform: scale(0.95); background: var(--kk-run); }
+.kakuro-pad--notes .kakuro-key {
+  border-style: dashed;
+  color: var(--kk-pencil);
+  font-family: var(--font-body);
+  font-size: 1.2rem;
+}
+
+.kakuro-loading {
+  min-height: 360px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--text, #3c3630);
+  font-style: italic;
+}
+.kakuro-loading__pen {
+  width: 52px;
+  height: 52px;
+  color: var(--kk-pen);
+  animation: kakuro-write 1.2s ease-in-out infinite;
+}
+@keyframes kakuro-write {
+  0%, 100% { transform: translate(-6px, 0) rotate(-4deg); }
+  50% { transform: translate(6px, -2px) rotate(4deg); }
+}
+
+@media (max-width: 380px) {
+  .kakuro-tool { font-size: 0.7rem; min-height: 46px; }
+  .kakuro-key { min-height: 46px; font-size: 1.4rem; }
+  .kakuro-helper__head { min-width: 92px; }
+}
+
+.kakuro-loading__sub {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.kakuro-loading p { margin: 0; }
