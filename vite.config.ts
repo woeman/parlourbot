@@ -20,6 +20,20 @@ export default defineConfig({
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
         globPatterns: ['**/*.{js,css,html,svg,png,jpg,webp,woff2,json,txt}'],
+        // the wireless's recordings (public/audio/radio/, ~1 MB each) are not precached: they are fetched when first
+        // played and kept by the runtime cache below, so anything heard once plays offline
+        globIgnores: ['**/audio/**'],
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.pathname.includes('/audio/radio/') && /\.(ogg|opus|mp3)$/i.test(url.pathname),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'parlour-radio',
+              expiration: { maxEntries: 40, maxAgeSeconds: 60 * 60 * 24 * 180, purgeOnQuotaError: true },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+        ],
         // the largest precached file is the base64 3D Podrick (src/podrick/3d/podrick-lite.b64.txt, ~2.3 MB)
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
       },

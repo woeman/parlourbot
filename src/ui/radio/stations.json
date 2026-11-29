@@ -1,0 +1,44 @@
+{
+  "_note": "Parlour Bot wireless. Files land as audio/<station>/<file>.opus once downloaded from Suno and run through convert.sh. priority 1 = the 20 that fit one month of Pro downloads; priority 2 = extras for when more downloads are available. 'meter' verified by Suno's listening model.",
+  "stations": [
+    { "id": "odd-hours", "name": "The Odd Hours", "blurb": "Jazz that cannot count to four. Neither can Mopsley.", "loop": false, "tracks": [
+      { "file": "five-small-regrets.ogg", "title": "Five Small Regrets", "meter": "5/4", "suno": "d17c2643-b8d4-41d0-9dd4-0d3471c3e8a0", "priority": 1 },
+      { "file": "five-oclock-nobody-came.ogg", "title": "Five O'Clock, Nobody Came", "meter": "5/4", "suno": "edcf16b2-39bd-4bc5-8ea9-dfc13c5323f2", "priority": 1 },
+      { "file": "seven-stairs-to-the-attic.ogg", "title": "Seven Stairs to the Attic", "meter": "7/4", "suno": "1e32679b-101f-42b6-b180-79ae6dba306d", "priority": 1 },
+      { "file": "lantern-hall-in-seven.ogg", "title": "Lantern Hall in Seven", "meter": "7/4", "suno": "4dcb7d6c-3072-4331-9559-bc83227e725b", "priority": 1 },
+      { "file": "footmans-lament-in-seven.ogg", "title": "Footman's Lament in Seven", "meter": "7/8", "suno": "1d6d0242-3d17-4b74-97cb-c7c478da18ca", "priority": 1 },
+      { "file": "eleven-eighths-of-bad-luck.ogg", "title": "Eleven Eighths of Bad Luck", "meter": "11/8", "suno": "acb5face-bd47-4c5d-8d9f-7074504efe04", "priority": 1 },
+      { "file": "the-clock-strikes-eleven.ogg", "title": "The Clock Strikes Eleven", "meter": "11/8", "suno": "e63ce17f-e6cc-4779-a9de-eebaa649b941", "priority": 1 },
+      { "file": "the-clock-strikes-eleven-ii.ogg", "title": "The Clock Strikes Eleven (Again)", "meter": "11/8", "suno": "e08f595b-b6e0-4999-99dc-85b5b2ac81dc", "priority": 2 },
+      { "file": "footmans-lament-ii.ogg", "title": "Footman's Lament, Reprised", "meter": "7/8", "suno": "559157c3-c44e-4f7f-9d6e-5388fc126df2", "priority": 2, "note": "brief hum at 0:13" }
+    ]},
+    { "id": "gloomy-jazz", "name": "Gloomy Jazz", "blurb": "Smoky, slow and deeply disappointed.", "loop": false, "tracks": [
+      { "file": "the-butler-drinks-alone.ogg", "title": "The Butler Drinks Alone", "suno": "266fcf22-1753-4007-b726-02ad8d7d0d96", "priority": 1 },
+      { "file": "fog-over-the-card-table.ogg", "title": "Fog Over the Card Table", "suno": "291a5cec-bd62-4fb2-8844-7d2dd3f82778", "priority": 1 },
+      { "file": "fog-over-the-card-table-ii.ogg", "title": "More Fog, Regrettably", "suno": "8678ec80-4c5f-4249-8994-810963eb3cb1", "priority": 1 },
+      { "file": "misfortune-in-minor.ogg", "title": "Misfortune in Minor", "suno": "9805a59e-0e62-4a0d-9e59-904c7779c843", "priority": 1 },
+      { "file": "the-gypsy-footman.ogg", "title": "The Gypsy Footman", "suno": "b1c7caaf-c52d-44b2-b7b3-9511843bd275", "priority": 1 },
+      { "file": "the-gypsy-footman-ii.ogg", "title": "The Gypsy Footman Absconds", "suno": "4b5c5bfe-65fc-4c8b-858f-75362e426fbf", "priority": 2 },
+      { "file": "misfortune-in-minor-ii.ogg", "title": "Further Misfortune", "suno": "173c1f15-ea98-4c41-ace3-00b64c66cd3c", "priority": 2 },
+      { "file": "the-butler-drinks-alone-ii.ogg", "title": "The Butler Drinks Alone, Again", "suno": "c5149424-4caf-4bb3-8efe-a98d34042c01", "priority": 2, "note": "ends abruptly; fade last 3s" }
+    ]},
+    { "id": "regal-strings", "name": "Regal Strings", "blurb": "Chamber music for people who own chambers.", "loop": false, "tracks": [
+      { "file": "minuet-for-an-empty-ballroom.ogg", "title": "Minuet for an Empty Ballroom", "suno": "7cf9ea4e-65f0-4a87-a87a-b764eeef5713", "priority": 1 },
+      { "file": "minuet-for-an-empty-ballroom-ii.ogg", "title": "Second Minuet, Same Empty Ballroom", "suno": "a256f6d9-dede-4da8-a757-2bb7a9a8682d", "priority": 1 },
+      { "file": "sarabande-for-a-lost-inheritance.ogg", "title": "Sarabande for a Lost Inheritance", "suno": "39f984ed-8fb3-4670-8e61-8faa8b06beac", "priority": 1 },
+      { "file": "tea-is-served-regrettably.ogg", "title": "Tea Is Served, Regrettably", "suno": "5f86c74f-29fe-4c5f-925d-71c303c2c29e", "priority": 1 },
+      { "file": "the-grand-pigeons-processional.ogg", "title": "The Grand Pigeon's Processional", "suno": "dda59b1c-4b5e-4ab7-89b6-94704c068e8b", "priority": 1 },
+      { "file": "tea-is-served-ii.ogg", "title": "More Tea, Sadly", "suno": "4b333681-bebb-4164-9ef6-b0d16170c563", "priority": 2 },
+      { "file": "processional-ii.ogg", "title": "Processional for Nobody in Particular", "suno": "64c5ea38-42c4-4781-88d2-78643f383c53", "priority": 2 },
+      { "file": "sarabande-ii.ogg", "title": "The Inheritance Remains Lost", "suno": "ba6acea7-1957-49b7-900a-0945380a3494", "priority": 2, "note": "ends abruptly; fade last 3s" }
+    ]},
+    { "id": "rain-and-fire", "name": "Rain and Fire", "blurb": "No music. Just weather, and the fire doing its best.", "loop": true, "tracks": [
+      { "file": "rain-and-fire.ogg", "title": "Rain at the Window, Fire in the Grate", "suno": "d7c8842e-6408-452f-b6be-a3d2b98da893", "priority": 1 },
+      { "file": "storm-over-the-mansion.ogg", "title": "Storm Over the Mansion", "suno": "cfdf07e1-9ce1-447b-80d3-a9e6d0353a9d", "priority": 1 },
+      { "file": "drawing-room-at-midnight.ogg", "title": "The Drawing Room at Midnight", "suno": "c455b995-c240-436f-b3dc-3f029c0f5eeb", "priority": 1 },
+      { "file": "rain-and-fire-ii.ogg", "title": "Rain and Fire (Second Helping)", "suno": "bdd9ddf6-470d-4e89-994d-2c47e1c0b435", "priority": 2 },
+      { "file": "storm-ii.ogg", "title": "Storm, Continued", "suno": "64c75bc5-e712-49be-8a57-27fc04de6adc", "priority": 2 },
+      { "file": "drawing-room-ii.ogg", "title": "Still Midnight", "suno": "37102e47-0305-4494-812a-18a012357d90", "priority": 2 }
+    ]}
+  ]
+}

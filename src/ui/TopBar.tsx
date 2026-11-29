@@ -4,8 +4,7 @@ import { IconBack } from './icons';
 import { useStore } from '@/core/store';
 import { activeIdStore, profilesStore } from '@/core/profiles';
 import { Avatar } from './Avatar';
-import { AmbienceButton } from './AmbienceButton';
-import { settingsStore } from '@/core/settings';
+import { RadioToggle } from './radio/RadioToggle';
 
 export function TopBar({ title, backTo, right, hideProfile = false, ambience, lead }: {
   title: string;
@@ -15,11 +14,10 @@ export function TopBar({ title, backTo, right, hideProfile = false, ambience, le
   right?: ComponentChildren;
   /** hide the player chip (first-run screen) */
   hideProfile?: boolean;
-  /** show the ambience control; by default it only shows while ambience is playing (so it can be muted) */
+  /** set false to hide the radio (it shows on every screen by default) */
   ambience?: boolean;
 }) {
-  const s = useStore(settingsStore);
-  const showAmb = ambience ?? s.ambience !== 'off';
+  const showRadio = ambience ?? true;
   const id = useStore(activeIdStore);
   const profiles = useStore(profilesStore);
   const p = profiles.find((x) => x.id === id) ?? null;
@@ -34,7 +32,7 @@ export function TopBar({ title, backTo, right, hideProfile = false, ambience, le
         {lead}
         <h1 class="topbar__title">{title}</h1>
         {right}
-        {showAmb && <AmbienceButton />}
+        {showRadio && <RadioToggle />}
         {hideProfile ? (
           <span class="topbar__spacer" aria-hidden="true" />
         ) : (

@@ -8,9 +8,12 @@ import { reloadProfiles, resetTutorials, profilesStore } from '@/core/profiles';
 import { Podrick, PODRICK_POSES } from '@/podrick/Podrick';
 import { say } from '@/podrick/speech';
 import { playSound } from '@/ui/sound';
+import { haptic, hapticsSupported } from '@/ui/haptics';
 import { todayKey } from '@/core/rng';
 import { Modal } from '@/ui/Modal';
-import { AMBIENCE_OPTIONS, setAmbience } from '@/ui/ambience';
+import { RadioSettings } from '@/ui/radio/RadioSettings';
+import { startTour } from '@/tutorial/tour';
+import { NewsDot } from './extras/Changelog';
 
 const VERSION = import.meta.env.VITE_APP_VERSION ?? '0.1.0';
 
@@ -67,10 +70,16 @@ export function Settings() {
         <section class="panel settings-group" aria-labelledby="set-comfort">
           <h2 id="set-comfort">Comfort</h2>
           <Toggle
-            label="Large text"
-            desc="Bigger writing. Squinting helps no one."
+            label="Larger text"
+            desc="Bigger writing everywhere. Squinting helps no one."
             checked={s.largeText}
             onChange={(v) => updateSettings({ largeText: v })}
+          />
+          <Toggle
+            label="High contrast"
+            desc="Darker ink, plainer walls, firmer outlines. Less atmosphere, more legibility."
+            checked={s.highContrast}
+            onChange={(v) => updateSettings({ highContrast: v })}
           />
           <div class="setting">
             <div class="setting__text">
@@ -90,23 +99,13 @@ export function Settings() {
             checked={s.sound}
             onChange={(v) => { updateSettings({ sound: v }); if (v) playSound('chime'); }}
           />
-          <div class="setting">
-            <div class="setting__text">
-              <strong>Ambience</strong>
-              <span class="muted">Rain at the window, a crackling fire, or both. Off unless you ask.{!s.sound && s.ambience !== 'off' ? ' Silent while Sounds is off.' : ''}</span>
-            </div>
-            <Segmented label="Ambience" value={s.ambience} onChange={(v) => setAmbience({ ambience: v })} options={AMBIENCE_OPTIONS} />
-          </div>
-          {s.ambience !== 'off' && (
-            <label class="setting">
-              <span class="setting__text">
-                <strong>Ambience volume</strong>
-                <span class="muted">Quiet enough to think. Loud enough to brood.</span>
-              </span>
-              <input class="amb-range" type="range" min={0} max={100} step={5} value={Math.round(s.ambienceVolume * 100)}
-                onInput={(e) => setAmbience({ ambienceVolume: +(e.target as HTMLInputElement).value / 100 })} aria-label="Ambience volume" />
-            </label>
-          )}
+          <Toggle
+            label="Haptics"
+            desc={hapticsSupported() ? 'A small buzz when a piece lands or a game is won. On phones that can.' : 'A small buzz when a piece lands or a game is won. This device cannot buzz, which is restful.'}
+            checked={s.haptics}
+            onChange={(v) => { updateSettings({ haptics: v }); if (v) haptic('double'); }}
+          />
+          <RadioSettings />
           <div class="setting">
             <div class="setting__text">
               <strong>Podrick's chattiness</strong>
@@ -124,9 +123,15 @@ export function Settings() {
           </div>
           <Toggle
             label="3D Podrick"
-            desc="He turns slowly on the front page. Off saves the battery, and his dignity."
+            desc="He sways on the front page and gestures through the lessons. Off saves the battery, and his dignity."
             checked={s.podrick3d}
             onChange={(v) => updateSettings({ podrick3d: v })}
+          />
+          <Toggle
+            label="Seasonal decorations"
+            desc="Garlands at Christmas, lanterns at Halloween. Podrick dresses up, under protest."
+            checked={s.seasonal}
+            onChange={(v) => updateSettings({ seasonal: v })}
           />
         </section>
 
@@ -149,6 +154,13 @@ export function Settings() {
               <span class="muted">Podrick offers every lesson again, to everyone. He is used to repeating himself.</span>
             </div>
             <button class="btn" onClick={() => { resetTutorials(); setMsg('Done. I shall explain everything again. Marvellous.'); }}>Reset tutorials</button>
+          </div>
+          <div class="setting">
+            <div class="setting__text">
+              <strong>Tour of the house</strong>
+              <span class="muted">Podrick shows you every room and button. Slowly. With commentary.</span>
+            </div>
+            <button class="btn" data-tut="tour-again" onClick={startTour}>Take the tour</button>
           </div>
         </section>
 
@@ -184,10 +196,15 @@ export function Settings() {
               </figure>
             ))}
           </div>
+          <div class="release-links">
+            <a class="btn btn--small" href="#/changelog">What’s new<NewsDot /></a>
+            <a class="btn btn--small" href="#/credits">Licences and credits</a>
+          </div>
           <h3>Credits</h3>
           <ul class="about-list">
             <li>Design, games and Podrick: the Parlour Bot household, who should get out more.</li>
             <li>Built with Preact, Vite and Workbox (MIT licence).</li>
+            <li>Music on the wireless made with Suno. The recordings are not open-licensed: all rights reserved.</li>
             <li>Ratings use Mark Glickman's Glicko-2 system.</li>
           </ul>
           <h3>Fonts</h3>

@@ -9,12 +9,16 @@ import { Stats } from './Stats';
 import { Ratings } from './Ratings';
 import { Settings } from './Settings';
 import { PodrickDock } from '@/podrick/PodrickDock';
+import { HouseTour } from '@/tutorial/HouseTour';
 import { TrophyToasts } from '@/ui/TrophyToasts';
+import { RadioHost } from '@/ui/radio/RadioHost';
 import { Trophies } from './extras/Trophies';
 import { Leaderboard } from './extras/Leaderboard';
 import { Almanac } from './extras/Almanac';
 import { Tournament } from './extras/Tournament';
 import { Wardrobe } from './extras/Wardrobe';
+import { Changelog } from './extras/Changelog';
+import { Credits } from './extras/Credits';
 import { Podrick, PODRICK_POSES } from '@/podrick/Podrick';
 import { Splash } from '@/ui/art/Splash';
 
@@ -57,14 +61,18 @@ export function App() {
       case 'almanac': page = <Almanac focus={route.game} />; break;
       case 'tournament': page = <Tournament />; break;
       case 'wardrobe': page = <Wardrobe />; break;
+      case 'changelog': page = <Changelog />; break;
+      case 'credits': page = <Credits />; break;
       default: page = <Home />;
     }
   return (
     <>
       {page}
       <Splash atHome={startedAtHome} />
+      <HouseTour />
       <PodrickDock />
       <TrophyToasts />
+      <RadioHost />
     </>
   );
 }

@@ -17,6 +17,7 @@ import { go } from './router';
 import { OfflineBanner } from '@/ui/art/OfflineBanner';
 import { isNight } from '@/ui/art/moments';
 import { scenePath } from '@/ui/art/paths';
+import { SeasonalHero } from '@/ui/seasonal';
 
 export function Home() {
   const id = useStore(activeIdStore);
@@ -46,6 +47,7 @@ export function Home() {
             ? <LiveMansion src={scenePath('night')} variant="night" class="home-hero__art home-hero__art--night" />
             : <ArtImage src="art/home.jpg" class="home-hero__art" />}
           <div class="home-hero__shade" />
+          <SeasonalHero />
           <div class="home-hero__front">
             <HeroPodrick><Podrick pose={m.pose} size={116} /></HeroPodrick>
             <div class="bubble home-hero__bubble">

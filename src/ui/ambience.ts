@@ -1,36 +1,15 @@
-import { settingsStore, updateSettings, type Settings } from '@/core/settings';
+import { updateSettings, settingsStore, type Settings } from '@/core/settings';
+import { startRadio, syncRadio } from './radio/engine';
 
 /**
- * Optional background ambience, synthesised with Web Audio (no files):
+ * Rain at the window and a crackling fire, synthesised with Web Audio (no files):
  *   rain at the window: a soft hiss with gusts, a low rumble and scattered droplets on the glass
  *   a crackling fire:   a low roar that breathes, with crackles and the odd pop
- * Controlled by settings.ambience ('off' | 'rain' | 'fire' | 'both') and settings.ambienceVolume (0..1).
- * Silent whenever settings.sound is off, and paused while the page is hidden.
- * Browsers need a user gesture first, so we wait for the first tap if necessary.
+ * These are now part of the Parlour wireless (src/ui/radio/): the "Rain and Fire" station plays them alone, and
+ * settings.ambience ('off' | 'rain' | 'fire' | 'both') with settings.ambienceVolume lays them quietly under any music.
+ * The radio owns the AudioContext; this file only builds the layers.
  */
-type Layer = { stop(): void };
-
-let ac: AudioContext | null = null;
-let master: GainNode | null = null;
-let layers: Partial<Record<'rain' | 'fire', Layer>> = {};
-let waitingForGesture = false;
-
-function ctx(): AudioContext | null {
-  if (typeof window === 'undefined') return null;
-  const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-  if (!AC) return null;
-  try {
-    if (!ac) {
-      ac = new AC();
-      master = ac.createGain();
-      master.gain.value = 0;
-      master.connect(ac.destination);
-    }
-    return ac;
-  } catch {
-    return null;
-  }
-}
+export type Layer = { stop(): void };
 
 function noiseBuffer(a: AudioContext, seconds: number, colour: 'white' | 'pink' | 'brown'): AudioBuffer {
   const len = Math.floor(a.sampleRate * seconds);
@@ -167,49 +146,22 @@ function fire(a: AudioContext, out: AudioNode): Layer {
   };
 }
 
-function wanted(s: Settings): { rain: boolean; fire: boolean } {
-  const on = s.sound && s.ambience !== 'off' && (typeof document === 'undefined' || document.visibilityState !== 'hidden');
-  return { rain: on && (s.ambience === 'rain' || s.ambience === 'both'), fire: on && (s.ambience === 'fire' || s.ambience === 'both') };
+/** Build one ambience layer into `out`. */
+export function ambienceLayer(a: AudioContext, out: AudioNode, kind: 'rain' | 'fire'): Layer {
+  return kind === 'rain' ? rain(a, out) : fire(a, out);
 }
 
-/** Bring the running layers in line with the settings. */
-export function syncAmbience() {
-  const s = settingsStore.get();
-  const w = wanted(s);
-  if (!w.rain && !w.fire && !ac) return;
-  const a = ctx();
-  if (!a || !master) return;
-  if (a.state === 'suspended') {
-    void a.resume().catch(() => {});
-    if (!waitingForGesture && (w.rain || w.fire)) {
-      waitingForGesture = true;
-      const go = () => { waitingForGesture = false; removeEventListener('pointerdown', go, true); removeEventListener('keydown', go, true); void a.resume().then(syncAmbience); };
-      addEventListener('pointerdown', go, true);
-      addEventListener('keydown', go, true);
-    }
-  }
-  const vol = Math.max(0, Math.min(1, s.ambienceVolume ?? 0.5));
-  master.gain.setTargetAtTime((w.rain || w.fire) ? vol * vol * 0.6 : 0, a.currentTime, 0.4);
-  for (const k of ['rain', 'fire'] as const) {
-    if (w[k] && !layers[k]) layers[k] = (k === 'rain' ? rain : fire)(a, master);
-    else if (!w[k] && layers[k]) { layers[k]!.stop(); delete layers[k]; }
-  }
-}
+/** Kept for older callers: the radio now does the syncing. */
+export function syncAmbience() { syncRadio(); }
 
-/** Set the ambience and volume (and save them). Turning ambience on also turns sound on. */
+/** Set the rain and fire mix and its level (and save them). Choosing some also turns sound on. */
 export function setAmbience(patch: Partial<Pick<Settings, 'ambience' | 'ambienceVolume'>>) {
   const extra = patch.ambience && patch.ambience !== 'off' && !settingsStore.get().sound ? { sound: true } : {};
   updateSettings({ ...patch, ...extra });
 }
 
-let started = false;
-export function startAmbience() {
-  if (started || typeof document === 'undefined') return;
-  started = true;
-  settingsStore.subscribe(syncAmbience);
-  document.addEventListener('visibilitychange', syncAmbience);
-  syncAmbience();
-}
+/** Called once from main.tsx; starts the wireless, which now owns all background sound. */
+export function startAmbience() { startRadio(); }
 
 export const AMBIENCE_OPTIONS: { id: Settings['ambience']; label: string }[] = [
   { id: 'off', label: 'Off' },
