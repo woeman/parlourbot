@@ -16,7 +16,7 @@ type Bytes = Uint8Array & { buffer: ArrayBuffer };
 const fs = (await import('node:' + 'fs')) as { readFileSync(p: string, enc?: string): Bytes & string };
 const here = (rel: string) => decodeURIComponent(new URL(rel, import.meta.url).pathname);
 const stderr = (globalThis as unknown as { process: { stderr: { write(s: string): void } } }).process.stderr;
-const bin: Bytes = fs.readFileSync(here('./data/lexicon.bin.txt'));
+const bin: Bytes = Uint8Array.from(atob(String(fs.readFileSync(here('./data/lexicon.b64.txt'), 'utf8')).trim()), (ch) => ch.charCodeAt(0));
 const lex = new Lexicon(bin);
 // the raw ENABLE list is only present once data/build-lexicon.mjs has downloaded it
 let enableText = '';

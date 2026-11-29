@@ -25,12 +25,15 @@ export interface CrRes {
 }
 
 let lexP: Promise<Lexicon> | null = null;
-/** where the packed dictionary lives; overridable for tests. Binary despite the .txt name, which is only so
- *  that strict static hosts will serve it; it is always read as an ArrayBuffer. */
+/** where the packed dictionary lives; overridable for tests. Stored base64-encoded as text so that any static
+ *  host will serve it; decoded back to the packed bytes here. */
 export let lexiconSource: () => Promise<ArrayBuffer> = () =>
-  fetch(new URL('./data/lexicon.bin.txt', import.meta.url)).then((r) => {
+  fetch(new URL('./data/lexicon.b64.txt', import.meta.url)).then(async (r) => {
     if (!r.ok) throw new Error(`dictionary: HTTP ${r.status}`);
-    return r.arrayBuffer();
+    const bin = atob((await r.text()).trim());
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out.buffer;
   });
 export function setLexiconSource(f: () => Promise<ArrayBuffer>) { lexiconSource = f; lexP = null; }
 export function getLexicon(): Promise<Lexicon> {

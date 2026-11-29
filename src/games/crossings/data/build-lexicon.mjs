@@ -2,7 +2,7 @@
 /**
  * Builds Crossings' packed dictionary from openly licensed word lists.
  *
- *   node src/games/crossings/data/build-lexicon.mjs           # writes lexicon.bin.txt
+ *   node src/games/crossings/data/build-lexicon.mjs           # writes lexicon.b64.txt
  *   node src/games/crossings/data/build-lexicon.mjs --stats   # print counts only
  *
  * Sources (see LICENSES.md):
@@ -114,7 +114,7 @@ if (isMain) {
   const { buf, stats } = await buildLexicon();
   console.log(stats);
   if (!process.argv.includes('--stats')) {
-    await writeFile(join(HERE, 'lexicon.bin.txt'), buf);
-    console.log('wrote lexicon.bin.txt');
+    await writeFile(join(HERE, 'lexicon.b64.txt'), Buffer.from(buf).toString('base64'));
+    console.log('wrote lexicon.b64.txt');
   }
 }
