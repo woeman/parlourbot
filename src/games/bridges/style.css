@@ -1,0 +1,126 @@
+/* ===== Bridges: an old sea chart in ink ===== */
+.bridges {
+  --br-ink: var(--text, #221c18);
+  --br-paper: var(--surface, #f5efe0);
+  --br-sea: color-mix(in srgb, var(--surface-2, #ede4d0) 80%, #6d8a94);
+  --br-pen: var(--pen, #2c3550);
+  --br-bad: var(--bad, #8a3434);
+  --br-glow: color-mix(in srgb, var(--brass-400, #bba066) 65%, var(--br-paper));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: var(--br-ink);
+  user-select: none;
+  -webkit-user-select: none;
+}
+@media (min-width: 880px) {
+  .bridges { flex-direction: row; align-items: flex-start; justify-content: center; gap: 28px; }
+}
+.bridges-main { width: min(100%, 600px); }
+@media (min-width: 880px) {
+  .bridges-main { width: min(600px, calc(100dvh - 250px)); min-width: 420px; }
+}
+.bridges-status {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 0 2px 6px;
+  font-family: var(--font-display);
+}
+.bridges-status__level { font-weight: 700; font-size: 1.05rem; letter-spacing: 0.04em; text-transform: uppercase; font-variant: small-caps; }
+.bridges-status__no { font-family: var(--font-body); font-size: 0.85rem; color: var(--text-muted); font-style: italic; }
+.bridges-status__time { margin-left: auto; font-family: var(--font-body); font-variant-numeric: tabular-nums lining-nums; font-size: 1.05rem; }
+
+.bridges-board {
+  border-radius: 4px;
+  padding: 4px;
+  background: var(--br-ink);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6), 0 6px 18px rgba(40, 30, 15, 0.18), 0 1px 3px rgba(40, 30, 15, 0.25);
+}
+.bridges-svg { display: block; width: 100%; height: auto; touch-action: none; color: var(--br-ink); }
+.bridges-sea { fill: var(--br-sea); }
+.bridges-wavefill { pointer-events: none; }
+.bridges-dot { fill: var(--br-ink); opacity: 0.22; pointer-events: none; }
+.bridges-gap { fill: transparent; cursor: pointer; }
+.bridges-gap:hover { fill: color-mix(in srgb, var(--br-pen) 8%, transparent); }
+
+.bridges-line {
+  stroke: var(--br-ink);
+  stroke-width: 0.075;
+  stroke-linecap: butt;
+  pointer-events: none;
+}
+.bridges-bridge { animation: bridges-lay 0.18s ease-out; }
+@keyframes bridges-lay { from { opacity: 0.2; } }
+.bridges-bridge--shake { animation: bridges-shake 0.4s ease-in-out; }
+.bridges-bridge--shake .bridges-line { stroke: var(--br-bad); }
+@keyframes bridges-shake {
+  20%, 60% { transform: translate(0.05px, 0); }
+  40%, 80% { transform: translate(-0.05px, 0); }
+}
+.bridges-preview { stroke: var(--br-pen); stroke-width: 0.07; stroke-dasharray: 0.12 0.1; opacity: 0.8; pointer-events: none; }
+.bridges-hintline { stroke: var(--br-glow); stroke-width: 0.26; stroke-linecap: round; opacity: 0.9; pointer-events: none; animation: bridges-pulse 1.3s ease-in-out infinite alternate; }
+.bridges-hintline--bad { stroke: color-mix(in srgb, var(--br-bad) 45%, transparent); }
+@keyframes bridges-pulse { to { opacity: 0.45; } }
+
+.bridges-island { cursor: pointer; }
+.bridges-island__hit { fill: transparent; }
+.bridges-island__disc {
+  fill: var(--br-paper);
+  stroke: var(--br-ink);
+  stroke-width: 0.06;
+  transition: fill 0.2s, stroke 0.2s;
+}
+.bridges-island__n {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.48px;
+  text-anchor: middle;
+  fill: var(--br-ink);
+  pointer-events: none;
+  font-variant-numeric: lining-nums;
+  transition: fill 0.2s;
+}
+.bridges-island--full .bridges-island__disc { fill: color-mix(in srgb, var(--br-ink) 78%, var(--br-sea)); }
+.bridges-island--full .bridges-island__n { fill: var(--br-paper); }
+.bridges-island--over .bridges-island__disc { stroke: var(--br-bad); fill: color-mix(in srgb, var(--br-bad) 14%, var(--br-paper)); }
+.bridges-island--over .bridges-island__n { fill: var(--br-bad); }
+.bridges-island--sel .bridges-island__disc { stroke: var(--br-pen); stroke-width: 0.11; }
+.bridges-island--hint .bridges-island__disc { stroke: var(--brass-500, #9b8248); stroke-width: 0.12; }
+.bridges-island--bad .bridges-island__disc { stroke: var(--br-bad); stroke-width: 0.12; }
+.bridges--done .bridges-board { animation: bridges-done 1.1s ease-out; }
+@keyframes bridges-done { 30% { box-shadow: 0 0 0 5px var(--br-glow), 0 6px 18px rgba(40, 30, 15, 0.18); } }
+
+.bridges-side { width: min(100%, 600px); display: flex; flex-direction: column; gap: 10px; }
+@media (min-width: 880px) { .bridges-side { width: 270px; margin-top: 34px; } }
+.bridges-tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.bridges-tool {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-height: 52px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: var(--br-paper);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 0.78rem;
+  box-shadow: 0 1px 2px rgba(40, 30, 15, 0.08);
+}
+.bridges-tool svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.bridges-tool:hover { border-color: var(--br-pen); }
+.bridges-tool--on { background: var(--br-pen); border-color: var(--br-pen); color: var(--br-paper); }
+.bridges-help { margin: 0; font-size: 0.85rem; color: var(--text-muted); line-height: 1.4; }
+.bridges-progress { margin: 0; font-size: 0.9rem; font-style: italic; }
+
+.bridges-loading { min-height: 360px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-style: italic; }
+.bridges-loading p { margin: 0; }
+.bridges-loading__sub { font-size: 0.85rem; color: var(--text-muted); }
+.bridges-loading__pen { width: 56px; height: 56px; color: var(--br-pen); animation: bridges-bob 1.4s ease-in-out infinite; }
+@keyframes bridges-bob { 50% { transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) {
+  .bridges-bridge, .bridges-hintline, .bridges-loading__pen { animation: none; }
+}
