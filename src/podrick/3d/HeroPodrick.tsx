@@ -38,7 +38,7 @@ export function HeroPodrick({ children, label = 'Podrick the pigeon' }: { childr
       Promise.all([import('./scene'), loadPodrickModel()])
         .then(([m, buf]) => {
           if (dead || !canvas.current) return null;
-          return m.mountPodrick3D(canvas.current, buf);
+          return m.mountPodrick3D(canvas.current, buf, undefined, () => { if (!dead) setPhase('failed'); });
         })
         .then((h) => {
           if (!h) return;

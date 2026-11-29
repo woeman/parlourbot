@@ -37,3 +37,53 @@
     height: 244px;
   }
 }
+
+/* 3D tutor in the speech bubble: same footprint as the 2D Podrick it replaces */
+.podrick3d-tutor {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: flex-end;
+  justify-content: center;
+}
+.podrick3d-tutor > .podrick {
+  max-width: 100%;
+  height: auto;
+}
+.podrick3d-tutor .podrick3d {
+  pointer-events: none;
+  cursor: default;
+}
+.podrick3d-tutor.is-3d .podrick3d {
+  opacity: 1;
+  transition: opacity 0.25s ease;
+}
+.podrick-dock .podrick3d-tutor {
+  width: 88px;
+  height: 104px;
+}
+.podrick3d-tutor.is-3d .podrick3d {
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.45));
+}
+@media (max-width: 520px) {
+  .podrick-dock--compact .podrick3d-tutor {
+    width: 66px;
+    height: 80px;
+  }
+  .podrick-dock--compact .podrick3d-tutor > .podrick {
+    width: 52px;
+  }
+}
+/* typewriter: the unsaid rest is laid out invisibly so the bubble keeps its final size */
+.bubble__text {
+  white-space: pre-line;
+}
+.bubble__text.is-typing {
+  cursor: pointer;
+}
+.bubble__unsaid {
+  visibility: hidden;
+}
+.bubble--fresh {
+  animation: pop 0.18s ease;
+}

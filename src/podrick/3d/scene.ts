@@ -1,21 +1,12 @@
 /**
- * The three.js side of the 3D Podrick. Only ever loaded through a dynamic import, after first paint.
+ * The home-screen 3D Podrick. Only ever loaded through a dynamic import, after first paint.
+ * He renders through the shared stage (stage.ts: one WebGL context, one model copy for every 3D Podrick), as an
+ * actor (actor.ts) idling with a gentle sway. A drag turns him at most MAX_YAW either way and he eases back on
+ * release; a tap makes him hop.
  */
-import {
-  DirectionalLight,
-  Group,
-  HemisphereLight,
-  Mesh,
-  PerspectiveCamera,
-  Scene,
-  SRGBColorSpace,
-  Texture,
-  WebGLRenderer,
-  type Material,
-  type Object3D,
-} from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { HOP_TIME, clampYaw, easeYaw, hopHeight, swayYaw } from './decide';
+import { getStage } from './stage';
+import { actorOn } from './actor';
+import { clampYaw } from './decide';
 
 export interface Podrick3D {
   dispose(): void;
@@ -24,106 +15,46 @@ export interface Podrick3D {
 const TAP_MOVE = 6; // px
 const TAP_MS = 300;
 
-function parse(buf: ArrayBuffer): Promise<Object3D> {
-  return new Promise((resolve, reject) => {
-    new GLTFLoader().parse(buf, '', (g) => resolve(g.scene), reject);
-  });
-}
-
-function disposeTree(root: Object3D) {
-  root.traverse((o) => {
-    const mesh = o as Mesh;
-    if (!mesh.isMesh) return;
-    mesh.geometry?.dispose();
-    const mats = (Array.isArray(mesh.material) ? mesh.material : [mesh.material]) as Material[];
-    for (const m of mats) {
-      if (!m) continue;
-      for (const v of Object.values(m)) if (v instanceof Texture) v.dispose();
-      m.dispose();
-    }
-  });
-}
-
 /**
- * Parse the model, render it into `canvas` and wire up dragging. Resolves once the first frame is drawn,
- * so the caller can swap the 2D Podrick out without a blank moment.
+ * Pose the shared model in `canvas` and wire up dragging. Resolves once the first frame is drawn, so the caller
+ * can swap the 2D Podrick out without a blank moment. `model` seeds the stage when it is not loaded yet.
  */
-export async function mountPodrick3D(canvas: HTMLCanvasElement, model: ArrayBuffer, onTap?: () => void): Promise<Podrick3D> {
-  const root = await parse(model);
+export async function mountPodrick3D(canvas: HTMLCanvasElement, model?: ArrayBuffer, onTap?: () => void, onLost?: () => void): Promise<Podrick3D> {
+  const stage = await getStage(model);
+  const actor = actorOn(stage, canvas, onLost);
 
-  let renderer: WebGLRenderer;
-  try {
-    renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
-  } catch (e) {
-    disposeTree(root);
-    throw e;
-  }
-  renderer.setClearColor(0x000000, 0);
-  renderer.outputColorSpace = SRGBColorSpace;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-
-  const scene = new Scene();
-  scene.add(new HemisphereLight(0xfff4e0, 0x302820, 2.2));
-  const sun = new DirectionalLight(0xffffff, 2);
-  sun.position.set(1, 2, 3);
-  scene.add(sun);
-
-  const camera = new PerspectiveCamera(30, 1, 0.1, 50);
-  camera.position.set(0, 0, 4.2);
-
-  const spin = new Group(); // yaw
-  const tilt = new Group(); // pitch nudge and the hop
-  tilt.add(root);
-  spin.add(tilt);
-  scene.add(spin);
-
-  const resize = () => {
-    const w = canvas.clientWidth || 1;
-    const h = canvas.clientHeight || 1;
-    renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
-  };
-  resize();
-
-  // ---- motion state ----
-  let yaw = 0;
-  let clock = 0;
-  let pitch = 0;
-  let hopT = -1;
   let dragging = false;
-  let lastX = 0, lastY = 0, lastT = 0, downX = 0, downY = 0, downT = 0;
   let pointerId: number | null = null;
+  let lastX = 0, lastY = 0, downX = 0, downY = 0, downT = 0;
+  let yaw = 0, pitch = 0;
 
   const onDown = (e: PointerEvent) => {
     if (pointerId !== null) return;
     pointerId = e.pointerId;
     canvas.setPointerCapture?.(e.pointerId);
     dragging = true;
+    ({ yaw, pitch } = actor.nudged);
     lastX = downX = e.clientX;
     lastY = downY = e.clientY;
-    lastT = downT = performance.now();
-    wake();
+    downT = performance.now();
   };
   const onMove = (e: PointerEvent) => {
     if (!dragging || e.pointerId !== pointerId) return;
-    const now = performance.now();
-    const dx = e.clientX - lastX;
-    const dy = e.clientY - lastY;
     const k = 0.012; // radians per px
-    yaw = clampYaw(yaw + dx * k);
-    pitch = Math.max(-0.35, Math.min(0.35, pitch + dy * k * 0.5));
+    yaw = clampYaw(yaw + (e.clientX - lastX) * k);
+    pitch = Math.max(-0.35, Math.min(0.35, pitch + (e.clientY - lastY) * k * 0.5));
     lastX = e.clientX;
     lastY = e.clientY;
-    lastT = now;
+    actor.nudge(yaw, pitch);
   };
   const onUp = (e: PointerEvent) => {
     if (e.pointerId !== pointerId) return;
     pointerId = null;
     dragging = false;
+    actor.release();
     const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
     if (e.type === 'pointerup' && moved < TAP_MOVE && performance.now() - downT < TAP_MS) {
-      hopT = 0;
+      actor.play('hop');
       onTap?.();
     }
   };
@@ -132,76 +63,16 @@ export async function mountPodrick3D(canvas: HTMLCanvasElement, model: ArrayBuff
   canvas.addEventListener('pointerup', onUp);
   canvas.addEventListener('pointercancel', onUp);
 
-  // ---- render loop, paused when hidden or off-screen ----
-  let raf = 0;
-  let prev = 0;
-  let onScreen = true;
   let disposed = false;
-  const frame = (t: number) => {
-    raf = 0;
-    if (disposed) return;
-    const dt = prev ? Math.min(0.05, (t - prev) / 1000) : 0;
-    prev = t;
-    if (!dragging) {
-      clock += dt;
-      yaw = easeYaw(yaw, swayYaw(clock), dt);
-      pitch *= Math.exp(-4 * dt);
-    }
-    let lift = 0, nod = 0;
-    if (hopT >= 0) {
-      hopT += dt;
-      lift = hopHeight(hopT);
-      nod = Math.sin((Math.PI * Math.min(hopT, HOP_TIME)) / HOP_TIME) * 0.12;
-      if (hopT >= HOP_TIME) hopT = -1;
-    }
-    spin.rotation.y = yaw;
-    tilt.rotation.x = pitch;
-    tilt.rotation.z = nod;
-    tilt.position.y = lift;
-    renderer.render(scene, camera);
-    schedule();
-  };
-  const running = () => !disposed && onScreen && document.visibilityState !== 'hidden';
-  const schedule = () => {
-    if (!raf && running()) raf = requestAnimationFrame(frame);
-  };
-  function wake() {
-    prev = 0;
-    schedule();
-  }
-  const onVis = () => (running() ? wake() : (cancelAnimationFrame(raf), (raf = 0)));
-  document.addEventListener('visibilitychange', onVis);
-  const io = typeof IntersectionObserver !== 'undefined'
-    ? new IntersectionObserver((es) => {
-        onScreen = es.some((x) => x.isIntersecting);
-        onVis();
-      })
-    : null;
-  io?.observe(canvas);
-  const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => { resize(); if (!raf) renderer.render(scene, camera); }) : null;
-  ro?.observe(canvas);
-
-  // the first frame, synchronously, so the caller can reveal the canvas straight away
-  spin.rotation.y = yaw;
-  renderer.render(scene, camera);
-  schedule();
-
   return {
     dispose() {
       if (disposed) return;
       disposed = true;
-      cancelAnimationFrame(raf);
-      raf = 0;
-      document.removeEventListener('visibilitychange', onVis);
-      io?.disconnect();
-      ro?.disconnect();
       canvas.removeEventListener('pointerdown', onDown);
       canvas.removeEventListener('pointermove', onMove);
       canvas.removeEventListener('pointerup', onUp);
       canvas.removeEventListener('pointercancel', onUp);
-      disposeTree(scene);
-      renderer.dispose();
-      renderer.forceContextLoss();
+      actor.dispose(); // the stage itself goes a few seconds after its last view
     },
   };
 }

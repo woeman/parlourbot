@@ -4,8 +4,8 @@ import { ART_STANDIN, NEW_POSES, ORIGINAL_POSES, PODRICK_POSES, SVG_POSE, standi
 describe('Podrick poses', () => {
   it('has the eight originals and seventeen new poses, all unique', () => {
     expect(ORIGINAL_POSES.length).toBe(8);
-    expect(NEW_POSES.length).toBe(17);
-    expect(new Set(PODRICK_POSES).size).toBe(25);
+    expect(NEW_POSES.length).toBe(18);
+    expect(new Set(PODRICK_POSES).size).toBe(26);
   });
   it('every stand-in names a real pose', () => {
     for (const [p, list] of Object.entries(ART_STANDIN)) {
