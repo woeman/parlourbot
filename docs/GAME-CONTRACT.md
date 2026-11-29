@@ -101,3 +101,20 @@ then walk through the interface (every button), then let them make 2–4 real mo
 - Generators must be fast on a mid-range phone: aim for < 1.5 s per puzzle at the hardest level. If generation
   is slow, run it in a Web Worker (`new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })`)
   and show a "Podrick is drawing up a fresh puzzle…" state.
+
+## Card Table: the shared deck engine (src/cards/)
+
+- `types.ts`: `Card {rank, suit, id}` (A=1, J=11, Q=12, K=13, Joker rank 0 suit 'X'), names and symbols.
+- `deck.ts`: `makeDeck({decks, suits, ranks, jokers})`, `shuffled(deck, rng)`, `deal(deck, hands, count)`, `sortHand`.
+- `PlayingCard.tsx`: `<PlayingCard card faceUp selected disabled highlight onClick data-tut=... />` and `<CardSlot label />`,
+  drawn in SVG, sized by `--card-w` on a parent. `BotPicker.tsx`: opponent chooser (name, ~rating, blurb).
+- Every card game uses these. Don't fork your own card drawing; ask the coordinator if the API needs something.
+- Head-to-head and multiplayer games implement `MatchEngine` from `src/core/match.ts` (pure state + JSON moves,
+  `viewFor(state, seat)` hides other hands) so online play can be added later via a relay. Bots live in `bot.ts`
+  and only see `viewFor(state, theirSeat)` (no peeking at hidden cards).
+- Bots: `def.bots` lists levels with approximate ratings (Glicko scale). The lowest level is genuinely beatable
+  by a beginner (makes real mistakes); the top level plays strongly. Record rated results with
+  `ctx.record({ outcome, opponent: { rating: bot.rating, rd: 60 }, counters })`.
+- Animate dealing and card movement (CSS transforms, ~200–300ms), respect reduced motion (`prefersReducedMotion()` from `@/core/settings`),
+  and use `playSound('flip' | 'place' | 'chime' | 'win' | 'oops')` from `@/ui/sound`.
+- The felt room (`data-room="cards"`) is worn dark green baize under a single gaslight.
