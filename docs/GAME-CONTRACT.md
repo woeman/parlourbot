@@ -118,3 +118,13 @@ then walk through the interface (every button), then let them make 2–4 real mo
 - Animate dealing and card movement (CSS transforms, ~200–300ms), respect reduced motion (`prefersReducedMotion()` from `@/core/settings`),
   and use `playSound('flip' | 'place' | 'chime' | 'win' | 'oops')` from `@/ui/sound`.
 - The felt room (`data-room="cards"`) is worn dark green baize under a single gaslight.
+
+## Board Games Club (src/games/<id>/, room "board")
+
+- Polished but dark, scuffed old walnut (`data-room="board"`). Boards and pieces drawn in SVG: turned-wood and ivory/ebony
+  pieces, inlaid boards, brass details, muted colours, subtle shadows. Classic and impressive, never cartoonish.
+- Two-player games implement `MatchEngine` (src/core/match.ts) with JSON moves so online play can be added later.
+  Also offer local "pass and play" (two humans on one device) where natural.
+- Bots in `bot.ts`, run heavy search in a Web Worker so the UI never freezes; levels in `def.bots` with approximate
+  ratings; the lowest is genuinely beatable by a child. Record rated results with `ctx.record({ outcome, opponent: { rating, rd: 60 } })`.
+- Use `playSound` from `@/ui/sound` and `prefersReducedMotion()` from `@/core/settings` for move animations.
