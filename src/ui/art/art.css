@@ -298,3 +298,6 @@
 .modal { position: relative; }
 .modal > .orn-corners .orn-corner { width: 38px; height: 38px; }
 .trophy-toast .trophy-toast__text { flex: 1; }
+
+/* live rain over the mansion painting, between the picture and anything in front of it */
+.scene__rain { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }

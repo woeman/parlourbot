@@ -1,4 +1,5 @@
 import './art.css';
+import { MansionRainOverlay, mansionVariantFor } from '@/ui/live/LiveMansion';
 import type { ComponentChildren } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import type { GameDef } from '@/core/registry';
@@ -53,6 +54,7 @@ export function Scene({ id, paths, children, class: cls = '', framed = false, la
     <div ref={ref} class={`scene scene--art ${cls}`}>
       <img class="scene__img" src={path} alt={label ?? ''} aria-hidden={label ? undefined : true} decoding="async"
         onError={() => { markArt(path, 'missing'); bump((n) => n + 1); }} />
+      {mansionVariantFor(path) && <MansionRainOverlay variant={mansionVariantFor(path)!} class="scene__rain" />}
       {framed && <FrameWide />}
       {children != null && <div class="scene__front">{children}</div>}
     </div>

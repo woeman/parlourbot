@@ -1,0 +1,20 @@
+.live-mansion {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.live-mansion__img,
+.live-mansion__rain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.live-mansion__img {
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+.live-mansion__rain {
+  pointer-events: none;
+}
