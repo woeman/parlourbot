@@ -18,9 +18,11 @@ export interface Settings {
   ambience: 'off' | 'rain' | 'fire' | 'both';
   /** 0..1 */
   ambienceVolume: number;
+  /** The slowly turning 3D Podrick on the home screen (falls back to 2D on modest devices regardless). */
+  podrick3d: boolean;
 }
 
-export const DEFAULT_SETTINGS: Settings = { largeText: false, reducedMotion: 'system', sound: true, chattiness: 'normal', ambience: 'off', ambienceVolume: 0.5 };
+export const DEFAULT_SETTINGS: Settings = { largeText: false, reducedMotion: 'system', sound: true, chattiness: 'normal', ambience: 'off', ambienceVolume: 0.5, podrick3d: true };
 
 export const settingsStore = createStore<Settings>({ ...DEFAULT_SETTINGS, ...load<Partial<Settings>>('settings', {}) });
 

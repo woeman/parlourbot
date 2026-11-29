@@ -122,6 +122,12 @@ export function Settings() {
               options={[{ id: 'quiet', label: 'Quiet' }, { id: 'normal', label: 'Normal' }]}
             />
           </div>
+          <Toggle
+            label="3D Podrick"
+            desc="He turns slowly on the front page. Off saves the battery, and his dignity."
+            checked={s.podrick3d}
+            onChange={(v) => updateSettings({ podrick3d: v })}
+          />
         </section>
 
         <section class="panel settings-group" aria-labelledby="set-wardrobe">

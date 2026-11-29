@@ -20,7 +20,8 @@ export default defineConfig({
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
         globPatterns: ['**/*.{js,css,html,svg,png,jpg,webp,woff2,json,txt}'],
-        maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
+        // the largest precached file is the base64 3D Podrick (src/podrick/3d/podrick-lite.b64.txt, ~2.3 MB)
+        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
       },
       manifest: {
         name: 'Parlour Bot',

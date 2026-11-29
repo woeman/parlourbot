@@ -2,6 +2,7 @@ import { ROOMS, gamesInRoom } from '@/core/registry';
 import { useStore } from '@/core/store';
 import { activeIdStore, profilesStore } from '@/core/profiles';
 import { Podrick } from '@/podrick/Podrick';
+import { HeroPodrick } from '@/podrick/3d/HeroPodrick';
 import { TopBar } from '@/ui/TopBar';
 import { ArtImage } from '@/ui/ArtImage';
 import { IconChart, IconCog, IconTrophy } from '@/ui/icons';
@@ -45,7 +46,7 @@ export function Home() {
             : <ArtImage src="art/home.jpg" class="home-hero__art" />}
           <div class="home-hero__shade" />
           <div class="home-hero__front">
-            <div class="home-hero__podrick"><Podrick pose={m.pose} size={116} /></div>
+            <HeroPodrick><Podrick pose={m.pose} size={116} /></HeroPodrick>
             <div class="bubble home-hero__bubble">
               <strong class="home-hero__greet">{m.greet}{p ? `, ${p.name}` : ''}.</strong>
               {' '}{m.line}{' '}<span class="home-hero__ask">Choose a door below.</span>
