@@ -1,0 +1,74 @@
+/* Shared playing-card styles. Set --card-w on a container to size cards (default 72px). */
+.pcard {
+  position: relative;
+  width: var(--card-w, 72px);
+  aspect-ratio: 5 / 7;
+  border-radius: calc(var(--card-w, 72px) * 0.07);
+  flex: none;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.25), 0 2px 5px rgba(0, 0, 0, 0.2);
+}
+.pcard__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.pcard__paper {
+  fill: var(--card-paper, #fbf6ea);
+  stroke: rgba(40, 25, 15, 0.45);
+  stroke-width: 2;
+}
+.pcard[role='button'] {
+  cursor: pointer;
+}
+.pcard--selected {
+  transform: translateY(-12%);
+  box-shadow: 0 0 0 3px var(--brass-400, #c9a24a), 0 6px 14px rgba(0, 0, 0, 0.35);
+}
+.pcard--hl {
+  box-shadow: 0 0 0 3px var(--brass-400, #c9a24a), 0 0 16px 2px rgba(220, 180, 90, 0.6);
+}
+.pcard--disabled {
+  filter: grayscale(0.4) brightness(0.72);
+}
+.pcard--slot {
+  box-shadow: none;
+  color: var(--text-on-bg, #eee);
+  background: rgba(0, 0, 0, 0.12);
+}
+
+.botpicker {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+.botpicker__opt {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line, #ccc);
+  background: var(--surface, #fff);
+  color: var(--text, #222);
+  cursor: pointer;
+  min-height: 44px;
+}
+.botpicker__opt.is-on {
+  border-color: var(--brass-500, #a8862e);
+  box-shadow: 0 0 0 2px var(--brass-400, #c9a24a);
+}
+.botpicker__rating {
+  font-size: 0.8rem;
+  color: var(--text-muted, #666);
+}
+.botpicker__opt small {
+  color: var(--text-muted, #666);
+  line-height: 1.3;
+}

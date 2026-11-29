@@ -20,20 +20,24 @@ interface Props {
 }
 
 export function Podrick({ pose = 'idle', size = 96, class: cls = '', useArt = true, animate = true, label = 'Podrick the pigeon' }: Props) {
-  const [failed, setFailed] = useState(missingArt.has(pose));
-  if (useArt && !failed && !missingArt.has(pose)) {
+  // Try the pose's own art, then the idle art (so supplied art stays consistent), then the drawn placeholder.
+  const pick = () => (!missingArt.has(pose) ? pose : !missingArt.has('idle') ? 'idle' : null);
+  const [, bump] = useState(0);
+  const src = useArt ? pick() : null;
+  if (src) {
     return (
       <img
+        key={src}
         class={`podrick podrick--art ${animate ? 'podrick--anim' : ''} ${cls}`}
-        src={`${ART_BASE}${pose}.png`}
+        src={`${ART_BASE}${src}.png`}
         width={size}
         height={Math.round(size * 1.1)}
         alt={label}
         aria-hidden={label ? undefined : true}
         style={{ objectFit: 'contain' }}
         onError={() => {
-          missingArt.add(pose);
-          setFailed(true);
+          missingArt.add(src);
+          bump((n) => n + 1);
         }}
       />
     );
