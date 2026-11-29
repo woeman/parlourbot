@@ -36,7 +36,7 @@ export function Hand({ cards, selected, legal, dim, hints, received, onTap, onDr
     threshold: 8,
   });
   const n = Math.max(1, cards.length);
-  const cw = Math.round(w >= 760 ? 92 : Math.max(52, Math.min(78, w / 5.6)));
+  const cw = Math.round(w >= 760 ? 84 : Math.max(52, Math.min(78, w / 5.6)));
   const step = n > 1 ? Math.min(cw * 0.66, (w - cw - 8) / (n - 1)) : 0;
   const total = cw + step * (n - 1);
   const left0 = (w - total) / 2;
@@ -62,7 +62,6 @@ export function Hand({ cards, selected, legal, dim, hints, received, onTap, onDr
               left: `${Math.round(left0 + i * step)}px`,
               transform: `translateY(${Math.round(y + (isSel ? -20 : 0))}px) rotate(${rot.toFixed(2)}deg)`,
               zIndex: String(i),
-              animationDelay: `${i * 30}ms`,
             }}
           >
             <PlayingCard

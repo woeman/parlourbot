@@ -334,9 +334,9 @@
   touch-action: none;
 }
 .hearts-hc.is-dealt {
-  animation: hearts-deal 0.35s ease-out backwards;
+  animation: hearts-deal 0.24s ease-out;
 }
-@keyframes hearts-deal { from { translate: 0 -80px; opacity: 0; } }
+@keyframes hearts-deal { from { translate: 0 24px; } }
 .hearts-received {
   outline: 2px dashed rgba(201, 162, 74, 0.8);
   outline-offset: -4px;
@@ -350,7 +350,7 @@
 
 @media (min-width: 760px) {
   .hearts { --tc-w: 82px; --mini-w: 26px; }
-  .hearts-table { height: 500px; }
+  .hearts-table { height: clamp(380px, calc(100vh - 320px), 500px); }
   .hearts-seat { width: 140px; }
   .hearts-seat--n { width: 180px; }
   .hearts-seat--w { left: 12px; }

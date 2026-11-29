@@ -5,7 +5,7 @@ import { PLANNED } from './_planned';
  * Rooms that are finished and tested. Games in other rooms show as "coming soon" in production builds
  * (they stay playable in `npm run dev`) so a half-built room never ships.
  */
-export const RELEASED_ROOMS: RoomId[] = ['puzzle'];
+export const RELEASED_ROOMS: RoomId[] = ['puzzle', 'cards'];
 
 // Placeholders first (keeps room order), then each game's own def.ts replaces its placeholder.
 PLANNED.forEach(registerGame);
