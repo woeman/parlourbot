@@ -4,32 +4,30 @@ import { activeIdStore, profilesStore } from '@/core/profiles';
 import { Podrick } from '@/podrick/Podrick';
 import { TopBar } from '@/ui/TopBar';
 import { ArtImage } from '@/ui/ArtImage';
-import { IconChart, IconCog } from '@/ui/icons';
+import { IconChart, IconCog, IconTrophy } from '@/ui/icons';
+import { dataStore } from '@/core/profiles';
+import { mood, daysAwayAndMark } from '@/podrick/moods';
+import { currentLosingRun } from '@/core/achievements';
+import { TodayPanel } from './extras/TodayPanel';
+import { HouseDirectory } from './extras/HouseDirectory';
 import { HeroScene, DoorDecor, timeOfDay } from './HomeArt';
 import { go } from './router';
-
-/** Home greetings, one per day. The gloom is in the jokes; the instruction at the end stays plain. */
-const DAY_LINES = [
-  'It is raining. It is always raining. Choose a door below.',
-  'I have lit the lamp and lowered my expectations. Choose a door below.',
-  'The tea is cold. The games are not. Choose a door below.',
-  'The portrait disapproves of you. Ignore him. Choose a door below.',
-  'Another day, much like the last. Choose a door below.',
-];
-const LATE_LINE = 'It is very late. Sensible people are asleep. Choose a door below.';
 
 export function Home() {
   const id = useStore(activeIdStore);
   const p = useStore(profilesStore).find((x) => x.id === id);
+  const data = useStore(dataStore);
   const hour = new Date().getHours();
-  const greet = hour < 5 ? 'Good evening' : hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
-  const late = hour >= 22 || hour < 5;
+  const lastPlayed = Math.max(0, ...Object.values(data.games).map((g) => g?.lastPlayed ?? 0));
+  const m = mood({ name: p?.name, losingRun: currentLosingRun(data.log ?? []), daysAway: id ? daysAwayAndMark(id, lastPlayed || undefined) : undefined });
   return (
     <div class="screen screen--home">
       <TopBar
         title="Parlour Bot"
+        ambience
         right={
           <>
+            <button class="iconbtn" aria-label="Trophy cabinet" title="Trophies" onClick={() => go('trophies')}><IconTrophy /></button>
             <button class="iconbtn" aria-label="Records and stats" title="Records" onClick={() => go('stats')}><IconChart /></button>
             <button class="iconbtn" aria-label="Settings" title="Settings" onClick={() => go('settings')}><IconCog /></button>
           </>
@@ -41,10 +39,10 @@ export function Home() {
           <ArtImage src="art/home.jpg" class="home-hero__art" />
           <div class="home-hero__shade" />
           <div class="home-hero__front">
-            <div class="home-hero__podrick"><Podrick pose="bow" size={116} /></div>
+            <div class="home-hero__podrick"><Podrick pose={m.pose} size={116} /></div>
             <div class="bubble home-hero__bubble">
-              <strong class="home-hero__greet">{greet}{p ? `, ${p.name}` : ''}.</strong>
-              {' '}{late ? LATE_LINE : DAY_LINES[new Date().getDate() % DAY_LINES.length]}
+              <strong class="home-hero__greet">{m.greet}{p ? `, ${p.name}` : ''}.</strong>
+              {' '}{m.line}{' '}<span class="home-hero__ask">Choose a door below.</span>
             </div>
           </div>
         </section>
@@ -72,6 +70,8 @@ export function Home() {
             );
           })}
         </div>
+        <TodayPanel />
+        <HouseDirectory />
         <p class="center home-foot">
           <a class="link-on-bg" href="#/ratings">How do ratings work? Podrick explains, at length</a>
         </p>

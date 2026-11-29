@@ -10,6 +10,7 @@ import { say } from '@/podrick/speech';
 import { playSound } from '@/ui/sound';
 import { todayKey } from '@/core/rng';
 import { Modal } from '@/ui/Modal';
+import { AMBIENCE_OPTIONS, setAmbience } from '@/ui/ambience';
 
 const VERSION = import.meta.env.VITE_APP_VERSION ?? '0.1.0';
 
@@ -91,6 +92,23 @@ export function Settings() {
           />
           <div class="setting">
             <div class="setting__text">
+              <strong>Ambience</strong>
+              <span class="muted">Rain at the window, a crackling fire, or both. Off unless you ask.{!s.sound && s.ambience !== 'off' ? ' Silent while Sounds is off.' : ''}</span>
+            </div>
+            <Segmented label="Ambience" value={s.ambience} onChange={(v) => setAmbience({ ambience: v })} options={AMBIENCE_OPTIONS} />
+          </div>
+          {s.ambience !== 'off' && (
+            <label class="setting">
+              <span class="setting__text">
+                <strong>Ambience volume</strong>
+                <span class="muted">Quiet enough to think. Loud enough to brood.</span>
+              </span>
+              <input class="amb-range" type="range" min={0} max={100} step={5} value={Math.round(s.ambienceVolume * 100)}
+                onInput={(e) => setAmbience({ ambienceVolume: +(e.target as HTMLInputElement).value / 100 })} aria-label="Ambience volume" />
+            </label>
+          )}
+          <div class="setting">
+            <div class="setting__text">
               <strong>Podrick's chattiness</strong>
               <span class="muted">Quiet: Podrick only speaks for hints and results. He will sulk silently.</span>
             </div>
@@ -103,6 +121,17 @@ export function Settings() {
               }}
               options={[{ id: 'quiet', label: 'Quiet' }, { id: 'normal', label: 'Normal' }]}
             />
+          </div>
+        </section>
+
+        <section class="panel settings-group" aria-labelledby="set-wardrobe">
+          <h2 id="set-wardrobe">Wardrobe</h2>
+          <div class="setting">
+            <div class="setting__text">
+              <strong>Card backs and board styles</strong>
+              <span class="muted">Unlocked with trophies. Purely cosmetic, like most dignity.</span>
+            </div>
+            <a class="btn" href="#/wardrobe">Open the wardrobe</a>
           </div>
         </section>
 

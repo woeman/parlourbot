@@ -4,14 +4,20 @@ import { IconBack } from './icons';
 import { useStore } from '@/core/store';
 import { activeIdStore, profilesStore } from '@/core/profiles';
 import { Avatar } from './Avatar';
+import { AmbienceButton } from './AmbienceButton';
+import { settingsStore } from '@/core/settings';
 
-export function TopBar({ title, backTo, right, hideProfile = false }: {
+export function TopBar({ title, backTo, right, hideProfile = false, ambience }: {
   title: string;
   backTo?: string;
   right?: ComponentChildren;
   /** hide the player chip (first-run screen) */
   hideProfile?: boolean;
+  /** show the ambience control; by default it only shows while ambience is playing (so it can be muted) */
+  ambience?: boolean;
 }) {
+  const s = useStore(settingsStore);
+  const showAmb = ambience ?? s.ambience !== 'off';
   const id = useStore(activeIdStore);
   const profiles = useStore(profilesStore);
   const p = profiles.find((x) => x.id === id) ?? null;
@@ -25,6 +31,7 @@ export function TopBar({ title, backTo, right, hideProfile = false }: {
         )}
         <h1 class="topbar__title">{title}</h1>
         {right}
+        {showAmb && <AmbienceButton />}
         {hideProfile ? (
           <span class="topbar__spacer" aria-hidden="true" />
         ) : (

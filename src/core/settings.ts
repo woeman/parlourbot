@@ -14,9 +14,13 @@ export interface Settings {
   sound: boolean;
   /** Quiet: Podrick only speaks when asked (hints, tutorials, results). */
   chattiness: 'quiet' | 'normal';
+  /** Background ambience synthesised in src/ui/ambience.ts. Off by default; silent when `sound` is off. */
+  ambience: 'off' | 'rain' | 'fire' | 'both';
+  /** 0..1 */
+  ambienceVolume: number;
 }
 
-export const DEFAULT_SETTINGS: Settings = { largeText: false, reducedMotion: 'system', sound: true, chattiness: 'normal' };
+export const DEFAULT_SETTINGS: Settings = { largeText: false, reducedMotion: 'system', sound: true, chattiness: 'normal', ambience: 'off', ambienceVolume: 0.5 };
 
 export const settingsStore = createStore<Settings>({ ...DEFAULT_SETTINGS, ...load<Partial<Settings>>('settings', {}) });
 

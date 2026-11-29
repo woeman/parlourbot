@@ -14,6 +14,8 @@ import { tutorialBus, TUTORIAL_HINT_EVENT } from '@/tutorial/bus';
 import { fmtTime } from '@/ui/format';
 import { go } from './router';
 import { settingsStore } from '@/core/settings';
+import { recordHeadToHead } from '@/core/h2h';
+import { todayKey } from '@/core/rng';
 
 interface ResultState {
   title: string;
@@ -23,7 +25,7 @@ interface ResultState {
   actions?: { label: string; primary?: boolean; onClick: () => void }[];
 }
 
-export function GameScreen({ gameId, startTutorial }: { gameId: string; startTutorial?: boolean }) {
+export function GameScreen({ gameId, startTutorial, daily = false }: { gameId: string; startTutorial?: boolean; daily?: boolean }) {
   const def = getGame(gameId);
   const [mod, setMod] = useState<GameModule | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -72,7 +74,10 @@ export function GameScreen({ gameId, startTutorial }: { gameId: string; startTut
         if (settingsStore.get().chattiness === 'quiet' && !opts?.important) return;
         say(text, pose, opts);
       },
-      record: (r) => (tutorial ? { newBestTime: false, newBestScore: false, streak: 0 } : recordResult(gameId, r)),
+      daily: daily && !tutorial,
+      record: (r) => (tutorial ? { newBestTime: false, newBestScore: false, streak: 0 }
+        : recordResult(gameId, daily && !def.daily && !r.daily && r.outcome !== 'abandon' ? { ...r, daily: todayKey() } : r)),
+      recordHeadToHead: (r) => { if (!tutorial) recordHeadToHead(gameId, r); },
       showResult: (o) => setResult(o),
       setHint: (fn) => { hintFn.current = fn; },
       emit: (event, data) => tutorialBus.emit(event, data),
@@ -82,7 +87,7 @@ export function GameScreen({ gameId, startTutorial }: { gameId: string; startTut
       getStats: () => structuredClone(getStats(gameId)),
       getDaily: () => structuredClone(getDaily(gameId)),
     };
-  }, [def, tutorial, mountKey, profileId]);
+  }, [def, tutorial, mountKey, profileId, daily]);
 
   if (!def) return <Missing />;
   const Game = mod?.default;
@@ -102,7 +107,7 @@ export function GameScreen({ gameId, startTutorial }: { gameId: string; startTut
   return (
     <div class="screen" data-room={def.room}>
       <TopBar
-        title={def.name}
+        title={daily && !tutorial ? `${def.name}: daily` : def.name}
         backTo={`room/${def.room}`}
         right={
           <>

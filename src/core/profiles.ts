@@ -49,7 +49,31 @@ export interface ProfileData {
   saves: Record<string, unknown>;
   /** rating after each rated game, by gameId (oldest first, capped). Optional: older saves lack it. */
   ratingHistory?: Record<string, RatingPoint[]>;
+  /** recent finished games, oldest first, capped (for weekly ledgers, losing streaks, trophies). Optional: older saves lack it. */
+  log?: LogEntry[];
+  /** trophy id -> unlock time (ms). Optional; see src/core/trophies.ts. */
+  trophies?: Record<string, number>;
 }
+
+/** One finished game in ProfileData.log (short keys keep backups small). */
+export interface LogEntry {
+  /** timestamp (ms) */
+  t: number;
+  /** game id */
+  g: string;
+  o: Outcome;
+  /** difficulty key or bot level */
+  d?: string;
+  /** time taken (ms) */
+  ms?: number;
+  /** opponent rating, for rated games */
+  r?: number;
+  /** daily date key, for daily puzzles */
+  dl?: string;
+  /** score */
+  s?: number;
+}
+const LOG_CAP = 1000;
 
 export interface RatingPoint {
   /** timestamp (ms) */
@@ -155,9 +179,32 @@ export interface ResultSummary {
   dailyStreak?: number;
 }
 
+/** Fired after every recordResult (on the active profile). */
+export interface ResultEvent {
+  profileId: string | null;
+  gameId: string;
+  input: ResultInput;
+  summary: ResultSummary;
+}
+const resultListeners = new Set<(e: ResultEvent) => void>();
+/** Subscribe to every recorded result (trophies, tournaments). Returns an unsubscribe function. */
+export function onResult(fn: (e: ResultEvent) => void): () => void {
+  resultListeners.add(fn);
+  return () => resultListeners.delete(fn);
+}
+
 export function recordResult(gameId: string, r: ResultInput): ResultSummary {
   const summary: ResultSummary = { newBestTime: false, newBestScore: false, streak: 0 };
   mutate((d) => {
+    const log = (d.log ??= []);
+    const e: LogEntry = { t: Date.now(), g: gameId, o: r.outcome };
+    if (r.difficulty) e.d = r.difficulty;
+    if (r.timeMs != null) e.ms = r.timeMs;
+    if (r.opponent) e.r = r.opponent.rating;
+    if (r.daily) e.dl = r.daily;
+    if (r.score != null) e.s = r.score;
+    log.push(e);
+    if (log.length > LOG_CAP) log.splice(0, log.length - LOG_CAP);
     const s = (d.games[gameId] = { ...emptyStats(), ...d.games[gameId] });
     s.played++;
     s.lastPlayed = Date.now();
@@ -213,7 +260,19 @@ export function recordResult(gameId: string, r: ResultInput): ResultSummary {
       summary.dailyStreak = dr.streak;
     }
   });
+  const ev: ResultEvent = { profileId: activeIdStore.get(), gameId, input: r, summary };
+  resultListeners.forEach((fn) => {
+    try { fn(ev); } catch (err) { console.error(err); }
+  });
   return summary;
+}
+
+/** Change any profile's data (the active one or not), saving it and keeping dataStore in step. */
+export function updateProfileData(id: string, fn: (d: ProfileData) => void): void {
+  if (id === activeIdStore.get()) { mutate(fn); return; }
+  const d = readData(id);
+  fn(d);
+  save(`profile:${id}`, d);
 }
 
 export function getStats(gameId: string): GameStats {

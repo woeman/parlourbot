@@ -49,6 +49,8 @@ export default def;
   Call exactly once per finished game. Puzzles: pass `timeMs` and `difficulty`. Daily puzzles: pass `daily: todayKey()`.
 - `ctx.showResult({ title, body, summary, pose, actions })`: the shared win/lose dialog. Pass the summary from `record`.
 - `ctx.save(state)` / `ctx.restore()`: persist the in-progress game (JSON) so it survives closing the app. `save(undefined)` clears it.
+- `ctx.daily`: true when opened as today's daily puzzle (see *Daily puzzles* below).
+- `ctx.recordHeadToHead({ players, winner })`: family pass-and-play results (see below).
 - `ctx.inTutorial`: true while Podrick's interactive tutorial runs. In that mode, load a fixed small tutorial
   puzzle (hard-code it), skip timers/recording, and call `ctx.emit('<event>')` when the player does the thing
   a tutorial step is waiting for.
@@ -128,3 +130,56 @@ then walk through the interface (every button), then let them make 2–4 real mo
 - Bots in `bot.ts`, run heavy search in a Web Worker so the UI never freezes; levels in `def.bots` with approximate
   ratings; the lowest is genuinely beatable by a child. Record rated results with `ctx.record({ outcome, opponent: { rating, rd: 60 } })`.
 - Use `playSound` from `@/ui/sound` and `prefersReducedMotion()` from `@/core/settings` for move animations.
+
+## Daily puzzles: `ctx.daily` (src/core/daily.ts)
+
+The home screen's **Today** panel lists every ready puzzle (and any game with `def.daily: true`) and opens
+`#/play/<id>?daily=1`. In that mode `ctx.daily === true` (always false in tutorials).
+
+- Generate from `dailyPuzzleSeed(ctx.game.id)` so the whole family gets the same puzzle today.
+- Optional: `dailyDifficulty(ids)` picks a difficulty that rises through the week (Monday easiest, Sunday hardest).
+  Pass your difficulty ids easiest first, without 'custom'.
+- Record with `ctx.record({ ..., daily: todayKey(), dailyDetail })` (as Inkwell does). If you don't pass `daily`, the
+  shell fills it in for you while `ctx.daily` is true (except for games that declare `def.daily`, which manage
+  their own daily mode), so the Today panel still ticks it off. Keep a separate save slot for the daily, e.g.
+  `ctx.save({ ...state, daily: todayKey() })`, and ignore a restored daily from another day.
+
+## Pass and play between family members: `ctx.recordHeadToHead` and `PickPlayers`
+
+```tsx
+import { PickPlayers, defaultSeats, seatsRecordable } from '@/ui/PickPlayers';
+const [seats, setSeats] = useState(() => defaultSeats(2));       // [activeProfileId, nextProfileId]
+<PickPlayers seats={seats} onChange={setSeats} labels={['White', 'Black']} />  // in your pass-and-play setup
+// when the game ends:
+if (seatsRecordable(seats)) ctx.recordHeadToHead({ players: [seats[0], seats[1]], winner: winnerSeat == null ? 'draw' : seats[winnerSeat]! });
+```
+
+- `players` are two different profile ids; `winner` is one of them, or `'draw'` (null also means a draw).
+- Stored family-wide (pb:h2h), shown on the Leaderboard's Head to head tab, feeds trophies and tournament nights.
+- Call it once per finished game, in addition to `ctx.record` (which still records for the active profile).
+- A seat may be `null` (a guest): then don't call it.
+
+## Board styles (unlockable, src/core/wardrobe.ts)
+
+The Wardrobe sets `data-board-style` on `<html>`; src/styles/extras.css maps it to these tokens (default walnut,
+always defined). Board games can adopt them for squares, frames and pieces so players' unlocked styles apply:
+
+| token | meaning |
+|---|---|
+| `--board-light` / `--board-dark` | the two square colours (or the board field and its markings) |
+| `--board-frame` | the frame / border around the playing area |
+| `--board-line` | inlay lines, grid lines and points |
+| `--board-ink` | coordinates and labels drawn on the frame |
+| `--piece-light` / `--piece-dark` | the two sides' pieces |
+| `--piece-rim` | outline / rim of pieces |
+
+e.g. `fill="var(--board-dark, #8a5a36)"`. Keep your own fallback so the board still looks right outside the shell.
+Card backs need nothing from games: `PlayingCard` already reads `--card-back` / `--card-brass` / `--pc-gold`, and the
+Wardrobe sets them via `data-card-back`. Don't hard-code back colours on `.pcard` or you'll override the player's choice.
+
+## Trophies and results events
+
+`onResult(fn)` in src/core/profiles.ts fires after every `recordResult`; `onHeadToHead(fn)` in src/core/h2h.ts after every
+head-to-head. Trophies (src/core/achievements.ts) read stats, `ProfileData.log` (the last 1000 results, with difficulty and
+opponent rating) and head-to-heads. To be credited with "Beat <bot>", record the bot level in `difficulty`
+(either the bot id, or ending in `-<botId>`) or pass the bot's exact `opponent.rating`.

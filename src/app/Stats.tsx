@@ -67,6 +67,9 @@ export function Stats() {
           </>
         )}
         {view === 'family' && <FamilyTable profiles={profiles} />}
+        {view === 'family' && profiles.length > 1 && (
+          <p class="center"><a class="btn" href="#/leaderboard">Full leaderboard and head-to-head</a></p>
+        )}
         <p class="center" style={{ marginTop: '20px' }}>
           <a class="link-on-bg" href="#/ratings">What do the ratings mean?</a>
         </p>

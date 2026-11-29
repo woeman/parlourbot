@@ -7,6 +7,9 @@ import { Podrick } from '@/podrick/Podrick';
 import { Modal } from '@/ui/Modal';
 import { say } from '@/podrick/speech';
 import { go } from './router';
+import { trophyList } from '@/core/trophies';
+import type { Trophy } from '@/core/achievements';
+import { TrophyMedal } from '@/ui/TrophyMedal';
 
 const COLOUR_NAMES: Record<string, string> = {
   '#7b3940': 'Dusty claret', '#34584a': 'Bottle green', '#3a4a6b': 'Ink blue', '#8a6a2e': 'Tarnished brass',
@@ -32,6 +35,7 @@ export function Profiles({ firstRun = false }: { firstRun?: boolean }) {
   const profiles = useStore(profilesStore);
   const active = useStore(activeIdStore);
   const [editing, setEditing] = useState<Profile | 'new' | null>(null);
+  const trophies = trophyList();
 
   if (firstRun) {
     return (
@@ -69,6 +73,8 @@ export function Profiles({ firstRun = false }: { firstRun?: boolean }) {
             const isActive = p.id === active;
             const d = readData(p.id);
             const played = Object.values(d.games).reduce((n, s) => n + (s?.played ?? 0), 0);
+            const tro = Object.entries(d.trophies ?? {}).sort((a, b) => b[1] - a[1]);
+            const recent = tro.slice(0, 3).map(([tid]) => trophies.find((t) => t.id === tid)).filter((t): t is Trophy => !!t);
             return (
               <li class={`place-card ${isActive ? 'is-active' : ''}`}>
                 <button class="place-card__main" onClick={() => (isActive ? go('') : playAs(p))} aria-label={isActive ? `${p.name}, playing now. Go to the games room` : `Play as ${p.name}`}>
@@ -76,6 +82,12 @@ export function Profiles({ firstRun = false }: { firstRun?: boolean }) {
                   <span class="place-card__text">
                     <span class="place-card__name">{p.name}</span>
                     <span class="place-card__meta">{isActive ? 'Playing now' : played ? `${played} game${played === 1 ? '' : 's'} played` : 'No games yet. Lucky them.'}</span>
+                    {tro.length > 0 && (
+                      <span class="place-card__trophies" title={recent.map((t) => t.title).join(', ')}>
+                        {recent.map((t) => <TrophyMedal trophy={t} unlocked size={20} />)}
+                        <span>{tro.length} troph{tro.length === 1 ? 'y' : 'ies'}</span>
+                      </span>
+                    )}
                   </span>
                 </button>
                 <button class="btn btn--small btn--ghost place-card__edit" onClick={() => setEditing(p)} aria-label={`Edit ${p.name}`}>Edit</button>

@@ -1,6 +1,7 @@
 import type { PodrickPose } from '@/podrick/Podrick';
 import type { ResultInput, ResultSummary, GameStats, DailyRecord } from './profiles';
 import type { GameDef } from './registry';
+import type { HeadToHeadInput } from './h2h';
 
 /**
  * What the shell hands to each game's UI component.
@@ -29,6 +30,18 @@ export interface GameContext {
   emit(event: string, data?: unknown): void;
   /** true while the interactive tutorial is running */
   inTutorial: boolean;
+  /**
+   * true when the player opened today's daily puzzle (#/play/<id>?daily=1, e.g. from the Today panel).
+   * Generate from `dailyPuzzleSeed(ctx.game.id)` (@/core/daily) and record with `daily: todayKey()`.
+   * If you forget `daily`, the shell fills it in while ctx.daily is true. Always false in tutorials.
+   */
+  daily: boolean;
+  /**
+   * Pass-and-play between two family members: record who beat whom (family-wide, not per profile).
+   * Use `PickPlayers` from @/ui/PickPlayers to choose the two profiles. Ignored in tutorials.
+   * Call once per finished game, as well as (not instead of) ctx.record.
+   */
+  recordHeadToHead(r: HeadToHeadInput): void;
   /** Save/restore an in-progress game for the active profile. */
   save(state: unknown | undefined): void;
   restore<T>(): T | undefined;

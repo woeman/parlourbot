@@ -9,6 +9,12 @@ import { Stats } from './Stats';
 import { Ratings } from './Ratings';
 import { Settings } from './Settings';
 import { PodrickDock } from '@/podrick/PodrickDock';
+import { TrophyToasts } from '@/ui/TrophyToasts';
+import { Trophies } from './extras/Trophies';
+import { Leaderboard } from './extras/Leaderboard';
+import { Almanac } from './extras/Almanac';
+import { Tournament } from './extras/Tournament';
+import { Wardrobe } from './extras/Wardrobe';
 import { Podrick, PODRICK_POSES } from '@/podrick/Podrick';
 
 /** Dev-only: every pose at several sizes, at #/dev/podrick */
@@ -38,17 +44,23 @@ export function App() {
   else
     switch (route.name) {
       case 'room': page = <Room room={route.room} />; break;
-      case 'play': page = <GameScreen key={route.game} gameId={route.game} startTutorial={route.tutorial} />; break;
+      case 'play': page = <GameScreen key={`${route.game}${route.daily ? ':daily' : ''}`} gameId={route.game} startTutorial={route.tutorial} daily={!!route.daily} />; break;
       case 'profiles': page = <Profiles />; break;
       case 'stats': page = <Stats />; break;
       case 'ratings': page = <Ratings />; break;
       case 'settings': page = <Settings />; break;
+      case 'trophies': page = <Trophies />; break;
+      case 'leaderboard': page = <Leaderboard />; break;
+      case 'almanac': page = <Almanac focus={route.game} />; break;
+      case 'tournament': page = <Tournament />; break;
+      case 'wardrobe': page = <Wardrobe />; break;
       default: page = <Home />;
     }
   return (
     <>
       {page}
       <PodrickDock />
+      <TrophyToasts />
     </>
   );
 }
