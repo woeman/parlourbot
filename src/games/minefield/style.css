@@ -1,0 +1,283 @@
+/* Minefield: raised paper tiles, inked numbers */
+.minefield {
+  --mf-cell: 32px;
+  --mf-raise-top: var(--surface, #fffdf8);
+  --mf-raise-bot: var(--surface-3, #ebe4d4);
+  --mf-open: var(--surface-2, #f7f3ea);
+  --mf-line: var(--line, #d9d0bd);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.minefield-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+}
+.minefield-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: min(100%, 420px);
+}
+.minefield-counter,
+.minefield-timer {
+  min-width: 82px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: var(--shadow-1);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.2rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-900);
+}
+.minefield-counter .minefield-mine {
+  color: var(--ink-900);
+}
+.minefield-mode {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1.5px solid var(--brass-600);
+  background: var(--cream-100);
+  cursor: pointer;
+  min-height: 44px;
+}
+.minefield-mode span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--ink-700);
+  transition: background 0.15s, color 0.15s;
+}
+.minefield-mode span svg {
+  width: 18px;
+  height: 18px;
+}
+.minefield-mode span.is-on {
+  background: var(--walnut-700);
+  color: var(--cream-50);
+}
+.minefield-mode span.is-on .minefield-flag__cloth {
+  fill: #ff8a8a;
+}
+
+/* ---- board ---- */
+.minefield-scroller {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+.minefield-wrap {
+  max-width: 100%;
+  overflow: auto;
+  touch-action: pan-x pan-y;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 10px;
+  overscroll-behavior: contain;
+}
+.minefield-board {
+  display: grid;
+  gap: 0;
+  padding: 6px;
+  background: color-mix(in srgb, var(--line, #d9d0bd) 75%, var(--text, #1d1a17));
+  border-radius: 10px;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.25), var(--shadow-1);
+  width: max-content;
+  outline: none;
+  -webkit-touch-callout: none;
+}
+.minefield-board:focus-visible {
+  box-shadow: 0 0 0 3px var(--focus), var(--shadow-1);
+}
+.minefield-cell {
+  width: var(--mf-cell);
+  height: var(--mf-cell);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: calc(var(--mf-cell) * 0.6);
+  line-height: 1;
+  cursor: pointer;
+  position: relative;
+  background: linear-gradient(160deg, var(--mf-raise-top), var(--mf-raise-bot));
+  box-shadow: inset 1.5px 1.5px 0 rgba(255, 255, 255, 0.85), inset -1.5px -1.5px 0 rgba(60, 45, 25, 0.3);
+  border-radius: calc(var(--mf-cell) * 0.12);
+  transform: scale(0.94);
+}
+.minefield-cell:hover:not(.is-open) {
+  background: linear-gradient(160deg, var(--surface, #fffdf8), var(--surface-2, #f7f3ea));
+}
+.minefield-cell.is-open {
+  background: var(--mf-open);
+  box-shadow: inset 0 0 0 0.5px var(--mf-line);
+  border-radius: 0;
+  transform: none;
+  cursor: default;
+}
+.minefield-cell.is-fresh {
+  animation: minefield-open 0.32s ease-out both;
+}
+@keyframes minefield-open {
+  0% {
+    background: linear-gradient(160deg, var(--mf-raise-top), var(--mf-raise-bot));
+    transform: scale(0.94);
+    color: transparent;
+  }
+  45% {
+    transform: scale(0.8);
+    color: transparent;
+  }
+  100% {
+    transform: none;
+  }
+}
+/* muted inks, still distinct in hue and lightness (and the digit itself is the real cue) */
+.minefield-cell.n1 { color: #34558a; } /* faded indigo */
+.minefield-cell.n2 { color: #4c6b38; } /* moss */
+.minefield-cell.n3 { color: #9a3b30; } /* oxblood */
+.minefield-cell.n4 { color: #2b335c; } /* iron-gall navy */
+.minefield-cell.n5 { color: #6e3a24; } /* umber */
+.minefield-cell.n6 { color: #3a6966; } /* verdigris */
+.minefield-cell.n7 { color: #24201c; } /* lamp black */
+.minefield-cell.n8 { color: #6a645c; } /* ash */
+.minefield-cell svg {
+  width: 70%;
+  height: 70%;
+}
+.minefield-flag {
+  color: var(--ink-900);
+}
+.minefield-flag__cloth {
+  fill: var(--accent, #8c2f39);
+}
+.minefield-cell.is-flag {
+  animation: minefield-plant 0.18s ease-out;
+}
+@keyframes minefield-plant {
+  from {
+    transform: scale(0.94) translateY(-3px);
+  }
+}
+.minefield-cell.is-wrong::after {
+  content: '';
+  position: absolute;
+  inset: 18%;
+  background:
+    linear-gradient(45deg, transparent 44%, #b2302b 44% 56%, transparent 56%),
+    linear-gradient(-45deg, transparent 44%, #b2302b 44% 56%, transparent 56%);
+}
+.minefield-cell.is-mine {
+  color: var(--ink-900);
+  animation: minefield-show 0.4s ease both;
+}
+.minefield-cell.is-boom {
+  background: #b5584c;
+  color: #1d1a17;
+  animation: minefield-boom 0.45s ease;
+}
+@keyframes minefield-show {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes minefield-boom {
+  0% {
+    transform: scale(1.4);
+    background: #e0b35c;
+  }
+}
+.minefield-cell.is-hint {
+  z-index: 2;
+  box-shadow: 0 0 0 3px var(--brass-400), 0 0 12px 3px rgba(212, 168, 69, 0.8);
+  animation: minefield-glow 1.2s ease-in-out infinite alternate;
+}
+.minefield-cell.is-hintsrc {
+  z-index: 1;
+  box-shadow: inset 0 0 0 2.5px var(--pen);
+}
+@keyframes minefield-glow {
+  to {
+    box-shadow: 0 0 0 3px var(--brass-400), 0 0 4px 1px rgba(212, 168, 69, 0.4);
+  }
+}
+.minefield-cell.is-cursor {
+  outline: 2.5px solid var(--pen);
+  outline-offset: -2.5px;
+  z-index: 3;
+}
+.minefield-board:not(:focus-visible) .minefield-cell.is-cursor {
+  outline: none;
+}
+[data-status='lost'] .minefield-cell:not(.is-open) {
+  cursor: default;
+}
+
+.minefield-zoom {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(100%, 320px);
+  font-weight: 700;
+  font-size: 1.3rem;
+  color: var(--ink-700);
+}
+.minefield-zoom input {
+  flex: 1;
+  accent-color: var(--pen);
+  height: 32px;
+}
+.minefield-help {
+  margin: 0;
+  font-size: 0.88rem;
+  text-align: center;
+  min-height: 1.3em;
+}
+.minefield-form {
+  display: grid;
+  gap: 10px;
+}
+.minefield-field {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.minefield-field input {
+  width: 90px;
+  min-height: 40px;
+  font: inherit;
+  padding: 4px 8px;
+  border: 1.5px solid var(--cream-300);
+  border-radius: 8px;
+  background: #fff;
+}
+@media (prefers-reduced-motion: reduce) {
+  .minefield-cell.is-fresh,
+  .minefield-cell.is-hint {
+    animation: none;
+  }
+}
+.minefield-help.is-note {
+  color: var(--claret-600);
+  font-weight: 600;
+}

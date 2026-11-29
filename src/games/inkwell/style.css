@@ -1,0 +1,367 @@
+/* Inkwell: letter tiles on paper */
+.inkwell {
+  /* muted iron-gall palette: faded moss, tarnished ochre, ash. Shapes in the corner of each
+     tile (filled square = right place, ring = elsewhere) keep them apart without colour. */
+  --ink-correct: #5a7046;
+  --ink-present: #a5843a;
+  --ink-absent: #7d766d;
+  --ink-blank: var(--surface, #fffdf8);
+  --ink-edge: var(--pencil, #77706a);
+  --ink-tile: max(38px, min(62px, calc((100vw - 64px) / 5), calc((100vh - 540px) / 6)));
+  --ink-key-h: clamp(44px, 6.4vh, 56px);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: 520px;
+  margin: 0 auto;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.inkwell-loading {
+  color: var(--text-muted);
+  padding: 40px 0;
+}
+.inkwell-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+}
+.inkwell-strict[aria-pressed='true'] {
+  background: linear-gradient(180deg, #2f4f84, var(--pen, #23406e));
+  color: #fff;
+  border-color: #172b4b;
+}
+.inkwell-check {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid currentColor;
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 1;
+}
+.inkwell-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-family: var(--font-display);
+  color: var(--text-muted, #6b6259);
+}
+.inkwell-title {
+  font-size: 1.05rem;
+  letter-spacing: 0.04em;
+}
+.inkwell-badge {
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--pen);
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: 0 7px;
+}
+.inkwell-toastwrap {
+  position: relative;
+  height: 0;
+  width: 100%;
+  z-index: 5;
+}
+.inkwell-toast {
+  position: absolute;
+  left: 50%;
+  top: -4px;
+  transform: translateX(-50%);
+  background: var(--text, #1d1a17);
+  color: var(--surface, #fffdf8);
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-size: 0.92rem;
+  white-space: nowrap;
+  box-shadow: var(--shadow-1);
+  animation: inkwell-toast 0.2s ease;
+}
+@keyframes inkwell-toast {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -6px);
+  }
+}
+
+/* ---- grid ---- */
+.inkwell-grid {
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  background: var(--surface);
+  border-radius: 12px;
+  box-shadow: var(--shadow-1);
+  border: 1px solid var(--line);
+}
+.inkwell-row {
+  display: grid;
+  grid-template-columns: repeat(5, var(--ink-tile));
+  gap: 6px;
+}
+.inkwell-row.is-shake {
+  animation: inkwell-shake 0.5s ease;
+}
+@keyframes inkwell-shake {
+  10%, 90% { transform: translateX(-2px); }
+  20%, 80% { transform: translateX(4px); }
+  30%, 50%, 70% { transform: translateX(-7px); }
+  40%, 60% { transform: translateX(7px); }
+}
+.inkwell-tile {
+  width: var(--ink-tile);
+  height: var(--ink-tile);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: calc(var(--ink-tile) * 0.56);
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--pen);
+  background: var(--ink-blank);
+  border: 2px solid var(--line);
+  border-radius: 6px;
+  transition: border-color 0.1s;
+}
+.inkwell-tile.is-filled {
+  border-color: var(--ink-edge);
+  animation: inkwell-pop 0.12s ease;
+}
+@keyframes inkwell-pop {
+  50% { transform: scale(1.08); }
+}
+.inkwell-tile.is-correct,
+.inkwell-tile.is-present,
+.inkwell-tile.is-absent {
+  color: #fff;
+  border-color: transparent;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
+}
+.inkwell-tile.is-correct { background: var(--ink-correct); }
+.inkwell-tile {
+  position: relative;
+}
+.inkwell-tile.is-correct::after,
+.inkwell-tile.is-present::after {
+  content: '';
+  position: absolute;
+  right: 9%;
+  bottom: 9%;
+  width: 16%;
+  height: 16%;
+  opacity: 0.8;
+}
+.inkwell-tile.is-correct::after {
+  background: #fff;
+  border-radius: 1px;
+}
+.inkwell-tile.is-present::after {
+  border: 2px solid #fff;
+  border-radius: 50%;
+}
+.inkwell-tile.is-flip::after {
+  animation: inkwell-mark 0.5s ease both;
+  animation-delay: inherit;
+}
+@keyframes inkwell-mark {
+  0%, 50% { opacity: 0; }
+}
+.inkwell-tile.is-present { background: var(--ink-present); }
+.inkwell-tile.is-absent { background: var(--ink-absent); }
+/* waiting for its turn in the flip: still looks blank */
+.inkwell-tile.is-pending {
+  background: var(--ink-blank);
+  color: var(--pen);
+  border-color: var(--ink-edge);
+}
+.inkwell-tile.is-flip {
+  animation: inkwell-flip 0.5s ease both;
+}
+@keyframes inkwell-flip {
+  0% {
+    transform: rotateX(0);
+    background: var(--ink-blank);
+    color: var(--pen);
+    border-color: var(--ink-edge);
+  }
+  49% {
+    transform: rotateX(90deg);
+    background: var(--ink-blank);
+    color: var(--pen);
+    border-color: var(--ink-edge);
+  }
+  51% {
+    transform: rotateX(90deg);
+  }
+  100% {
+    transform: rotateX(0);
+  }
+}
+
+.inkwell-notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  font-size: 0.85rem;
+}
+.inkwell-notes span {
+  background: var(--surface);
+  border: 1px dashed var(--pencil);
+  color: var(--text-muted, #6b6259);
+  border-radius: 999px;
+  padding: 1px 10px;
+}
+.inkwell-msg {
+  color: var(--text-muted, #6b6259);
+  max-width: 34ch;
+  margin: 0;
+}
+
+/* ---- keyboard ---- */
+.inkwell-kb {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 4px;
+}
+.inkwell-kbrow {
+  display: flex;
+  gap: 5px;
+  justify-content: center;
+}
+.inkwell-kbrow:nth-child(2) {
+  padding: 0 4.5%;
+}
+.inkwell-key {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 46px;
+  height: var(--ink-key-h);
+  border: 1px solid var(--line, #d9d0bd);
+  border-bottom-width: 3px;
+  border-radius: 7px;
+  background: linear-gradient(180deg, var(--surface, #fffdf8), var(--surface-3, #ebe4d4));
+  color: var(--text, #1d1a17);
+  font-weight: 700;
+  font-size: 1.05rem;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  touch-action: manipulation;
+  transition: background 0.25s, color 0.25s, transform 0.06s;
+}
+.inkwell-key:active {
+  transform: translateY(2px);
+  border-bottom-width: 1px;
+}
+.inkwell-key.is-wide {
+  flex: 1.6 1 0;
+  max-width: 76px;
+  font-size: 0.8rem;
+  letter-spacing: 0.02em;
+}
+.inkwell-key.is-correct,
+.inkwell-key.is-present,
+.inkwell-key.is-absent {
+  color: #fff;
+  border-color: rgba(0, 0, 0, 0.25);
+}
+.inkwell-key.is-correct { background: var(--ink-correct); }
+.inkwell-key.is-present { background: var(--ink-present); }
+.inkwell-key.is-absent { background: var(--ink-absent); opacity: 0.85; }
+
+/* ---- results ---- */
+.inkwell-stats {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  margin: 10px 0 4px;
+}
+.inkwell-stats div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 52px;
+}
+.inkwell-stats b {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  line-height: 1.1;
+}
+.inkwell-stats span {
+  font-size: 0.75rem;
+  color: var(--text-muted, #6b6259);
+}
+.inkwell-disthead {
+  font-size: 1rem;
+  text-align: center;
+  margin: 12px 0 6px;
+}
+.inkwell-dist {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.inkwell-distrow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+}
+.inkwell-distn {
+  width: 1em;
+  text-align: right;
+  font-weight: 700;
+}
+.inkwell-distbar-wrap {
+  flex: 1;
+}
+.inkwell-distbar {
+  display: block;
+  background: var(--ink-absent);
+  color: #fff;
+  text-align: right;
+  padding: 0 7px;
+  border-radius: 4px;
+  font-weight: 700;
+  min-width: 22px;
+  transition: width 0.5s ease;
+}
+.inkwell-distbar.is-now {
+  background: var(--ink-correct);
+}
+.inkwell-copied {
+  margin: 8px 0 0;
+  color: var(--ok);
+  font-weight: 600;
+}
+.inkwell-next {
+  font-size: 0.85rem;
+  margin: 6px 0 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inkwell-tile.is-flip,
+  .inkwell-row.is-shake,
+  .inkwell-tile.is-filled {
+    animation-duration: 0.01s;
+  }
+}
+/* lesson: smaller board so the keyboard sits above the tutorial bubble on phones */
+.inkwell.is-tut {
+  --ink-tile: min(44px, calc((100vw - 64px) / 5));
+  --ink-key-h: 44px;
+}
