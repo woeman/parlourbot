@@ -1,0 +1,474 @@
+/* Rummy: worn baize, one gaslight. Every class is prefixed rummy-. */
+.rummy {
+  --rummy-ink: #ece4cf;
+  --rummy-dim: rgba(236, 228, 207, 0.72);
+  --rummy-line: rgba(236, 228, 207, 0.22);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 980px;
+  margin: 0 auto;
+  color: var(--rummy-ink);
+}
+
+.rummy-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.rummy-bar__what {
+  font-size: 0.9rem;
+  color: var(--text-on-bg);
+  opacity: 0.85;
+  font-style: italic;
+}
+
+/* ---------- opponents ---------- */
+.rummy-opps {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.rummy-opp {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 240px;
+  padding: 6px 10px 4px;
+  border-radius: 10px;
+  background: rgba(10, 20, 14, 0.28);
+  box-shadow: inset 0 0 0 1px var(--rummy-line);
+  transition: box-shadow 0.2s, background 0.2s;
+}
+.rummy-opp.is-turn {
+  background: rgba(60, 50, 20, 0.35);
+  box-shadow: inset 0 0 0 2px var(--brass-400);
+}
+.rummy-opp__name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.95rem;
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rummy-opp__nm {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rummy-opp__name .rummy-score {
+  flex: none;
+}
+.rummy-opp__fan {
+  position: relative;
+  height: 30px;
+  margin: 4px 0 2px;
+}
+.rummy-opp__back {
+  position: absolute;
+  top: 0;
+  width: 21px;
+  height: 30px;
+  border-radius: 3px;
+  background: repeating-linear-gradient(45deg, rgba(255, 240, 210, 0.16) 0 2px, transparent 2px 5px), var(--card-back, #4a1f26);
+  border: 1px solid var(--card-gold, #b38a2e);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  transition: left 0.25s ease;
+}
+.rummy-opp__count {
+  position: absolute;
+  right: 0;
+  top: 5px;
+  font-size: 0.85rem;
+  color: var(--rummy-dim);
+}
+.rummy-opp__status {
+  font-size: 0.8rem;
+  color: var(--rummy-dim);
+  font-style: italic;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-height: 1.2em;
+}
+.rummy-score {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.85rem;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.3);
+  color: var(--brass-400);
+  box-shadow: inset 0 0 0 1px rgba(187, 160, 102, 0.4);
+}
+
+/* ---------- stock and discard ---------- */
+.rummy-centre {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 22px;
+  padding: 6px 0 0;
+  position: relative;
+}
+.rummy-pile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  --card-w: clamp(58px, 15vw, 86px);
+}
+.rummy-pile__label {
+  font-size: 0.8rem;
+  color: var(--rummy-dim);
+  letter-spacing: 0.03em;
+}
+.rummy-pile--discard {
+  min-width: calc(var(--card-w) + 10px);
+}
+.rummy-pile__under {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%) rotate(-7deg) translateX(-5px);
+  filter: brightness(0.82);
+}
+.rummy-pile__top {
+  animation: rummy-land 0.28s cubic-bezier(0.2, 1.2, 0.5, 1);
+}
+.rummy-pass {
+  align-self: center;
+}
+
+/* ---------- table melds ---------- */
+.rummy-table {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  justify-content: center;
+  align-items: flex-end;
+  min-height: 64px;
+  padding: 8px;
+  border-radius: 14px;
+  background: radial-gradient(ellipse at 50% 40%, rgba(255, 220, 160, 0.06), transparent 70%), rgba(0, 0, 0, 0.12);
+  box-shadow: inset 0 0 0 1px var(--rummy-line), inset 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+.rummy-table__empty {
+  align-self: center;
+  font-style: italic;
+  font-size: 0.85rem;
+  color: var(--rummy-dim);
+}
+.rummy-meld {
+  --card-w: 40px;
+  position: relative;
+  display: flex;
+  padding: 4px 4px 16px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  animation: rummy-land 0.3s ease;
+  min-height: 44px;
+}
+.rummy-meld .pcard + .pcard {
+  margin-left: -22px;
+}
+.rummy-meld.is-target {
+  background: rgba(187, 160, 102, 0.2);
+  box-shadow: 0 0 0 2px var(--brass-400), 0 0 14px rgba(220, 180, 90, 0.45);
+}
+.rummy-meld__owner {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  text-align: center;
+  font-size: 0.68rem;
+  color: var(--rummy-dim);
+  white-space: nowrap;
+}
+
+/* ---------- prompt, actions ---------- */
+.rummy-prompt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 12px;
+  min-height: 30px;
+  text-align: center;
+}
+.rummy-prompt__text {
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+}
+.rummy-steps {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.rummy-steps li {
+  padding: 1px 8px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--rummy-line);
+  color: var(--rummy-dim);
+}
+.rummy-steps li.is-on {
+  background: var(--brass-500);
+  color: var(--walnut-900);
+  box-shadow: none;
+  font-weight: 700;
+}
+.rummy-steps li.is-done {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+.rummy-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+}
+.rummy-actions .btn {
+  min-height: 40px;
+}
+.rummy-actions__spacer {
+  flex: 1 1 0;
+  min-width: 4px;
+  max-width: 40px;
+}
+.rummy-actions .btn--ghost {
+  color: var(--rummy-ink);
+  border-color: var(--rummy-line);
+}
+.rummy-actions .btn--ghost.is-on {
+  border-color: var(--brass-400);
+  color: var(--brass-400);
+}
+
+/* ---------- your hand ---------- */
+.rummy-me {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  padding: 0 4px;
+}
+.rummy-me__name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.rummy-dw {
+  color: var(--rummy-dim);
+}
+.rummy-dw strong {
+  color: var(--rummy-ink);
+  font-size: 1.05rem;
+}
+.rummy-hand {
+  position: relative;
+  width: 100%;
+  touch-action: none;
+}
+.rummy-hand__slot {
+  position: absolute;
+}
+.rummy-hand__slot.is-meld::after {
+  content: '';
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: -6px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--brass-400);
+  opacity: 0.8;
+}
+.rummy-hand__slot.is-new .pcard {
+  animation: rummy-draw 0.32s cubic-bezier(0.2, 1.1, 0.5, 1);
+}
+.rummy-hand__slot.is-deal .pcard {
+  animation: rummy-deal 0.38s ease both;
+  animation-delay: var(--d, 0ms);
+}
+
+/* ---------- end of hand (inside the shared Modal) ---------- */
+.rummy-end__panel h2 {
+  margin: 0 0 8px;
+}
+.rummy-end__group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.rummy-end__groupcards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+.rummy-end__none {
+  font-size: 0.85rem;
+  font-style: italic;
+  color: var(--ink-500);
+  line-height: 50px;
+}
+.rummy-end__reason {
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--ink-500);
+  margin: 4px 0 8px;
+}
+.rummy-end__seat {
+  padding: 8px 0;
+  border-top: 1px solid var(--cream-300);
+}
+.rummy-end__who {
+  font-size: 0.95rem;
+}
+.rummy-end__cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: center;
+  margin: 4px 0;
+}
+.rummy-end__tag {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-500);
+}
+.rummy-end__pts {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.rummy-end__actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 10px;
+}
+.rummy-mini {
+  --card-w: 38px;
+  display: inline-flex;
+}
+.rummy-mini .pcard + .pcard {
+  margin-left: -19px;
+}
+
+/* ---------- setup ---------- */
+.rummy-setup h2 {
+  margin-top: 0;
+}
+.rummy-setup__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0 6px;
+  flex-wrap: wrap;
+  font-weight: 600;
+}
+.rummy-setup__note {
+  margin: 2px 0 6px;
+  font-size: 0.85rem;
+  color: var(--ink-500);
+}
+
+/* ---------- motion ---------- */
+@keyframes rummy-land {
+  from {
+    transform: translateY(-14px) scale(1.05);
+    opacity: 0.3;
+  }
+}
+@keyframes rummy-draw {
+  from {
+    transform: translateY(-80px);
+    opacity: 0;
+  }
+}
+@keyframes rummy-deal {
+  from {
+    transform: translateY(-160px) rotate(8deg);
+    opacity: 0;
+  }
+}
+.rummy--still *,
+.rummy--still *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+.rummy-mid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+@media (min-width: 860px) {
+  .rummy-mid {
+    flex-direction: row;
+    align-items: stretch;
+  }
+  .rummy-mid .rummy-centre {
+    flex: none;
+    padding: 4px 12px 0;
+  }
+  .rummy-mid .rummy-table {
+    flex: 1;
+    min-height: 150px;
+    align-content: center;
+  }
+  .rummy-mid--gin {
+    justify-content: center;
+  }
+}
+@media (min-width: 760px) {
+  .rummy-meld {
+    --card-w: 52px;
+  }
+  .rummy-meld .pcard + .pcard {
+    margin-left: -28px;
+  }
+  .rummy-mini {
+    --card-w: 44px;
+  }
+  .rummy-mini .pcard + .pcard {
+    margin-left: -22px;
+  }
+  .rummy-opp__fan {
+    height: 34px;
+  }
+}
+
+/* the card just taken from the discard pile (may not be thrown back this turn) */
+.rummy-hand__slot.is-taken::before {
+  content: '';
+  position: absolute;
+  z-index: 200;
+  left: 6px;
+  top: -9px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--brass-400);
+  box-shadow: 0 0 6px rgba(220, 180, 90, 0.8);
+}
