@@ -313,7 +313,7 @@ function DrillLevel({ ctx, drill, onSolved, solved }: LevelProps & { drill: Dril
     if (solved) return;
     if (t.ok.includes(sq)) {
       const n = applyDrill(drill, st, sq);
-      playSound(drill.mode === 'sweep' && st.foes.some((f) => f.sq === sq) ? 'flip' : st.left.includes(sq) ? 'chime' : 'place');
+      playSound(drill.mode === 'sweep' && st.foes.some((f) => f.sq === sq) ? 'piece-capture' : st.left.includes(sq) ? 'chime' : 'piece-chess');
       setHist([...hist, st]);
       setSt(n);
       setLastFrom(st.at);
@@ -381,7 +381,7 @@ function HiddenLevel({ ctx, hq, onSolved, solved }: LevelProps & { hq: HiddenQue
     if (hq.blockers.some((b) => b.sq === sq)) { ctx.say('A White piece stands there. She is not hiding under it.', 'think'); return; }
     if (clues.some((c) => c.sq === sq)) return;
     if (sq === hq.queen) {
-      playSound('win');
+      playSound('ui-fanfare');
       onSolved(hiddenStars(guesses.length, hinted.current), `There she is, on ${sq}. Every clue fits.`);
       return;
     }
@@ -448,7 +448,7 @@ function PawnWarLevel({ ctx, spec, onSolved, solved }: LevelProps) {
 
   const play = (m: { from: number; to: number; ep?: boolean }) => {
     const n = pawnApply(st, m);
-    playSound(st.b[m.to] || m.ep ? 'flip' : 'place');
+    playSound(st.b[m.to] || m.ep ? 'piece-capture' : 'piece-chess');
     setSt(n);
     setSel(null);
     setArrow([]);
@@ -461,7 +461,7 @@ function PawnWarLevel({ ctx, spec, onSolved, solved }: LevelProps) {
       const r = pawnBotMove(n, s.depth, rng, s.noise);
       if (!r) { setBusy(false); return; }
       const n2 = pawnApply(n, r);
-      playSound(n.b[r.to] || r.ep ? 'flip' : 'place');
+      playSound(n.b[r.to] || r.ep ? 'piece-capture' : 'piece-chess');
       setSt(n2);
       setLast({ from: sqName(r.from), to: sqName(r.to) });
       setBusy(false);

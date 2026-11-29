@@ -38,12 +38,12 @@ export function LessonView({ ctx, lesson, onFinished }: { ctx: GameContext; less
       c.move(m.uci);
       setFen(c.fen());
       succeed(t.right);
-    } else { setSlips(slips + 1); playSound('oops'); setNote(`${m.san}: not this time. ${t.wrong}`); }
+    } else { setSlips(slips + 1); playSound('puzzle-error'); setNote(`${m.san}: not this time. ${t.wrong}`); }
   };
   const onTap = (sq: Sq) => {
     if (!t || t.kind !== 'tap' || ok) return;
     if (t.squares.includes(sq)) { setMarks([{ square: sq, kind: 'ring', color: 'good' }]); succeed(t.right); }
-    else { setSlips(slips + 1); setMarks([{ square: sq, kind: 'cross', color: 'bad' }]); playSound('oops'); setNote(`Not ${sq}. ${t.wrong}`); }
+    else { setSlips(slips + 1); setMarks([{ square: sq, kind: 'cross', color: 'bad' }]); playSound('puzzle-error'); setNote(`Not ${sq}. ${t.wrong}`); }
   };
   const side = st.fen.split(' ')[1] === 'b' ? 'b' : 'w';
   const moveTask = t?.kind === 'move' && !ok;

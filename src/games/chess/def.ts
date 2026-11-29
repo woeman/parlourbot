@@ -10,6 +10,8 @@ const def: GameDef = {
   icon: ICONS.chess,
   status: 'ready',
   twoPlayer: true,
+  /** Podrick's Problem: a checkmate puzzle a day on the Today panel (problem.ts) */
+  daily: true,
   bots: [
     { id: 'pip', name: 'Pip the Bootboy', rating: 400, blurb: 'Moves whatever is nearest. Sometimes spots a checkmate, then forgets.' },
     { id: 'maud', name: 'Cousin Maud', rating: 800, blurb: 'Looks one move ahead. Leaves pieces about like gloves.' },

@@ -201,7 +201,7 @@ function LevelScreen({ ctx, set, i, prog, award, onGo }: { ctx: GameContext; set
     if (result) return;
     const gained = award(level.id, stars);
     setResult({ stars, note });
-    playSound('win');
+    playSound('ui-fanfare');
     // One result per set, when its last level is first solved: recording every puzzle as a chess "win"
     // would hand out the game's trophies for free (see the report for a suggested shared "practice" record).
     const all = set.ids.every((id) => id === level.id || prog.stars[id]);

@@ -5,7 +5,7 @@
  * deliberate blunders. Pure TypeScript: runs in the worker (worker.ts) or directly in tests.
  */
 import {
-  Position, P, N, B, R, Q, K, mFrom, mTo, mPromo, mFlag, F_EP, F_CASTLE, START_FEN,
+  Position, P, N, B, R, Q, K, mFrom, mTo, mPromo, mFlag, mk, F_EP, F_CASTLE, START_FEN, HILL, KING_TARGETS,
   type ChessGame,
 } from './engine';
 
@@ -122,8 +122,9 @@ export function evaluate(pos: Position): number {
     } else if (a === B) { if (side === 0) wb++; else bb++; }
   }
   // pawn structure
+  const horde = pos.variant === 'horde';
   for (let f = 0; f < 8; f++) {
-    for (let side = 0; side < 2; side++) {
+    for (let side = horde ? 1 : 0; side < 2; side++) {
       const n = pawnFiles[side][f];
       if (!n) continue;
       const sign = side === 0 ? 1 : -1;
@@ -173,13 +174,71 @@ export function evaluate(pos: Position): number {
     const weakHasPawns = pawnFiles[1 - strong].some((x) => x > 0);
     if (!weakHasPawns) {
       const wk = pos.kings[1 - strong], sk = pos.kings[strong];
+      if (wk < 0 || sk < 0) return (score + (pos.special ? variantTerms(pos) : 0)) * pos.side;
       const cd = Math.max(3 - (wk & 7), (wk & 7) - 4) + Math.max(3 - (wk >> 3), (wk >> 3) - 4);
       const kd = Math.abs((wk & 7) - (sk & 7)) + Math.abs((wk >> 3) - (sk >> 3));
       const bonus = 10 * cd + 4 * (14 - kd);
       score += strong === 0 ? bonus : -bonus;
     }
   }
+  if (pos.special) score += variantTerms(pos);
   return score * pos.side;
+}
+
+/** Chebyshev distance from a square to the nearest hill square (0 on the hill) */
+export function hillDistance(s: number): number {
+  if (s < 0) return 9;
+  const f = s & 7, r = s >> 3;
+  const df = f < 3 ? 3 - f : f > 4 ? f - 4 : 0, dr = r < 3 ? 3 - r : r > 4 ? r - 4 : 0;
+  return Math.max(df, dr);
+}
+const HILL_BONUS = [0, 110, 50, 20, 6, 0, 0, 0, 0, 0];
+const CHECK_BONUS = [0, 140, 420, 0];
+
+/**
+ * The variants' own evaluation terms, centipawns from White's view:
+ * King of the Hill: how close each king is to the centre. Three-check: checks already given.
+ * Atomic: pieces packed round your own king are bombs waiting for a capture. Horde: the pawns' march
+ * (advanced pawns, a storm near the black king), so the bot pushes instead of shuffling.
+ */
+export function variantTerms(pos: Position): number {
+  const sq = pos.sq;
+  switch (pos.variant) {
+    case 'king-of-the-hill':
+      return HILL_BONUS[hillDistance(pos.kings[0])] - HILL_BONUS[hillDistance(pos.kings[1])];
+    case 'three-check':
+      return CHECK_BONUS[Math.min(3, pos.checks[0])] - CHECK_BONUS[Math.min(3, pos.checks[1])];
+    case 'atomic': {
+      let s = 0;
+      for (let ci = 0; ci < 2; ci++) {
+        const k = pos.kings[ci];
+        if (k < 0) continue;
+        const sign = ci === 0 ? 1 : -1;
+        const o = pos.kings[1 - ci];
+        if (o >= 0 && Math.abs((k & 7) - (o & 7)) <= 1 && Math.abs((k >> 3) - (o >> 3)) <= 1) { s += sign * 40; continue; } // touching kings: safe
+        for (const t of KING_TARGETS[k]) {
+          const p = sq[t];
+          if (!p) continue;
+          // any piece of ours beside our king is a fuse: capturing it blows the king up
+          if (p * sign > 0) s -= sign * (pos.attacked(t, -sign) ? 120 : 18);
+        }
+      }
+      return s;
+    }
+    case 'horde': {
+      let s = 0;
+      const bk = pos.kings[1];
+      for (let t = 0; t < 64; t++) {
+        if (sq[t] !== P) continue;
+        const r = t >> 3;
+        s += r * r * 2;
+        if (bk >= 0 && r >= 3 && Math.abs((t & 7) - (bk & 7)) <= 2) s += 6 + 3 * r;
+      }
+      return s;
+    }
+    default:
+      return 0;
+  }
 }
 
 /** material only, in pawns, from White's view (for explanations) */
@@ -317,6 +376,7 @@ export class Searcher {
     this.nodes++;
     this.checkStop();
     if (this.stop) return 0;
+    if (pos.special && pos.variantWinner()) return -MATE + ply; // the other side has just won by the variant
     if (this.repeated() || pos.half >= 100) return 0;
     const inCheck = pos.inCheck();
     if (inCheck) depth++;
@@ -410,6 +470,10 @@ export class Searcher {
     this.nodes++;
     this.checkStop();
     if (this.stop) return 0;
+    if (pos.special) {
+      if (pos.variantWinner()) return -MATE + ply;
+      if (qply === 0 && this.quietWin()) return MATE - ply - 1;
+    }
     const inCheck = qply < 2 && pos.inCheck();
     let best = -INF;
     if (!inCheck) {
@@ -438,6 +502,29 @@ export class Searcher {
     }
     if (inCheck && !legal) return -MATE + ply;
     return best;
+  }
+
+  /**
+   * Quiet moves that win at once, which quiescence (captures only) would miss: a king stepping onto the hill,
+   * or a third check.
+   */
+  private quietWin(): boolean {
+    const pos = this.pos;
+    const ci = pos.side === 1 ? 0 : 1;
+    let cands: number[] = [];
+    if (pos.variant === 'king-of-the-hill') {
+      const k = pos.kings[ci];
+      if (hillDistance(k) !== 1) return false;
+      cands = HILL.filter((h) => KING_TARGETS[k].includes(h) && pos.sq[h] * pos.side <= 0).map((h) => mk(k, h));
+    } else if (pos.variant === 'three-check' && pos.checks[ci] === 2) cands = pos.genPseudo([]);
+    else return false;
+    for (const m of cands) {
+      if (!pos.make(m)) continue;
+      const won = !!pos.variantWinner();
+      pos.unmake();
+      if (won) return true;
+    }
+    return false;
   }
 
   private hasPieces(side: number): boolean {
@@ -579,7 +666,7 @@ export function chooseMove(
     if (rng() < (L.seeMate ?? 0)) {
       for (const m of legal) {
         pos.make(m);
-        const mate = pos.inCheck() && !pos.hasLegalMove();
+        const mate = !!pos.variantWinner() || (pos.inCheck() && !pos.hasLegalMove());
         pos.unmake();
         if (mate) return out(m, 'mate');
       }

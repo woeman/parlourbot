@@ -35,7 +35,29 @@ export type Sq = string;
 export interface Piece { type: PieceType; color: Color }
 
 export type DrawReason = 'stalemate' | 'fifty' | 'threefold' | 'insufficient';
-export type Termination = 'checkmate' | DrawReason | 'resign' | 'timeout' | 'agreement';
+/** variant wins: king on the hill, third check, king blown up (atomic), every white piece taken (horde) */
+export type VariantTermination = 'hill' | 'checks' | 'explosion' | 'wipeout';
+export type Termination = 'checkmate' | DrawReason | 'resign' | 'timeout' | 'agreement' | VariantTermination;
+
+/**
+ * Rule sets. The variant travels inside the FEN as an extra token after the move counters
+ * (e.g. `... w KQkq - 0 1 atomic`), so every `new Chess(fen)` (the Board, explanations, the bot) plays by the
+ * right rules without extra plumbing. Standard chess FENs are unchanged. Three-check adds the checks given
+ * so far as `+W+B` (python-chess / Lichess style); the Lichess "remaining checks" field `3+3` is read too.
+ * Chess960 castling is written in Shredder-FEN (`HAha`: the files of the castling rooks); X-FEN `KQkq`
+ * (outermost rook) is read as well. See RULES.md.
+ */
+export type Variant = 'standard' | 'chess960' | 'king-of-the-hill' | 'three-check' | 'atomic' | 'horde';
+export const VARIANTS: Variant[] = ['standard', 'chess960', 'king-of-the-hill', 'three-check', 'atomic', 'horde'];
+const VARIANT_TERM: Record<Variant, VariantTermination | null> = {
+  standard: null, chess960: null, 'king-of-the-hill': 'hill', 'three-check': 'checks', atomic: 'explosion', horde: 'wipeout',
+};
+/** PGN [Variant] names, as Lichess writes them */
+export const VARIANT_PGN: Record<Variant, string> = {
+  standard: 'Standard', chess960: 'Chess960', 'king-of-the-hill': 'King of the Hill', 'three-check': 'Three-check', atomic: 'Atomic', horde: 'Horde',
+};
+/** the four centre squares of King of the Hill: d4, e4, d5, e5 */
+export const HILL = [27, 28, 35, 36];
 export type ResultStr = '1-0' | '0-1' | '1/2-1/2';
 
 /** A legal move, described for humans and UIs. */
@@ -156,11 +178,24 @@ for (let i = 0; i < 13 * 64; i++) { Z_LO[i] = ZR(); Z_HI[i] = ZR(); }
 const Z_CASTLE_LO = Int32Array.from({ length: 16 }, () => ZR()), Z_CASTLE_HI = Int32Array.from({ length: 16 }, () => ZR());
 const Z_EP_LO = Int32Array.from({ length: 8 }, () => ZR()), Z_EP_HI = Int32Array.from({ length: 8 }, () => ZR());
 const Z_SIDE_LO = ZR() | 0, Z_SIDE_HI = ZR() | 0;
+// variant and three-check keys (drawn after the standard ones, so standard hashes are unchanged; standard = 0)
+const Z_VAR_LO = Int32Array.from({ length: VARIANTS.length }, (_, i) => (i ? ZR() : 0));
+const Z_VAR_HI = Int32Array.from({ length: VARIANTS.length }, (_, i) => (i ? ZR() : 0));
+const Z_CHK_LO = Int32Array.from({ length: 8 }, () => ZR()), Z_CHK_HI = Int32Array.from({ length: 8 }, () => ZR());
 const zi = (p: number, s: number) => (p + 6) * 64 + s;
+const adjacent = (a: number, b: number) => Math.abs((a & 7) - (b & 7)) <= 1 && Math.abs((a >> 3) - (b >> 3)) <= 1;
 
 // ---------------------------------------------------------------- Position
 
-interface Undo { m: number; cap: number; castle: number; ep: number; half: number; lo: number; hi: number }
+interface Undo {
+  m: number; cap: number; castle: number; ep: number; half: number; lo: number; hi: number;
+  /** king squares before the move */
+  k0: number; k1: number;
+  /** 1 if this move added a three-check check */
+  ch: number;
+  /** atomic: [square, piece, ...] removed by the explosion (the capturer first) */
+  exp: number[] | null;
+}
 
 /**
  * Mutable position with make/unmake. Fast enough for perft and the bot; lessons normally use `Chess`.
@@ -175,10 +210,20 @@ export class Position {
   ep = -1;
   half = 0;
   full = 1;
-  /** king squares: [white, black] */
+  /** king squares: [white, black]; -1 when there is none (Horde's White, or a king blown up in Atomic) */
   kings = [4, 60];
   lo = 0;
   hi = 0;
+  /** rule set (see `Variant`) */
+  variant: Variant = 'standard';
+  /** Chess960-style castling: the move is written king-takes-own-rook (e1h1) and the rooks may start anywhere */
+  c960 = false;
+  /** castling rook square for each right bit: [K, Q, k, q] */
+  crook = [7, 0, 63, 56];
+  /** moving from / to a square keeps only these castling rights */
+  cmask = Uint8Array.from(CASTLE_MASK);
+  /** three-check: checks given by [white, black] */
+  checks = [0, 0];
   private stack: Undo[] = [];
 
   static fromFen(fen: string): Position {
@@ -192,16 +237,29 @@ export class Position {
     p.sq.set(this.sq);
     p.side = this.side; p.castle = this.castle; p.ep = this.ep; p.half = this.half; p.full = this.full;
     p.kings = this.kings.slice(); p.lo = this.lo; p.hi = this.hi;
+    p.variant = this.variant; p.c960 = this.c960; p.crook = this.crook.slice(); p.cmask = this.cmask.slice(); p.checks = this.checks.slice();
     return p;
   }
 
   setFen(fen: string) {
     const parts = fen.trim().split(/\s+/);
     if (parts.length < 4) throw new Error('FEN needs at least 4 fields');
+    // fields after the en-passant square: move counters, then (ours) variant and three-check counts, in any order
+    let variant: Variant = 'standard';
+    let chk: number[] | null = null;
+    const nums: string[] = [];
+    for (const t of parts.slice(4)) {
+      if ((VARIANTS as string[]).includes(t)) variant = t as Variant;
+      else if (/^\+\d\+\d$/.test(t)) chk = [+t[1], +t[3]];
+      else if (/^\d\+\d$/.test(t)) { chk = [3 - +t[0], 3 - +t[2]]; if (variant === 'standard') variant = 'three-check'; }
+      else nums.push(t);
+    }
+    const horde = variant === 'horde';
     const rows = parts[0].split('/');
     if (rows.length !== 8) throw new Error('FEN board needs 8 ranks');
     this.sq.fill(0);
     let wk = 0, bk = 0;
+    this.kings = [-1, -1];
     for (let i = 0; i < 8; i++) {
       const r = 7 - i;
       let f = 0;
@@ -217,36 +275,65 @@ export class Position {
       }
       if (f !== 8) throw new Error(`FEN rank ${r + 1} does not have 8 squares`);
     }
-    if (wk !== 1 || bk !== 1) throw new Error('Each side needs exactly one king');
+    // (Horde: White has no king. Atomic: a finished game may have one king blown away.)
+    const kingsOk = variant === 'atomic' ? wk <= 1 && bk <= 1 && wk + bk >= 1 : bk === 1 && (wk === 1 || (wk === 0 && horde));
+    if (!kingsOk) throw new Error('Each side needs exactly one king');
     for (let f = 0; f < 8; f++) {
-      if (Math.abs(this.sq[f]) === P || Math.abs(this.sq[56 + f]) === P) throw new Error('Pawns cannot stand on the first or last rank');
+      // Horde: White's pawns may stand on the first rank
+      if (this.sq[f] === -P || (this.sq[f] === P && !horde) || Math.abs(this.sq[56 + f]) === P) throw new Error('Pawns cannot stand on the first or last rank');
     }
     if (parts[1] !== 'w' && parts[1] !== 'b') throw new Error('FEN side to move must be w or b');
     this.side = parts[1] === 'w' ? 1 : -1;
+    this.variant = variant;
+    // castling: KQkq (X-FEN: outermost rook on that side) or rook files A-H / a-h (Shredder-FEN)
     this.castle = 0;
+    this.crook = [7, 0, 63, 56];
+    let odd = false;
     if (parts[2] !== '-') {
       for (const c of parts[2]) {
-        const bit = 'KQkq'.indexOf(c);
-        if (bit < 0) throw new Error('Bad FEN castling field');
+        if (!/^[KQkqA-Ha-h]$/.test(c)) throw new Error('Bad FEN castling field');
+        const white = c === c.toUpperCase();
+        const ci = white ? 0 : 1, base = white ? 0 : 56, ks = this.kings[ci], rook = white ? R : -R;
+        if (ks < 0 || ks >> 3 !== base >> 3) continue;
+        const lc = c.toLowerCase();
+        let rs = -1, kingside: boolean;
+        if (lc === 'k' || lc === 'q') {
+          kingside = lc === 'k';
+          if (kingside) { for (let f = 7; f > (ks & 7); f--) if (this.sq[base + f] === rook) { rs = base + f; break; } }
+          else { for (let f = 0; f < (ks & 7); f++) if (this.sq[base + f] === rook) { rs = base + f; break; } }
+        } else {
+          const f = lc.charCodeAt(0) - 97;
+          kingside = f > (ks & 7);
+          if (f !== (ks & 7) && this.sq[base + f] === rook) rs = base + f;
+        }
+        if (rs < 0) continue;
+        const unusual = (ks & 7) !== 4 || (rs & 7) !== (kingside ? 7 : 0);
+        if (unusual && variant === 'standard') continue; // ordinary chess castles only from e1/h1/a1
+        const bit = ci * 2 + (kingside ? 0 : 1);
         this.castle |= 1 << bit;
+        this.crook[bit] = rs;
+        if (unusual) odd = true;
       }
     }
-    // drop castling rights that the board contradicts
-    if (this.sq[4] !== K) this.castle &= ~3;
-    if (this.sq[7] !== R) this.castle &= ~1;
-    if (this.sq[0] !== R) this.castle &= ~2;
-    if (this.sq[60] !== -K) this.castle &= ~12;
-    if (this.sq[63] !== -R) this.castle &= ~4;
-    if (this.sq[56] !== -R) this.castle &= ~8;
+    this.c960 = variant === 'chess960' || odd;
+    this.cmask = Uint8Array.from(CASTLE_MASK);
+    if (this.c960) {
+      this.cmask.fill(15);
+      if (this.kings[0] >= 0) this.cmask[this.kings[0]] &= ~3;
+      if (this.kings[1] >= 0) this.cmask[this.kings[1]] &= ~12;
+      for (let b = 0; b < 4; b++) if (this.castle & (1 << b)) this.cmask[this.crook[b]] &= ~(1 << b);
+    }
     this.ep = parts[3] === '-' ? -1 : sqIndex(parts[3]);
     if (parts[3] !== '-' && this.ep < 0) throw new Error('Bad FEN en-passant square');
-    if (this.ep >= 0 && rankOf(this.ep) !== (this.side === 1 ? 5 : 2)) this.ep = -1;
-    this.half = parts[4] != null ? Math.max(0, parseInt(parts[4], 10) || 0) : 0;
-    this.full = parts[5] != null ? Math.max(1, parseInt(parts[5], 10) || 1) : 1;
+    // (Horde: a first-rank pawn's double step leaves its en-passant square on the second rank)
+    if (this.ep >= 0 && !(this.side === 1 ? rankOf(this.ep) === 5 : rankOf(this.ep) === 2 || (horde && rankOf(this.ep) === 1))) this.ep = -1;
+    this.half = nums[0] != null ? Math.max(0, parseInt(nums[0], 10) || 0) : 0;
+    this.full = nums[1] != null ? Math.max(1, parseInt(nums[1], 10) || 1) : 1;
+    this.checks = variant === 'three-check' && chk ? [Math.min(3, chk[0]), Math.min(3, chk[1])] : [0, 0];
     this.stack = [];
     this.rehash();
     // the side NOT to move must not be in check
-    if (this.attacked(this.kings[this.side === 1 ? 1 : 0], this.side)) throw new Error('The side not to move is in check');
+    if (this.kingAttacked(this.side === 1 ? 1 : 0)) throw new Error('The side not to move is in check');
   }
 
   rehash() {
@@ -255,6 +342,12 @@ export class Position {
     lo ^= Z_CASTLE_LO[this.castle]; hi ^= Z_CASTLE_HI[this.castle];
     if (this.ep >= 0) { lo ^= Z_EP_LO[this.ep & 7]; hi ^= Z_EP_HI[this.ep & 7]; }
     if (this.side === -1) { lo ^= Z_SIDE_LO; hi ^= Z_SIDE_HI; }
+    const vi = VARIANTS.indexOf(this.variant);
+    lo ^= Z_VAR_LO[vi]; hi ^= Z_VAR_HI[vi];
+    if (this.variant === 'three-check') {
+      lo ^= Z_CHK_LO[this.checks[0]] ^ Z_CHK_LO[4 + this.checks[1]];
+      hi ^= Z_CHK_HI[this.checks[0]] ^ Z_CHK_HI[4 + this.checks[1]];
+    }
     this.lo = lo; this.hi = hi;
   }
 
@@ -273,11 +366,15 @@ export class Position {
       if (r) s += '/';
     }
     let c = '';
-    if (this.castle & 1) c += 'K';
-    if (this.castle & 2) c += 'Q';
-    if (this.castle & 4) c += 'k';
-    if (this.castle & 8) c += 'q';
-    return `${s} ${this.side === 1 ? 'w' : 'b'} ${c || '-'} ${this.ep >= 0 ? sqName(this.ep) : '-'} ${this.half} ${this.full}`;
+    for (let b = 0; b < 4; b++) {
+      if (!(this.castle & (1 << b))) continue;
+      if (this.c960) { const l = FILES[this.crook[b] & 7]; c += b < 2 ? l.toUpperCase() : l; }
+      else c += 'KQkq'[b];
+    }
+    let tail = '';
+    if (this.variant !== 'standard') tail += ' ' + this.variant;
+    if (this.variant === 'three-check') tail += ` +${this.checks[0]}+${this.checks[1]}`;
+    return `${s} ${this.side === 1 ? 'w' : 'b'} ${c || '-'} ${this.ep >= 0 ? sqName(this.ep) : '-'} ${this.half} ${this.full}${tail}`;
   }
 
   /**
@@ -288,7 +385,8 @@ export class Position {
     const f = this.fen().split(' ');
     let ep = '-';
     if (this.ep >= 0 && this.legalMoves().some((m) => mFlag(m) === F_EP)) ep = f[3];
-    return `${f[0]} ${f[1]} ${f[2]} ${ep}`;
+    const k = `${f[0]} ${f[1]} ${f[2]} ${ep}`;
+    return this.variant === 'three-check' ? `${k} +${this.checks[0]}+${this.checks[1]}` : k;
   }
 
   /** is square s attacked by side `by` (1 white, -1 black)? */
@@ -350,13 +448,55 @@ export class Position {
     return out;
   }
 
+  /**
+   * Is this side's king (0 white, 1 black) in check? False when it has no king (Horde). Atomic: kings that
+   * touch cannot check each other (taking one would blow up the other), and kings never capture.
+   */
+  kingAttacked(ci: number): boolean {
+    const k = this.kings[ci];
+    if (k < 0) return false;
+    if (this.variant === 'atomic') {
+      const o = this.kings[1 - ci];
+      if (o < 0 || adjacent(k, o)) return false;
+    }
+    return this.attacked(k, ci === 0 ? -1 : 1);
+  }
+
   inCheck(): boolean {
-    return this.attacked(this.kings[this.side === 1 ? 0 : 1], -this.side);
+    return this.kingAttacked(this.side === 1 ? 0 : 1);
+  }
+
+  /**
+   * The winner under the variant's own rules (hill, third check, king exploded, horde wiped out), or null.
+   * Always the side that just moved; the game is then over and there are no legal moves.
+   */
+  variantWinner(): Color | null {
+    switch (this.variant) {
+      case 'king-of-the-hill':
+        if (HILL.includes(this.kings[0])) return 'w';
+        if (HILL.includes(this.kings[1])) return 'b';
+        return null;
+      case 'three-check':
+        return this.checks[0] >= 3 ? 'w' : this.checks[1] >= 3 ? 'b' : null;
+      case 'atomic':
+        return this.kings[1] < 0 ? 'w' : this.kings[0] < 0 ? 'b' : null;
+      case 'horde':
+        for (let s = 0; s < 64; s++) if (this.sq[s] > 0) return null;
+        return 'b';
+      default:
+        return null;
+    }
+  }
+  /** how the variant ended the game (null if it has not) */
+  variantTermination(): VariantTermination | null {
+    return this.variantWinner() ? VARIANT_TERM[this.variant] : null;
   }
 
   /** pseudo-legal moves appended to `out` (captures only when capturesOnly) */
   genPseudo(out: number[], capturesOnly = false): number[] {
     const sq = this.sq, us = this.side;
+    const atomic = this.variant === 'atomic';
+    const hordeWhite = this.variant === 'horde' && us === 1;
     for (let s = 0; s < 64; s++) {
       const p = sq[s] * us;
       if (p <= 0) continue;
@@ -370,7 +510,7 @@ export class Position {
           if (r === promoRank) { for (const pr of [Q, R, B, N]) out.push(mk(s, t, pr)); }
           else if (!capturesOnly) {
             out.push(mk(s, t));
-            if (r === startRank && !sq[t + fwd]) out.push(mk(s, t + fwd, 0, F_DOUBLE));
+            if ((r === startRank || (hordeWhite && r === 0)) && !sq[t + fwd]) out.push(mk(s, t + fwd, 0, F_DOUBLE));
           }
         }
         for (const df of [-1, 1]) {
@@ -382,10 +522,12 @@ export class Position {
           } else if (c === this.ep) out.push(mk(s, c, 0, F_EP));
         }
       } else if (p === N || p === K) {
+        const kingNoCapture = atomic && p === K; // atomic kings never capture
         for (const t of p === N ? KNIGHT[s] : KING[s]) {
           const q = sq[t] * us;
           if (q > 0) continue;
           if (capturesOnly && q === 0) continue;
+          if (kingNoCapture && q < 0) continue;
           out.push(mk(s, t));
         }
         if (p === K && !capturesOnly) this.genCastles(out);
@@ -404,64 +546,144 @@ export class Position {
     return out;
   }
 
+  /** squares the king may not cross while castling (atomic: a square touching the enemy king is safe) */
+  private castleUnsafe(s: number, by: number): boolean {
+    if (this.variant === 'atomic') {
+      const ek = this.kings[by === 1 ? 0 : 1];
+      if (ek >= 0 && adjacent(ek, s)) return false;
+    }
+    return this.attacked(s, by);
+  }
+
+  /**
+   * Castling for any start position (FIDE 3.8.2 and the Chess960 rules, FIDE Guidelines III / Appendix):
+   * king to g/c, rook to f/d; every square between the king, the rook and their destinations empty (apart from
+   * those two); the king not in check and not crossing an attacked square. The landing square is checked by make().
+   */
   private genCastles(out: number[]) {
-    const sq = this.sq;
-    if (this.side === 1) {
-      if (this.castle & 1 && !sq[5] && !sq[6] && !this.attacked(4, -1) && !this.attacked(5, -1) && !this.attacked(6, -1)) out.push(mk(4, 6, 0, F_CASTLE));
-      if (this.castle & 2 && !sq[3] && !sq[2] && !sq[1] && !this.attacked(4, -1) && !this.attacked(3, -1) && !this.attacked(2, -1)) out.push(mk(4, 2, 0, F_CASTLE));
-    } else {
-      if (this.castle & 4 && !sq[61] && !sq[62] && !this.attacked(60, 1) && !this.attacked(61, 1) && !this.attacked(62, 1)) out.push(mk(60, 62, 0, F_CASTLE));
-      if (this.castle & 8 && !sq[59] && !sq[58] && !sq[57] && !this.attacked(60, 1) && !this.attacked(59, 1) && !this.attacked(58, 1)) out.push(mk(60, 58, 0, F_CASTLE));
+    const sq = this.sq, us = this.side;
+    const ci = us === 1 ? 0 : 1, base = us === 1 ? 0 : 56;
+    const ks = this.kings[ci];
+    if (ks < 0) return;
+    for (let side = 0; side < 2; side++) {
+      const bit = ci * 2 + side;
+      if (!(this.castle & (1 << bit))) continue;
+      const rs = this.crook[bit];
+      const kd = base + (side === 0 ? 6 : 2), rd = base + (side === 0 ? 5 : 3);
+      const lo = Math.min(ks, rs, kd, rd), hi = Math.max(ks, rs, kd, rd);
+      let ok = true;
+      for (let s = lo; s <= hi && ok; s++) if (s !== ks && s !== rs && sq[s]) ok = false;
+      if (!ok) continue;
+      // the king's path, looked at with the king lifted off its square (as Lichess / shakmaty; this only
+      // matters in Atomic, where the start square can be safe beside the enemy king while a ray runs through it)
+      // (the landing square is checked by make(), with the rook already on its new square)
+      const step = kd > ks ? 1 : -1;
+      const king = sq[ks];
+      sq[ks] = 0;
+      for (let s = ks; ok; s += step) { if (this.castleUnsafe(s, -us)) ok = false; if (s === kd || s + step === kd) break; }
+      sq[ks] = king;
+      if (!ok) continue;
+      out.push(mk(ks, this.c960 ? rs : kd, 0, F_CASTLE));
     }
   }
 
-  /** make a pseudo-legal move; returns false (and unmakes) if it leaves own king in check */
+  /** rook from / to and king destination of a castling move (from the king's square and the move's `to`) */
+  castleSquares(from: number, to: number, us: number): { rs: number; kd: number; rd: number } {
+    const base = us === 1 ? 0 : 56;
+    const kingside = this.c960 ? to > from : (to & 7) === 6;
+    const bit = (us === 1 ? 0 : 2) + (kingside ? 0 : 1);
+    return { rs: this.crook[bit], kd: base + (kingside ? 6 : 2), rd: base + (kingside ? 5 : 3) };
+  }
+  /** 'K' king-side or 'Q' queen-side, for a castling move */
+  castleSide(m: number): 'K' | 'Q' {
+    return (this.c960 ? mTo(m) > mFrom(m) : (mTo(m) & 7) === 6) ? 'K' : 'Q';
+  }
+
+  /** make a pseudo-legal move; returns false (and unmakes) if it is illegal (own king left in check, or blown up) */
   make(m: number): boolean {
     const sq = this.sq;
     const from = m & 63, to = (m >> 6) & 63, promo = (m >> 12) & 7, flag = (m >> 15) & 3;
     const us = this.side;
+    const v = this.variant;
     const piece = sq[from];
-    let cap = sq[to];
-    this.stack.push({ m, cap, castle: this.castle, ep: this.ep, half: this.half, lo: this.lo, hi: this.hi });
+    const u: Undo = { m, cap: 0, castle: this.castle, ep: this.ep, half: this.half, lo: this.lo, hi: this.hi, k0: this.kings[0], k1: this.kings[1], ch: 0, exp: null };
+    this.stack.push(u);
     let lo = this.lo, hi = this.hi;
     // remove ep / castle from hash
     if (this.ep >= 0) { lo ^= Z_EP_LO[this.ep & 7]; hi ^= Z_EP_HI[this.ep & 7]; }
     lo ^= Z_CASTLE_LO[this.castle]; hi ^= Z_CASTLE_HI[this.castle];
-    lo ^= Z_LO[zi(piece, from)]; hi ^= Z_HI[zi(piece, from)];
-    if (flag === F_EP) {
-      const cs = to - 8 * us;
-      cap = sq[cs];
-      sq[cs] = 0;
-      lo ^= Z_LO[zi(cap, cs)]; hi ^= Z_HI[zi(cap, cs)];
-      this.stack[this.stack.length - 1].cap = cap;
-    } else if (cap) {
-      lo ^= Z_LO[zi(cap, to)]; hi ^= Z_HI[zi(cap, to)];
-    }
-    const placed = promo ? promo * us : piece;
-    sq[to] = placed;
-    sq[from] = 0;
-    lo ^= Z_LO[zi(placed, to)]; hi ^= Z_HI[zi(placed, to)];
     if (flag === F_CASTLE) {
-      let rf: number, rt: number;
-      if (to === 6) { rf = 7; rt = 5; } else if (to === 2) { rf = 0; rt = 3; } else if (to === 62) { rf = 63; rt = 61; } else { rf = 56; rt = 59; }
-      const rook = sq[rf];
-      sq[rt] = rook; sq[rf] = 0;
-      lo ^= Z_LO[zi(rook, rf)] ^ Z_LO[zi(rook, rt)]; hi ^= Z_HI[zi(rook, rf)] ^ Z_HI[zi(rook, rt)];
+      const { rs, kd, rd } = this.castleSquares(from, to, us);
+      const rook = sq[rs];
+      lo ^= Z_LO[zi(piece, from)] ^ Z_LO[zi(rook, rs)] ^ Z_LO[zi(piece, kd)] ^ Z_LO[zi(rook, rd)];
+      hi ^= Z_HI[zi(piece, from)] ^ Z_HI[zi(rook, rs)] ^ Z_HI[zi(piece, kd)] ^ Z_HI[zi(rook, rd)];
+      sq[from] = 0; sq[rs] = 0; sq[kd] = piece; sq[rd] = rook;
+      this.kings[us === 1 ? 0 : 1] = kd;
+      this.castle &= this.cmask[from];
+      this.ep = -1;
+      this.half++;
+    } else {
+      let cap = sq[to];
+      lo ^= Z_LO[zi(piece, from)]; hi ^= Z_HI[zi(piece, from)];
+      if (flag === F_EP) {
+        const cs = to - 8 * us;
+        cap = sq[cs];
+        sq[cs] = 0;
+        lo ^= Z_LO[zi(cap, cs)]; hi ^= Z_HI[zi(cap, cs)];
+      } else if (cap) {
+        lo ^= Z_LO[zi(cap, to)]; hi ^= Z_HI[zi(cap, to)];
+      }
+      u.cap = cap;
+      const placed = promo ? promo * us : piece;
+      sq[to] = placed;
+      sq[from] = 0;
+      lo ^= Z_LO[zi(placed, to)]; hi ^= Z_HI[zi(placed, to)];
+      if (piece === K) this.kings[0] = to;
+      else if (piece === -K) this.kings[1] = to;
+      this.castle &= this.cmask[from] & this.cmask[to];
+      // (Horde: a double step from the first rank cannot be taken en passant, as on Lichess)
+      this.ep = flag === F_DOUBLE && from >> 3 !== 0 ? (from + to) >> 1 : -1;
+      this.half = Math.abs(piece) === P || cap ? 0 : this.half + 1;
+      if (cap && v === 'atomic') {
+        // the capture explodes: the capturer, and every piece but pawns on the eight squares around
+        const exp = [to, placed];
+        sq[to] = 0;
+        lo ^= Z_LO[zi(placed, to)]; hi ^= Z_HI[zi(placed, to)];
+        for (const t of KING[to]) {
+          const p = sq[t];
+          if (!p || p === P || p === -P) continue;
+          exp.push(t, p);
+          sq[t] = 0;
+          lo ^= Z_LO[zi(p, t)]; hi ^= Z_HI[zi(p, t)];
+          this.castle &= this.cmask[t];
+          if (p === K) this.kings[0] = -1;
+          else if (p === -K) this.kings[1] = -1;
+        }
+        u.exp = exp;
+      }
     }
-    if (piece === K) this.kings[0] = to;
-    else if (piece === -K) this.kings[1] = to;
-    this.castle &= CASTLE_MASK[from] & CASTLE_MASK[to];
     lo ^= Z_CASTLE_LO[this.castle]; hi ^= Z_CASTLE_HI[this.castle];
-    this.ep = flag === F_DOUBLE ? (from + to) >> 1 : -1;
     if (this.ep >= 0) { lo ^= Z_EP_LO[this.ep & 7]; hi ^= Z_EP_HI[this.ep & 7]; }
-    this.half = Math.abs(piece) === P || cap ? 0 : this.half + 1;
     if (us === -1) this.full++;
     this.side = -us as 1 | -1;
     lo ^= Z_SIDE_LO; hi ^= Z_SIDE_HI;
     this.lo = lo; this.hi = hi;
-    if (this.attacked(this.kings[us === 1 ? 0 : 1], -us)) {
-      this.unmake();
-      return false;
+    const ci = us === 1 ? 0 : 1;
+    if (v === 'standard' || v === 'chess960') {
+      if (this.attacked(this.kings[ci], -us)) { this.unmake(); return false; }
+      return true;
+    }
+    if (v === 'atomic') {
+      // blowing up your own king is illegal; blowing up theirs wins at once, check or no check
+      if (this.kings[ci] < 0 || (this.kings[1 - ci] >= 0 && this.kingAttacked(ci))) { this.unmake(); return false; }
+      return true;
+    }
+    if (this.kingAttacked(ci)) { this.unmake(); return false; }
+    if (v === 'three-check' && this.kingAttacked(1 - ci) && this.checks[ci] < 3) {
+      const o = ci * 4 + this.checks[ci];
+      this.checks[ci]++;
+      u.ch = 1;
+      this.lo ^= Z_CHK_LO[o] ^ Z_CHK_LO[o + 1]; this.hi ^= Z_CHK_HI[o] ^ Z_CHK_HI[o + 1];
     }
     return true;
   }
@@ -474,23 +696,25 @@ export class Position {
     this.side = -this.side as 1 | -1;
     const us = this.side;
     if (us === -1) this.full--;
-    const moved = promo ? P * us : sq[to];
-    sq[from] = moved;
-    if (flag === F_EP) { sq[to] = 0; sq[to - 8 * us] = u.cap; }
-    else sq[to] = u.cap;
+    if (u.ch) this.checks[us === 1 ? 0 : 1]--;
     if (flag === F_CASTLE) {
-      let rf: number, rt: number;
-      if (to === 6) { rf = 7; rt = 5; } else if (to === 2) { rf = 0; rt = 3; } else if (to === 62) { rf = 63; rt = 61; } else { rf = 56; rt = 59; }
-      sq[rf] = sq[rt]; sq[rt] = 0;
+      const { rs, kd, rd } = this.castleSquares(from, to, us);
+      const king = sq[kd], rook = sq[rd];
+      sq[kd] = 0; sq[rd] = 0; sq[from] = king; sq[rs] = rook;
+    } else {
+      if (u.exp) for (let i = u.exp.length - 2; i >= 0; i -= 2) sq[u.exp[i]] = u.exp[i + 1];
+      const moved = promo ? P * us : sq[to];
+      sq[from] = moved;
+      if (flag === F_EP) { sq[to] = 0; sq[to - 8 * us] = u.cap; }
+      else sq[to] = u.cap;
     }
-    if (moved === K) this.kings[0] = from;
-    else if (moved === -K) this.kings[1] = from;
+    this.kings[0] = u.k0; this.kings[1] = u.k1;
     this.castle = u.castle; this.ep = u.ep; this.half = u.half; this.lo = u.lo; this.hi = u.hi;
   }
 
   /** pass the move (for null-move pruning in search). Undo with unmakeNull. */
   makeNull() {
-    this.stack.push({ m: -1, cap: 0, castle: this.castle, ep: this.ep, half: this.half, lo: this.lo, hi: this.hi });
+    this.stack.push({ m: -1, cap: 0, castle: this.castle, ep: this.ep, half: this.half, lo: this.lo, hi: this.hi, k0: this.kings[0], k1: this.kings[1], ch: 0, exp: null });
     if (this.ep >= 0) { this.lo ^= Z_EP_LO[this.ep & 7]; this.hi ^= Z_EP_HI[this.ep & 7]; }
     this.ep = -1;
     this.side = -this.side as 1 | -1;
@@ -503,19 +727,31 @@ export class Position {
     this.ep = u.ep; this.half = u.half; this.lo = u.lo; this.hi = u.hi;
   }
 
+  /** true for the variants with an extra way to win (cheap check before variantWinner) */
+  get special(): boolean { return this.variant !== 'standard' && this.variant !== 'chess960'; }
+
   legalMoves(): number[] {
     const out: number[] = [];
+    if (this.special && this.variantWinner()) return out;
     for (const m of this.genPseudo([])) if (this.make(m)) { this.unmake(); out.push(m); }
     return out;
   }
 
   hasLegalMove(): boolean {
+    if (this.special && this.variantWinner()) return false;
     for (const m of this.genPseudo([])) if (this.make(m)) { this.unmake(); return true; }
     return false;
   }
 
-  /** FIDE dead positions we detect: K v K, K+minor v K, and bishops-only all on one colour. */
+  /**
+   * Positions where neither side can ever win, by the variant's rules. Standard / Chess960 (FIDE 5.2.2, the
+   * cases we detect): K v K, K+minor v K, and bishops-only all on one colour. King of the Hill and Horde:
+   * never (a king can always walk to the hill; Horde is decided by capture or mate). Three-check: bare kings.
+   * Atomic: no material but at most one minor piece (as Lichess).
+   */
   insufficientMaterial(): boolean {
+    const v = this.variant;
+    if (v === 'king-of-the-hill' || v === 'horde') return false;
     let minors = 0, knights = 0;
     let bishopColours = 0; // bit 1 light, bit 2 dark
     let bishops = 0;
@@ -527,14 +763,17 @@ export class Position {
       if (a === N) knights++;
       else { bishops++; bishopColours |= isLightSquare(s) ? 1 : 2; }
     }
+    if (v === 'three-check') return minors === 0;
     if (minors <= 1) return true;
+    if (v === 'atomic') return false;
     if (knights === 0 && bishops > 0 && bishopColours !== 3) return true;
     return false;
   }
 
-  /** perft node count (move-generation test) */
+  /** perft node count (move-generation test). Finished games (variant wins) have no moves. */
   perft(depth: number): number {
     if (depth === 0) return 1;
+    if (this.special && this.variantWinner()) return 0;
     let n = 0;
     const moves = this.genPseudo([]);
     for (const m of moves) {
@@ -550,7 +789,7 @@ export class Position {
     const from = mFrom(m), to = mTo(m), promo = mPromo(m), flag = mFlag(m);
     const piece = Math.abs(this.sq[from]);
     let s: string;
-    if (flag === F_CASTLE) s = (to & 7) === 6 ? 'O-O' : 'O-O-O';
+    if (flag === F_CASTLE) s = this.castleSide(m) === 'K' ? 'O-O' : 'O-O-O';
     else {
       const capture = !!this.sq[to] || flag === F_EP;
       if (piece === P) {
@@ -571,7 +810,9 @@ export class Position {
       }
     }
     this.make(m);
-    if (this.inCheck()) s += this.hasLegalMove() ? '+' : '#';
+    // '#' also marks a move that wins at once by the variant (an atomic king blown up, the third check)
+    if (this.variant === 'atomic' && this.variantWinner()) s += '#';
+    else if (this.inCheck()) s += this.hasLegalMove() ? '+' : '#';
     this.unmake();
     return s;
   }
@@ -587,8 +828,15 @@ export class Position {
     const from = sqIndex(s.slice(0, 2));
     let to = sqIndex(s.slice(2, 4));
     const pr = s[4] ? TYPE_CH.indexOf(s[4]) : 0;
-    if (Math.abs(this.sq[from]) === K && this.sq[to] * this.side === R) to = to > from ? from + 2 : from - 2;
+    if (!this.c960 && Math.abs(this.sq[from]) === K && this.sq[to] * this.side === R) to = to > from ? from + 2 : from - 2;
     for (const m of legal) if (mFrom(m) === from && mTo(m) === to && mPromo(m) === pr) return m;
+    // Chess960: also accept the king's landing square (e1g1) for a castling move written king-takes-rook
+    if (this.c960 && Math.abs(this.sq[from]) === K) {
+      for (const m of legal) {
+        if (mFlag(m) !== F_CASTLE || mFrom(m) !== from) continue;
+        if (this.castleSquares(from, mTo(m), this.side).kd === to) return m;
+      }
+    }
     return null;
   }
 
@@ -624,7 +872,7 @@ export class Position {
   info(m: number, legal = this.legalMoves()): MoveInfo {
     const from = mFrom(m), to = mTo(m), promo = mPromo(m), flag = mFlag(m);
     const p = this.sq[from];
-    const capCode = flag === F_EP ? -this.side * P : this.sq[to];
+    const capCode = flag === F_EP ? -this.side * P : flag === F_CASTLE ? 0 : this.sq[to];
     const san = this.san(m, legal);
     const mi: MoveInfo = {
       from: sqName(from), to: sqName(to), color: p > 0 ? 'w' : 'b', piece: pieceTypeOf(p),
@@ -632,7 +880,7 @@ export class Position {
     };
     if (capCode) mi.captured = pieceTypeOf(capCode);
     if (promo) mi.promotion = TYPE_CH[promo] as PieceType;
-    if (flag === F_CASTLE) mi.castle = (to & 7) === 6 ? 'K' : 'Q';
+    if (flag === F_CASTLE) mi.castle = this.castleSide(m);
     if (flag === F_EP) mi.enPassant = true;
     if (flag === F_DOUBLE) mi.doublePush = true;
     return mi;
@@ -740,8 +988,12 @@ export class Chess {
   lastMove(): MoveInfo | null { return this.hist.length ? this.hist[this.hist.length - 1].info : null; }
 
   inCheck(): boolean { return this.pos.inCheck(); }
-  isCheckmate(): boolean { return this.pos.inCheck() && !this.pos.hasLegalMove(); }
-  isStalemate(): boolean { return !this.pos.inCheck() && !this.pos.hasLegalMove(); }
+  /** the rule set this game is played under */
+  variant(): Variant { return this.pos.variant; }
+  /** winner by the variant's own rules (hill, third check, explosion, horde wiped out), or null */
+  variantWinner(): Color | null { return this.pos.variantWinner(); }
+  isCheckmate(): boolean { return !this.pos.variantWinner() && this.pos.inCheck() && !this.pos.hasLegalMove(); }
+  isStalemate(): boolean { return !this.pos.variantWinner() && !this.pos.inCheck() && !this.pos.hasLegalMove(); }
   isInsufficientMaterial(): boolean { return this.pos.insufficientMaterial(); }
   isFiftyMoves(): boolean { return this.pos.half >= 100; }
   isThreefold(): boolean {
@@ -755,6 +1007,7 @@ export class Chess {
 
   /** why the game is drawn, or null. Checkmate wins over everything (FIDE 9.3/9.6). */
   drawReason(): DrawReason | null {
+    if (this.pos.variantWinner()) return null;
     if (!this.pos.hasLegalMove()) return this.pos.inCheck() ? null : 'stalemate';
     if (this.pos.insufficientMaterial()) return 'insufficient';
     if (this.isThreefold()) return 'threefold';
@@ -762,9 +1015,11 @@ export class Chess {
     return null;
   }
   isDraw(): boolean { return this.drawReason() != null; }
-  isGameOver(): boolean { return this.isCheckmate() || this.isDraw(); }
+  isGameOver(): boolean { return !!this.pos.variantWinner() || this.isCheckmate() || this.isDraw(); }
   /** '1-0', '0-1', '1/2-1/2' or '*' */
   result(): ResultStr | '*' {
+    const vw = this.pos.variantWinner();
+    if (vw) return vw === 'w' ? '1-0' : '0-1';
     if (this.isCheckmate()) return this.pos.side === 1 ? '0-1' : '1-0';
     return this.isDraw() ? '1/2-1/2' : '*';
   }
@@ -788,7 +1043,10 @@ export function toPgn(startFen: string, sans: string[], headers: Record<string, 
     ...headers,
   };
   tags.Result = result;
-  if (startFen !== START_FEN) { tags.SetUp = '1'; tags.FEN = startFen; }
+  const v = variantOfFen(startFen);
+  const plain = startFen.split(' ').filter((t) => t !== v).join(' ');
+  if (v !== 'standard') tags.Variant = VARIANT_PGN[v];
+  if (plain !== START_FEN || v === 'chess960') { tags.SetUp = '1'; tags.FEN = plain; }
   const head = Object.entries(tags).map(([k, v]) => `[${k} "${String(v).replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"]`).join('\n');
   const f = startFen.split(' ');
   let num = parseInt(f[5] ?? '1', 10) || 1;
@@ -822,7 +1080,10 @@ export function fromPgn(pgn: string): Chess {
   let body = pgn.replace(/\[[^\]]*\]/g, ' ').replace(/\{[^}]*\}/g, ' ').replace(/;[^\n]*/g, ' ');
   let prev = '';
   while (prev !== body) { prev = body; body = body.replace(/\([^()]*\)/g, ' '); }
-  const c = new Chess(headers.FEN ?? START_FEN);
+  const pv = VARIANTS.find((x) => VARIANT_PGN[x].toLowerCase() === (headers.Variant ?? '').toLowerCase() || x === (headers.Variant ?? '').toLowerCase());
+  let startFen = headers.FEN ?? START_FEN;
+  if (pv && pv !== 'standard' && variantOfFen(startFen) === 'standard') startFen += ' ' + pv;
+  const c = new Chess(startFen);
   c.headers = headers;
   for (const tok of body.split(/\s+/)) {
     const t = tok.replace(/^\d+\.+/, '');
@@ -869,6 +1130,8 @@ export function newGame(fen: string = START_FEN): ChessGame {
 
 function settle(g: ChessGame, p: Position): ChessGame {
   if (g.result) return g;
+  const vw = p.variantWinner();
+  if (vw) return { ...g, result: vw === 'w' ? '1-0' : '0-1', termination: p.variantTermination()! };
   if (!p.hasLegalMove()) {
     if (p.inCheck()) return { ...g, result: p.side === 1 ? '0-1' : '1-0', termination: 'checkmate' };
     return { ...g, result: '1/2-1/2', termination: 'stalemate' };
@@ -932,6 +1195,11 @@ export function endGame(g: ChessGame, how: 'resign' | 'timeout' | 'agreement', l
 /** crude "could this side ever mate?" (FIDE 6.9): false for a bare king, or a lone knight or bishop. */
 export function canEverMate(p: Position, color: Color): boolean {
   const s = color === 'w' ? 1 : -1;
+  if (p.variant === 'king-of-the-hill') return true; // a bare king can still walk to the hill
+  if (p.special) {
+    for (let i = 0; i < 64; i++) { const c = p.sq[i] * s; if (c > 0 && c !== K) return true; }
+    return false;
+  }
   let minors = 0;
   for (let i = 0; i < 64; i++) {
     const c = p.sq[i] * s;
@@ -968,3 +1236,61 @@ export const chessMatch: MatchEngine<ChessGame, ChessMatchMove, { fen?: string }
 
 export const PIECE_NAMES: Record<PieceType, string> = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
 export const PIECE_VALUES: Record<PieceType, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+
+// ---------------------------------------------------------------- variants: start positions and helpers
+
+/** the variant named in a FEN (standard when none) */
+export function variantOfFen(fen: string): Variant {
+  for (const t of fen.trim().split(/\s+/).slice(4)) if ((VARIANTS as string[]).includes(t)) return t as Variant;
+  return /\s\d\+\d(\s|$)/.test(fen) ? 'three-check' : 'standard';
+}
+
+/**
+ * Chess960 start position number n (0..959) in the standard numbering (Reinhard Scharnagl; n = 518 is the
+ * ordinary start). Bishops on opposite colours, the king between the rooks, Black mirrors White.
+ */
+export function chess960Fen(n: number): string {
+  n = ((Math.floor(n) % 960) + 960) % 960;
+  const row: string[] = new Array(8).fill('');
+  let k = n;
+  row[(k % 4) * 2 + 1] = 'B'; k = Math.floor(k / 4); // light-squared bishop on b, d, f or h
+  row[(k % 4) * 2] = 'B'; k = Math.floor(k / 4); // dark-squared bishop on a, c, e or g
+  const empties = () => row.map((x, i) => (x ? -1 : i)).filter((i) => i >= 0);
+  row[empties()[k % 6]] = 'Q'; k = Math.floor(k / 6);
+  const KN = [[0, 1], [0, 2], [0, 3], [0, 4], [1, 2], [1, 3], [1, 4], [2, 3], [2, 4], [3, 4]][k];
+  const e5 = empties();
+  row[e5[KN[0]]] = 'N'; row[e5[KN[1]]] = 'N';
+  const e3 = empties();
+  row[e3[0]] = 'R'; row[e3[1]] = 'K'; row[e3[2]] = 'R';
+  const w = row.join('');
+  const castle = (FILES[e3[2]].toUpperCase() + FILES[e3[0]].toUpperCase()) + (FILES[e3[2]] + FILES[e3[0]]);
+  return `${w.toLowerCase()}/pppppppp/8/8/8/8/PPPPPPPP/${w} w ${castle} - 0 1 chess960`;
+}
+
+/** the Horde start (Lichess): 36 white pawns, no white king, against an ordinary black army */
+export const HORDE_FEN = 'rnbqkbnr/pppppppp/8/1PP2PP1/PPPPPPPP/PPPPPPPP/PPPPPPPP/PPPPPPPP w kq - 0 1 horde';
+
+/** start FEN for a variant (Chess960: position `n`, default random) */
+export function variantStartFen(v: Variant, n = Math.floor(Math.random() * 960)): string {
+  if (v === 'chess960') return chess960Fen(n);
+  if (v === 'horde') return HORDE_FEN;
+  if (v === 'three-check') return START_FEN + ' three-check +0+0';
+  if (v === 'standard') return START_FEN;
+  return START_FEN + ' ' + v;
+}
+
+/**
+ * Odds ("handicap") games, standard rules. The giver removes (traditional choices, see RULES.md):
+ * pawn and move: the f7 pawn, and the giver takes Black; knight: the queen's knight (b1 / b8);
+ * rook: the queen's rook (a1 / a8, so no long castling); queen: the queen.
+ */
+export type Odds = 'pawn' | 'knight' | 'rook' | 'queen';
+export function oddsFen(odds: Odds, giver: Color): string {
+  const T: Record<Odds, Record<Color, string>> = {
+    pawn: { w: 'rnbqkbnr/ppppp1pp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', b: 'rnbqkbnr/ppppp1pp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1' },
+    knight: { w: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/R1BQKBNR w KQkq - 0 1', b: 'r1bqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1' },
+    rook: { w: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/1NBQKBNR w Kkq - 0 1', b: '1nbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQk - 0 1' },
+    queen: { w: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNB1KBNR w KQkq - 0 1', b: 'rnb1kbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1' },
+  };
+  return T[odds][giver];
+}

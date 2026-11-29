@@ -182,7 +182,11 @@ export function Board(props: BoardProps) {
     if (!sound || !lastMove || !chess) return;
     const captured = before.split(' ')[0].replace(/[^a-z]/gi, '').length > fen.split(' ')[0].replace(/[^a-z]/gi, '').length;
     if (chess.inCheck()) playSound('chime');
-    else playSound(captured ? 'flip' : 'place');
+    else {
+      playSound(captured ? 'piece-capture' : 'piece-chess');
+      // Atomic: a capture is an explosion, so it gets a second bang
+      if (captured && chess.variant() === 'atomic') setTimeout(() => playSound('piece-capture'), 110);
+    }
   }, [fen]);
 
   const toXY = (sq: number) => {

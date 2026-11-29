@@ -51,8 +51,11 @@ Move generation was checked against the published perft counts at https://www.ch
 
 ## Clocks
 
-None, **10 minutes** each (no increment), or **5 + 3**: five minutes each plus three seconds added after each move
-(a "Fischer increment", FIDE 6.3 / Guidelines III). The clock starts after White's first move.
+None, **10 minutes** each (no increment), **5 + 3** (five minutes each plus three seconds added after each move, a
+"Fischer increment", FIDE 6.3 / Guidelines III), and the blitz controls **3 + 2** and **1 + 0** ("bullet"). The clock
+starts after White's first move. A player's clock turns red and pulses below a tenth of the starting time (at least
+10 and at most 30 seconds: 10 s at 1 + 0, 18 s at 3 + 2, 30 s otherwise), and Podrick warns once. With a clock the club
+members spend at most a fortieth of their remaining time per move.
 
 ## Rated games, takebacks and hints
 
@@ -111,3 +114,121 @@ promotions, transposition table (Zobrist hashing), null-move pruning, late-move 
 killer and history move ordering, and a tapered piece-square-table evaluation (after Tomasz Michniewski's
 "Simplified Evaluation Function") with pawn structure, passed pawns, rook files, bishop pair, and an endgame mop-up term
 so it can finish off a bare king. It runs in a Web Worker with a time limit so the board never freezes.
+
+## Variants and other modes
+
+Chosen under **Variant** in the new-game dialog. Apart from the changes listed, every variant uses the ordinary rules
+above (check, stalemate, the fifty-move rule and threefold repetition, applied automatically). The rule set travels in
+the FEN as an extra field after the move counters (for example `... w KQkq - 0 1 atomic`), so saved games, the board,
+hints and the bot always agree; "Copy game" writes a PGN `[Variant "..."]` tag as Lichess does.
+
+Sources: the Lichess variant pages (https://lichess.org/variant, with /chess960, /kingOfTheHill, /threeCheck,
+/atomic, /horde), FIDE Laws of Chess Guidelines III and Appendix (Chess960 castling), the chessprogramming wiki
+(https://www.chessprogramming.org/Chess960 and /Chess960_Perft_Results), and shakmaty, the Lichess move generator,
+for the exact variant rules and its perft suites (https://docs.rs/crate/shakmaty/latest/source/tests/). Odds games:
+Wikipedia, "Handicap (chess)".
+
+### Chess960 (Fischer Random)
+
+- White's back-row pieces are shuffled into one of 960 orders; Black mirrors them. The bishops stand on opposite
+  colours and the king between the two rooks. Positions are numbered 0-959 in the standard (Scharnagl) scheme; number
+  518 is the ordinary start. A new game picks one at random.
+- **Castling** (FIDE Chess960 rules): the king and that rook end exactly where they would in ordinary castling (king
+  on g1 and rook on f1 for king-side "O-O", king on c1 and rook on d1 for queen-side "O-O-O"; the same on rank 8).
+  Neither may have moved; every square between the king and its destination and between the rook and its
+  destination must be empty (apart from those two pieces); the king may not be in check, pass through an attacked
+  square, or land in check. Sometimes only the rook moves.
+- **On the board:** to castle, move the king onto its own rook (as on Lichess). Moving the king to its castling square
+  (for example e1g1) is accepted too when it is not an ordinary king move.
+- **Notation:** castling rights are written in Shredder-FEN (`HAha`: the files of the castling rooks); X-FEN
+  `KQkq` (the outermost rook) is read too. UCI castling moves are king-takes-rook (`e1h1`), SAN stays `O-O`.
+- Verified with 22 positions from the chessprogramming wiki's Chess960 perft table (depth 3, and depth 4 for five of
+  them), plus the ordinary start to depth 4 (197,281). Position 2 is misprinted there (a 7-square rank) and is left out.
+
+### King of the Hill
+
+- Ordinary chess, plus: a player whose king reaches one of the four centre squares d4, e4, d5 or e5 wins at once.
+  The king may not move there into check. Checkmate also wins. There are no insufficient-material draws (a bare
+  king can still climb the hill). The four squares are tinted on the board.
+
+### Three-Check
+
+- Ordinary chess, plus: the first player to give check three times wins (a checkmate also wins). Each player's strip
+  shows three dots for the checks given. The FEN records checks given as `+W+B`; the Lichess "checks remaining"
+  field `3+3` is read too. Drawn for lack of material only when both sides have a bare king.
+
+### Atomic (Lichess / FICS rules)
+
+- A capture causes an **explosion** on the capture square: the capturing piece, the captured piece, and every piece
+  except pawns on the eight surrounding squares are removed. En passant explodes on the square the capturing pawn
+  lands on. Promotion captures explode too.
+- **Win** by blowing up the enemy king (directly or in an explosion), or by checkmate. Blowing up the enemy king wins
+  even if your own king is in check at the time. A move that would blow up your own king is illegal.
+- **Kings cannot capture.** Kings may stand on touching squares; while they touch, neither is in check (capturing one
+  would blow up the other).
+- Castling as usual, judged by these check rules (a square next to the enemy king counts as safe).
+- Draw for lack of material when the only pieces left besides kings are at most one bishop or knight (as Lichess).
+- Verified with shakmaty's atomic perft suite: the start (depth 4: 197,326), two middlegames and three Chess960-style
+  castling positions with touching kings (depth 3-4).
+
+### Horde (Lichess setup)
+
+- White has 36 pawns and no king (`rnbqkbnr/pppppppp/8/1PP2PP1/PPPPPPPP/PPPPPPPP/PPPPPPPP/PPPPPPPP w kq - 0 1`); Black
+  has the usual army.
+- White's pawns on the first rank may move one or two squares. A two-square move from the first rank cannot be
+  captured en passant (as on Lichess); ordinary two-square moves from the second rank can.
+- **White wins** by checkmating Black. **Black wins** by capturing every white piece (promoted pieces included).
+  A side with no legal move (not in check) is stalemated: a draw. No insufficient-material draws.
+- Verified with shakmaty's horde perft suite (start, an open flank, an en-passant position; depth 4).
+
+### Odds games against the club
+
+Ordinary chess, unrated, where one side starts a piece short (the classic odds of the 18th and 19th centuries):
+**pawn and move** (the f7 pawn; the side giving the odds plays Black, so the other side also moves first),
+**knight** (the queen's knight, b1 or b8), **rook** (the queen's rook, a1 or a8, so that side cannot castle long) or
+**queen**. Choose who gives the odds: the club member or you. Except in pawn and move, colours are chosen as usual.
+
+### Podrick's Problem (the daily puzzle)
+
+One checkmate problem a day, the same for every player (seeded by the shared daily seed for "chess"), on the Today
+panel and as the last card in the new-game dialog. Mate in 1 on Monday and Tuesday, mate in 2 from Wednesday to
+Saturday, mate in 3 on Sunday (the house weekly rhythm). Positions come from the Academy's mate pools, each proven an
+exact mate in N, with every winning first move accepted, by the engine's exhaustive mate solver; the day also picks a
+symmetry (colours swapped, files mirrored, both, or neither), so 48 positions give 192 problems. problem.test.ts re-proves
+twelve weeks of problems after the symmetry is applied. The defence plays the most stubborn reply. Stars as in the
+Academy: three for a clean solve, fewer after slips or hints. Showing the answer counts as a miss for the day.
+
+### How variant games are recorded
+
+- Classic games are recorded exactly as before: `difficulty` is the bot id (`colonel`), and rated games carry the
+  bot's rating, so the chess rating and the "Beat <bot>" trophies work as they always have.
+- Every other mode is **unrated** and recorded as `<mode>:<bot>` (for example `atomic:colonel`,
+  `odds-knight-taken:lady` when the club member gave you a knight, `odds-queen-given:pip` when you gave the queen),
+  with no opponent rating. The trophies match a bot only by its exact id, a `-<bot>` suffix, or its rating, so variant
+  wins never count as "Beat the Colonel", and they never move the chess rating. Counters `<mode>Games` and
+  `<mode>Wins` keep per-mode totals. Games and wins still count in the chess totals (played, won, streak).
+- Podrick's Problem records once a day with `daily` set (difficulty `problem`, detail "2/3" stars or "X").
+- Pass-and-play games are not recorded, as before.
+
+### How the club plays the variants
+
+The same engine and levels play every mode. The search knows each variant's ways to win (a position where the
+opponent has just reached the hill, given a third check, blown up the king or wiped out the horde is scored as a
+loss), and quiescence search also looks for a quiet winning move (a king step onto the hill, a third check). Small
+evaluation terms: King of the Hill, how close each king is to the centre; Three-Check, checks already given; Atomic,
+pieces beside your own king are fuses (worse when attacked), touching kings are safe; Horde, the horde's advance and a
+pawn storm near the black king (and no doubled-pawn penalties for the horde). No opening book in the variants.
+
+Bot-v-bot results (node-limited, alternating colours, 2 random opening plies, start positions varied; 300-ply cap):
+
+| Variant | Maud v Pip | Curate v Maud | Colonel v Curate | Lady v Colonel |
+| --- | --- | --- | --- | --- |
+| Chess960 | 10/10 | 8/10 | 10/10 | 5.5/6 |
+| King of the Hill | 9/10 | 10/10 | 7/10 | 5/6 |
+| Three-Check | 10/10 | 10/10 | 9/10 | 4/6 |
+| Atomic | 10/10 | 9/10 | 8/10 | 4/6 |
+| Horde | 8.5/10 | 9/10 | 10/10 | 5/6 |
+
+Every level beats the one below in every variant. The ratings shown are the ordinary chess ones; variant games are
+unrated. `variants.bot.test.ts` checks that every level plays legal moves in random positions of every variant, finds
+the one-move variant wins, and that the Colonel beats Cousin Maud in each (6/6 in each variant).

@@ -144,7 +144,7 @@ export function describeMove(fen: string, uci: string): string {
   if (m == null) return '';
   const who = colourWord(pos.side === 1 ? 'w' : 'b');
   const p = pos.sq[mFrom(m)];
-  if (mFlag(m) === F_CASTLE) return `${who} castled ${(mTo(m) & 7) === 6 ? 'king-side' : 'queen-side'}.`;
+  if (mFlag(m) === F_CASTLE) return `${who} castled ${pos.castleSide(m) === 'K' ? 'king-side' : 'queen-side'}.`;
   const cap = mFlag(m) === F_EP ? 'pawn' : pos.sq[mTo(m)] ? name(pos.sq[mTo(m)]) : '';
   let s = `${who}'s ${name(p)} went from ${sqName(mFrom(m))} to ${sqName(mTo(m))}`;
   if (cap) s += `, taking a ${cap}${mFlag(m) === F_EP ? ' en passant' : ''}`;

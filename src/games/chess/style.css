@@ -163,3 +163,92 @@
 .chess-setup__check input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--walnut-700); flex: none; }
 .chess-setup__warn { color: var(--bad); margin: 0; }
 .chess-setup p { margin: 0; }
+
+/* ===== modes: picker, intro, in-game badge ===== */
+.chess-modes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+}
+.chess-modes__opt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 4px;
+  min-width: 0;
+  border: 1.5px solid var(--line, rgba(60, 40, 25, 0.25));
+  border-radius: 10px;
+  background: var(--cream-100, #f3ead6);
+  color: var(--ink-900, #2a2420);
+  font: inherit;
+  font-size: 0.78rem;
+  line-height: 1.15;
+  text-align: center;
+  cursor: pointer;
+}
+.chess-modes__opt[aria-pressed='true'] {
+  border-color: var(--walnut-700, #5a3d28);
+  box-shadow: inset 0 0 0 1.5px var(--walnut-700, #5a3d28);
+  background: var(--cream-50, #fbf6ea);
+  font-weight: 700;
+}
+.chess-modes__opt--daily { border-style: dashed; }
+.chess-modes__opt span:last-child { overflow-wrap: anywhere; }
+.chess-mode__art { width: 40px; height: 40px; flex: none; }
+.chess-mode__art .art-slot__img { object-fit: cover; border-radius: 8px; }
+.chess-mode__icon, .chess-mode__icon svg { display: block; width: 100%; height: 100%; }
+.chess-mode-intro {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  width: 100%;
+  padding: 10px 12px;
+  text-align: left;
+}
+.chess-mode-intro h3 { margin: 0 0 4px; font-size: 1.05rem; }
+.chess-mode-intro p { margin: 0; }
+.chess-mode-intro__art { width: 72px; height: 72px; }
+.chess-mode-intro__note { margin-top: 6px !important; }
+.chess-mode-badge { padding: 8px 10px; }
+.chess-mode-badge summary {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  cursor: pointer;
+  list-style: none;
+}
+.chess-mode-badge summary::-webkit-details-marker { display: none; }
+.chess-mode-badge summary > span:last-child { display: flex; flex-direction: column; line-height: 1.2; }
+.chess-mode-badge summary small { opacity: 0.75; }
+.chess-mode-badge__art { width: 44px; height: 44px; }
+.chess-mode-badge p { margin: 8px 0 0; }
+
+/* three-check counters and grouped captures in the player strip */
+.chess__checks { display: inline-flex; gap: 3px; margin-left: 6px; }
+.chess__checks i {
+  width: 10px; height: 10px; border-radius: 50%;
+  border: 1.5px solid currentColor; opacity: 0.55;
+}
+.chess__checks i.is-on { background: #8e3b42; border-color: #8e3b42; opacity: 1; }
+.chess__takengroup { display: inline-flex; align-items: center; }
+
+/* low time: the running clock pulses */
+.chess__clock.is-low.is-running { animation: chess-low 1s ease-in-out infinite; }
+@keyframes chess-low { 50% { background: #d89c92; } }
+@media (prefers-reduced-motion: reduce) { .chess__clock.is-low.is-running { animation: none; } }
+
+/* Podrick's Problem */
+.chess-problem__head { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; text-align: left; }
+.chess-problem__head h2 { margin: 0; }
+.chess-problem__head p { margin: 0; }
+.chess-problem__head .chess-problem__art { width: 56px; height: 56px; flex: none; }
+.chess-problem__answer { margin: 8px 0 0; }
+
+@media (max-width: 420px) {
+  .chess-modes { gap: 4px; }
+  .chess-modes__opt { font-size: 0.7rem; padding: 5px 2px; }
+  .chess-mode__art { width: 34px; height: 34px; }
+  .chess-mode-intro__art { width: 56px; height: 56px; }
+}

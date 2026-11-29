@@ -147,7 +147,7 @@ function Practise({ ctx, course, award, stars }: CourseProps) {
     if (k !== n) return;
     const s = errors.current === 0 ? 3 : errors.current <= 2 ? 2 : 1;
     award(`${course.id}:drill`, s);
-    playSound('win');
+    playSound('ui-fanfare');
     setMsg(`Line complete with ${errors.current === 0 ? 'no slips. Word perfect' : `${errors.current} slip${errors.current > 1 ? 's' : ''}`}. ${course.main.notes[n - 1] ?? ''}`);
     ctx.say(errors.current === 0 ? 'Word perfect. I have nothing to add, which is rare.' : 'Done. The book forgives you. I am considering it.', 'bow');
   }, [k]);
