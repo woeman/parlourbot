@@ -147,6 +147,8 @@ function GameCard({ def, data }: { def: GameDef; data: ProfileData }) {
   const special: [string, string][] = [];
   if (def.id === 'backgammon' && c.movesChecked) {
     special.push(['Error rate', `${((100 * (c.errors ?? 0)) / c.movesChecked).toFixed(1)}%`]);
+    special.push(['Blunder rate', `${((100 * (c.blunders ?? 0)) / c.movesChecked).toFixed(1)}%`]);
+    special.push(['Avg equity lost per decision', ((c.equityLost ?? 0) / c.movesChecked / 1000).toFixed(3)]);
     special.push(['Moves checked', String(c.movesChecked)]);
   }
   if (def.id === 'holdem' && c.handsPlayed) {
@@ -154,7 +156,7 @@ function GameCard({ def, data }: { def: GameDef; data: ProfileData }) {
     const per100 = ((c.chipsWon ?? 0) / c.handsPlayed) * 100;
     special.push(['Chips per 100 hands', `${per100 >= 0 ? '+' : '−'}${Math.abs(Math.round(per100))}`]);
   }
-  const shownKeys = def.id === 'backgammon' ? ['errors', 'movesChecked'] : def.id === 'holdem' ? ['handsWon', 'handsPlayed', 'chipsWon'] : [];
+  const shownKeys = def.id === 'backgammon' ? ['errors', 'movesChecked', 'blunders', 'equityLost'] : def.id === 'holdem' ? ['handsWon', 'handsPlayed', 'chipsWon'] : [];
   for (const [k, v] of Object.entries(c)) if (!shownKeys.includes(k) && typeof v === 'number') special.push([humanise(k), String(Math.round(v * 100) / 100)]);
 
   return (
