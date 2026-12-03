@@ -1,0 +1,276 @@
+/* ===== Regal pass =====
+   Will (3 Dec 2026): "more polished and regal, less basic, and a softer white". Loaded last, so it only
+   re-tunes tokens and dresses the shared components; games pick it up without per-game changes.
+   - Softer whites: every paper surface moves from bright cream to a quieter bone ivory, and the pure #fff
+     used for text on claret, inputs and switch thumbs becomes ivory. Ink on bone stays ~12:1 (WCAG AAA).
+   - Regalia: gilt borders (a brass gradient drawn as a border-box background), engraved corner flourishes,
+     lozenge dividers under headings, claret velvet primary buttons and a faint damask on the hall walls.
+   High contrast strips the ornaments back out (bottom of file). */
+:root {
+  --orn-tl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cg %3E%3Cg fill='none' stroke='%238a6a2c' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M1 20V7Q1 1 7 1H20'/%3E%3Cpath d='M4.5 13V9.5Q4.5 4.5 9.5 4.5H13'/%3E%3Cpath d='M1 20Q2.5 17 4.5 17M20 1Q17 2.5 17 4.5'/%3E%3C/g%3E%3Cpath d='M9.5 9.5l2-2 2 2-2 2z' fill='%238a6a2c'/%3E%3C/g%3E%3C/svg%3E");
+  --orn-tr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cg transform='translate(22 0) scale(-1 1)'%3E%3Cg fill='none' stroke='%238a6a2c' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M1 20V7Q1 1 7 1H20'/%3E%3Cpath d='M4.5 13V9.5Q4.5 4.5 9.5 4.5H13'/%3E%3Cpath d='M1 20Q2.5 17 4.5 17M20 1Q17 2.5 17 4.5'/%3E%3C/g%3E%3Cpath d='M9.5 9.5l2-2 2 2-2 2z' fill='%238a6a2c'/%3E%3C/g%3E%3C/svg%3E");
+  --orn-bl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cg transform='translate(0 22) scale(1 -1)'%3E%3Cg fill='none' stroke='%238a6a2c' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M1 20V7Q1 1 7 1H20'/%3E%3Cpath d='M4.5 13V9.5Q4.5 4.5 9.5 4.5H13'/%3E%3Cpath d='M1 20Q2.5 17 4.5 17M20 1Q17 2.5 17 4.5'/%3E%3C/g%3E%3Cpath d='M9.5 9.5l2-2 2 2-2 2z' fill='%238a6a2c'/%3E%3C/g%3E%3C/svg%3E");
+  --orn-br: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cg transform='translate(22 22) scale(-1 -1)'%3E%3Cg fill='none' stroke='%238a6a2c' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M1 20V7Q1 1 7 1H20'/%3E%3Cpath d='M4.5 13V9.5Q4.5 4.5 9.5 4.5H13'/%3E%3Cpath d='M1 20Q2.5 17 4.5 17M20 1Q17 2.5 17 4.5'/%3E%3C/g%3E%3Cpath d='M9.5 9.5l2-2 2 2-2 2z' fill='%238a6a2c'/%3E%3C/g%3E%3C/svg%3E");
+  --orn-light-tl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cg %3E%3Cg fill='none' stroke='%23c9a75a' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M1 20V7Q1 1 7 1H20'/%3E%3Cpath d='M4.5 13V9.5Q4.5 4.5 9.5 4.5H13'/%3E%3Cpath d='M1 20Q2.5 17 4.5 17M20 1Q17 2.5 17 4.5'/%3E%3C/g%3E%3Cpath d='M9.5 9.5l2-2 2 2-2 2z' fill='%23c9a75a'/%3E%3C/g%3E%3C/svg%3E");
+  --orn-light-tr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cg transform='translate(22 0) scale(-1 1)'%3E%3Cg fill='none' stroke='%23c9a75a' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M1 20V7Q1 1 7 1H20'/%3E%3Cpath d='M4.5 13V9.5Q4.5 4.5 9.5 4.5H13'/%3E%3Cpath d='M1 20Q2.5 17 4.5 17M20 1Q17 2.5 17 4.5'/%3E%3C/g%3E%3Cpath d='M9.5 9.5l2-2 2 2-2 2z' fill='%23c9a75a'/%3E%3C/g%3E%3C/svg%3E");
+  --orn-light-bl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cg transform='translate(0 22) scale(1 -1)'%3E%3Cg fill='none' stroke='%23c9a75a' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M1 20V7Q1 1 7 1H20'/%3E%3Cpath d='M4.5 13V9.5Q4.5 4.5 9.5 4.5H13'/%3E%3Cpath d='M1 20Q2.5 17 4.5 17M20 1Q17 2.5 17 4.5'/%3E%3C/g%3E%3Cpath d='M9.5 9.5l2-2 2 2-2 2z' fill='%23c9a75a'/%3E%3C/g%3E%3C/svg%3E");
+  --orn-light-br: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cg transform='translate(22 22) scale(-1 -1)'%3E%3Cg fill='none' stroke='%23c9a75a' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M1 20V7Q1 1 7 1H20'/%3E%3Cpath d='M4.5 13V9.5Q4.5 4.5 9.5 4.5H13'/%3E%3Cpath d='M1 20Q2.5 17 4.5 17M20 1Q17 2.5 17 4.5'/%3E%3C/g%3E%3Cpath d='M9.5 9.5l2-2 2 2-2 2z' fill='%23c9a75a'/%3E%3C/g%3E%3C/svg%3E");
+  --tex-damask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='96'%3E%3Cg fill='%23c9a75a' opacity='.07'%3E%3Cpath d='M36 10C42 20 47 27 36 42C25 27 30 20 36 10Z'/%3E%3Cpath d='M36 42C46 40 54 46 50 54C47 60 40 57 43 52C45 49 48 51 47 53C49 49 44 45 36 48Z'/%3E%3Cpath d='M36 42C26 40 18 46 22 54C25 60 32 57 29 52C27 49 24 51 25 53C23 49 28 45 36 48Z'/%3E%3Cpath d='M36 48L39 60L36 72L33 60Z'/%3E%3Ccircle cx='36' cy='78' r='2'/%3E%3Ccircle cx='0' cy='30' r='1.6'/%3E%3Ccircle cx='72' cy='30' r='1.6'/%3E%3Cpath d='M0 0l4 8-4 8-4-8zM72 0l4 8-4 8-4-8zM0 96l4-8 4 8zM72 96l4-8-4 0z'/%3E%3C/g%3E%3C/svg%3E");
+  --orn-divider: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='10'%3E%3Cg fill='%238a6a2c'%3E%3Cpath d='M0 4.6h46v.8H0zM74 4.6h46v.8H74z'/%3E%3Cpath d='M60 0l5 5-5 5-5-5z'/%3E%3Ccircle cx='50' cy='5' r='1.3'/%3E%3Ccircle cx='70' cy='5' r='1.3'/%3E%3C/g%3E%3C/svg%3E");
+  --orn-divider-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='10'%3E%3Cg fill='%23c9a75a'%3E%3Cpath d='M0 4.6h46v.8H0zM74 4.6h46v.8H74z'/%3E%3Cpath d='M60 0l5 5-5 5-5-5z'/%3E%3Ccircle cx='50' cy='5' r='1.3'/%3E%3Ccircle cx='70' cy='5' r='1.3'/%3E%3C/g%3E%3C/svg%3E");
+
+  /* softer whites: bone, not bleach */
+  --cream-50: #ece3d0;
+  --cream-100: #e4d9c3;
+  --cream-200: #d7c9ad;
+  --cream-300: #c2b08c;
+  --ivory: #efe6d3;
+  --accent-ink: var(--ivory);
+
+  /* gilt: an old gold leaf with a bright band and a dark band, as on picture frames */
+  --gilt: linear-gradient(170deg, #e6cd88 0%, #b8923f 38%, #6f5424 50%, #c8a65a 62%, #8a6a2c 100%);
+  --gilt-flat: #a8853a;
+  --gilt-text: linear-gradient(180deg, #f0dda4 0%, #d4b264 45%, #9a7834 55%, #dcc07a 100%);
+  --velvet: radial-gradient(ellipse 90% 70% at 50% 0%, rgba(255, 214, 190, 0.2), transparent 70%),
+    linear-gradient(180deg, #8c3942 0%, #6a2730 55%, #4f1b22 100%);
+  --frame-ring: inset 0 0 0 4px var(--surface), inset 0 0 0 5px rgba(138, 106, 44, 0.55);
+  --lift: 0 1px 0 rgba(255, 244, 220, 0.35) inset, 0 -1px 0 rgba(42, 28, 22, 0.12) inset;
+}
+[data-room='puzzle'] {
+  --bg: #ded2b8;
+  --surface: #ede5d2;
+  --surface-2: #e5dbc5;
+  --surface-3: #d9ccb0;
+}
+
+/* ---- the hall walls: a whisper of gilt damask behind the house's own screens (not curry-house flock) ---- */
+.screen:not([data-room]) {
+  background: var(--vignette), var(--tex-fibre), var(--tex-grain),
+    var(--tex-damask) 0 0 / 72px 96px, var(--tex-damask) 36px 48px / 72px 96px,
+    var(--bg-pattern), var(--bg);
+}
+
+/* ---- top bar: dark lacquer, gilt lettering, a gilt rule that fades at the ends ---- */
+.topbar {
+  background: var(--tex-pen-light), radial-gradient(ellipse 60% 120% at 50% 0%, rgba(122, 40, 50, 0.35), transparent 70%),
+    linear-gradient(180deg, #120c0a, var(--walnut-800));
+  box-shadow: 0 6px 14px rgba(8, 5, 3, 0.45);
+}
+.topbar::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 4px;
+  background: linear-gradient(90deg, transparent, rgba(201, 167, 90, 0.9) 18%, #e6cd88 50%, rgba(201, 167, 90, 0.9) 82%, transparent) 0 0 / 100% 1px no-repeat,
+    linear-gradient(90deg, transparent, rgba(138, 106, 44, 0.8) 25%, rgba(138, 106, 44, 0.8) 75%, transparent) 0 3px / 100% 1px no-repeat,
+    #120c0a;
+  pointer-events: none;
+}
+.topbar__title {
+  background: var(--gilt-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.6));
+}
+.topbar .iconbtn {
+  color: #dcc690;
+}
+.topbar .iconbtn:hover {
+  background: radial-gradient(circle, rgba(201, 167, 90, 0.18), transparent 70%);
+}
+
+/* ---- buttons: ivory with a gilt rim; primary is claret velvet ---- */
+.btn {
+  border: 1.5px solid transparent;
+  background: var(--tex-fibre) padding-box, linear-gradient(180deg, #efe6d3, #dccfb3 60%, #cfbf9e) padding-box, var(--gilt) border-box;
+  color: var(--ink-900);
+  box-shadow: var(--lift), 0 0 0 1px rgba(42, 28, 22, 0.55), var(--shadow-1);
+  letter-spacing: 0.02em;
+}
+.btn:active {
+  box-shadow: inset 0 2px 4px rgba(42, 28, 22, 0.25), 0 0 0 1px rgba(42, 28, 22, 0.55);
+}
+.btn--primary {
+  border-width: 2px;
+  background: var(--tex-pen-light) padding-box, var(--velvet) padding-box, var(--gilt) border-box;
+  color: var(--ivory);
+  text-shadow: 0 -1px 0 rgba(30, 8, 12, 0.6);
+  box-shadow: inset 0 1px 0 rgba(255, 220, 200, 0.22), 0 0 0 1px #2a0f13, var(--shadow-1);
+}
+.btn--ghost {
+  background: transparent;
+  border-color: currentColor;
+  box-shadow: none;
+}
+.btn--danger {
+  background: linear-gradient(180deg, #ecdcd5, #dcc2ba) padding-box, linear-gradient(var(--bad), var(--bad)) border-box;
+  color: var(--bad);
+}
+
+/* ---- segmented choosers: gilt rim, the chosen one in velvet ---- */
+.seg {
+  border: 1.5px solid transparent;
+  background: var(--tex-fibre) padding-box, linear-gradient(180deg, #e9dfca, #d8cab0) padding-box, var(--gilt) border-box;
+  box-shadow: 0 0 0 1px rgba(42, 28, 22, 0.55), var(--shadow-1);
+}
+.seg button + button {
+  border-left-color: rgba(138, 106, 44, 0.45);
+}
+.seg button[aria-pressed='true'] {
+  background: var(--velvet);
+  color: var(--ivory);
+  text-shadow: 0 -1px 0 rgba(30, 8, 12, 0.6);
+  box-shadow: inset 0 0 0 1px rgba(230, 205, 136, 0.55);
+}
+
+/* ---- paper: panels, modals and game tiles get a gilt frame with engraved corners ---- */
+.panel {
+  background: var(--orn-tl) left 7px top 7px / 20px no-repeat, var(--orn-tr) right 7px top 7px / 20px no-repeat,
+    var(--orn-bl) left 7px bottom 7px / 20px no-repeat, var(--orn-br) right 7px bottom 7px / 20px no-repeat,
+    var(--edge-shade), var(--tex-fibre), var(--tex-grain), var(--tex-foxing), var(--surface);
+  box-shadow: var(--shadow-1), 0 0 0 1px var(--ink-900), inset 0 0 0 2px var(--gilt-flat), var(--frame-ring);
+}
+.modal {
+  border: 2.5px solid transparent;
+  background: var(--orn-tl) left 8px top 8px / 22px no-repeat padding-box, var(--orn-tr) right 8px top 8px / 22px no-repeat padding-box,
+    var(--orn-bl) left 8px bottom 8px / 22px no-repeat padding-box, var(--orn-br) right 8px bottom 8px / 22px no-repeat padding-box,
+    var(--edge-shade) padding-box, var(--tex-fibre) padding-box, var(--tex-grain) padding-box, linear-gradient(var(--cream-50), var(--cream-50)) padding-box,
+    var(--gilt) border-box;
+  box-shadow: var(--shadow-2), 0 0 0 1px var(--ink-900), inset 0 0 0 5px var(--cream-50), inset 0 0 0 6px rgba(138, 106, 44, 0.6);
+}
+.modal-backdrop {
+  background: radial-gradient(ellipse at 50% 40%, rgba(30, 14, 10, 0.45), rgba(10, 5, 3, 0.75));
+  -webkit-backdrop-filter: blur(1.5px);
+  backdrop-filter: blur(1.5px);
+}
+.game-tile {
+  border: 1.5px solid transparent;
+  background: var(--orn-tl) left 6px top 6px / 18px no-repeat padding-box, var(--orn-tr) right 6px top 6px / 18px no-repeat padding-box,
+    var(--orn-bl) left 6px bottom 6px / 18px no-repeat padding-box, var(--orn-br) right 6px bottom 6px / 18px no-repeat padding-box,
+    var(--edge-shade) padding-box, var(--tex-fibre) padding-box, var(--tex-grain) padding-box, var(--tex-foxing) padding-box,
+    linear-gradient(var(--surface), var(--surface)) padding-box, var(--gilt) border-box;
+  box-shadow: var(--shadow-1), 0 0 0 1px var(--ink-900), var(--frame-ring);
+}
+a.game-tile:hover {
+  box-shadow: var(--shadow-2), 0 0 0 1px var(--ink-900), var(--frame-ring), 0 0 18px rgba(230, 205, 136, 0.25);
+}
+.game-tile strong {
+  letter-spacing: 0.02em;
+}
+.game-tile strong::after {
+  /* a little lozenge rule under each title */
+  content: '';
+  display: block;
+  width: 64px;
+  height: 6px;
+  margin: 5px auto 0;
+  background: var(--orn-divider) center / 64px 6px no-repeat;
+  opacity: 0.85;
+}
+.game-tile[aria-disabled='true'] {
+  background: linear-gradient(var(--surface), var(--surface)) padding-box, linear-gradient(var(--line), var(--line)) border-box;
+}
+
+/* ---- speech bubbles: inked edge, gilt hairline inside ---- */
+.bubble {
+  box-shadow: var(--shadow-2), inset 0 0 0 3px var(--surface, var(--cream-50)), inset 0 0 0 4px rgba(138, 106, 44, 0.45);
+}
+
+/* ---- headings: a lozenge divider beneath ---- */
+.modal h2,
+.settings-group h2,
+.prose h2,
+.stats-room > h2 {
+  padding-bottom: 10px;
+  background: var(--orn-divider) left bottom / 96px 8px no-repeat;
+}
+.modal h2 {
+  background-position: center bottom;
+}
+.stats-room > h2::after {
+  display: none;
+}
+:is([data-room='cards'], [data-room='board'], [data-room='word']) .stats-room > h2,
+.screen:not([data-room]) .stats-room > h2 {
+  background-image: var(--orn-divider-light);
+}
+
+/* ---- room doors on the hall: a gilt ring inside the arch ---- */
+.room-door {
+  box-shadow: var(--shadow-1), 0 0 0 1px rgba(201, 167, 90, 0.35), inset 0 0 0 6px rgba(0, 0, 0, 0.14), inset 0 0 0 7.5px rgba(201, 167, 90, 0.55);
+}
+.room-door:hover {
+  box-shadow: var(--shadow-2), 0 0 0 1px rgba(230, 205, 136, 0.6), inset 0 0 0 6px rgba(0, 0, 0, 0.14), inset 0 0 0 7.5px rgba(230, 205, 136, 0.75);
+}
+.room-door {
+  --door-ink: var(--ivory);
+}
+.room-door[data-door='puzzle'] {
+  --door-ink: var(--ink-900);
+  background: var(--tex-grain), var(--tex-foxing),
+    linear-gradient(rgba(44, 53, 80, 0.08) 1px, transparent 1px) 0 0 / 100% 22px,
+    linear-gradient(160deg, #e8dfcb 0%, #d1c2a2 100%);
+}
+.room-door__name {
+  letter-spacing: 0.02em;
+}
+
+/* ---- forms ---- */
+.input,
+select {
+  background: linear-gradient(180deg, #e6dcc7, var(--ivory) 30%);
+  border: 1.5px solid var(--brass-600);
+  color: var(--ink-900);
+  box-shadow: inset 0 1px 2px rgba(42, 28, 22, 0.18);
+}
+.switch__track {
+  background: linear-gradient(180deg, #c3b597, #d6c9ae);
+  box-shadow: inset 0 1px 2px rgba(42, 28, 22, 0.25);
+}
+.switch__thumb {
+  background: radial-gradient(circle at 35% 30%, #f6e7b8, #c9a75a 55%, #7a5f2a);
+  box-shadow: 0 1px 2px rgba(20, 10, 5, 0.5), inset 0 0 0 1px rgba(60, 40, 15, 0.4);
+}
+.switch input:checked + .switch__track {
+  background: var(--velvet);
+}
+.colour-swatch {
+  border-color: var(--ivory);
+}
+
+/* ---- place cards and avatars ---- */
+.place-card {
+  box-shadow: var(--shadow-1), 0 0 0 1px var(--ink-900), inset 0 0 0 2px var(--gilt-flat), var(--frame-ring);
+}
+.avatar {
+  box-shadow: 0 0 0 1.5px #c9a75a, 0 0 0 2.5px rgba(20, 10, 5, 0.6);
+}
+
+/* ---- playing cards: the same quieter bone stock ---- */
+html .pcard {
+  --card-paper: #ede3cd;
+  --card-paper-edge: #d5c19a;
+}
+
+/* ---- high contrast: drop the ornaments, keep firm plain edges ---- */
+html[data-high-contrast] {
+  --orn-tl: none;
+  --orn-tr: none;
+  --orn-bl: none;
+  --orn-br: none;
+  --orn-divider: none;
+  --orn-divider-light: none;
+  --tex-damask: none;
+  --gilt: linear-gradient(var(--ink-900), var(--ink-900));
+}
+html[data-high-contrast] .topbar__title {
+  background: none;
+  color: var(--cream-50);
+  filter: none;
+}
+html[data-high-contrast] .btn--primary {
+  color: #fffaf0;
+}
