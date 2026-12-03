@@ -11,6 +11,7 @@ then `### Group` headings and `- ` one-line entries. Write each line for players
 - Chess variants are being set up. New rules, same old despair.
 
 ### Records
+- The Attendance Register: vow to visit daily, weekly or a few days a week, and climb from Passing Stranger to Bound to the House. Podrick likes you less at every level.
 - Ranking tiers for every game, so you know precisely how far you have to fall.
 
 ### Podrick

@@ -8,14 +8,18 @@ import { TrophyMedal } from './TrophyMedal';
 import { Podrick } from '@/podrick/Podrick';
 import { TierToastList } from './TierToasts';
 import { tierToastStore } from '@/core/tierWatch';
+import { registerToastStore } from '@/core/register';
+import { RegisterToastList } from '@/app/extras/RegisterPanel';
 
 /** Little brass plaques that slide in when someone unlocks a trophy. Mounted once in App. */
 export function TrophyToasts() {
   const q = useStore(trophyToastStore);
   const tiers = useStore(tierToastStore);
-  if (!q.length && !tiers.length) return null;
+  const regs = useStore(registerToastStore);
+  if (!q.length && !tiers.length && !regs.length) return null;
   return (
     <div class="trophy-toasts" aria-live="polite">
+      <RegisterToastList />
       <TierToastList />
       {q.slice(-2).map((t) => <Toast key={t.id} t={t} />)}
     </div>

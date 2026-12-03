@@ -2,6 +2,7 @@ import { load, save, remove } from './storage';
 import { createStore } from './store';
 import { DEFAULT_GLICKO, Glicko, glickoUpdate } from './ratings';
 import { todayKey } from './rng';
+import type { RegisterData } from './register';
 
 export interface Profile {
   id: string;
@@ -55,6 +56,8 @@ export interface ProfileData {
   trophies?: Record<string, number>;
   /** highest ranking tier reached (0..6), by gameId, plus '_house'. Optional; see src/core/tiers.ts. */
   tierPeak?: Record<string, number>;
+  /** the Attendance Register: opt-in vow, attended days, banked points. Optional; see src/core/register.ts. */
+  register?: RegisterData;
 }
 
 /** One finished game in ProfileData.log (short keys keep backups small). */
