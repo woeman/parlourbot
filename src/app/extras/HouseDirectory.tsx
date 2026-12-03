@@ -5,7 +5,7 @@ const ROOMS = [
   { href: '#/leaderboard', name: 'Leaderboard', tag: 'Who is ahead. Tactlessly', Icon: IconLadder },
   { href: '#/tournament', name: 'Tournament night', tag: 'Brackets and grudges', Icon: IconBracket },
   { href: '#/almanac', name: 'The Almanac', tag: 'Every game’s sad history', Icon: IconBook },
-  { href: '#/wardrobe', name: 'Wardrobe', tag: 'Card backs and boards', Icon: IconHanger },
+  { href: '#/wardrobe', name: 'Wardrobe', tag: 'Podrick’s outfits, card backs, boards', Icon: IconHanger },
 ];
 
 /** Home: small brass door plates for the house-wide pages. */

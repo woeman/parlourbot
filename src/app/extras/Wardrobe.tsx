@@ -1,6 +1,8 @@
 import { useStore } from '@/core/store';
 import { dataStore } from '@/core/profiles';
-import { BOARD_STYLES, CARD_BACKS, chooseWardrobe, isUnlocked, wardrobeStore, type WardrobeItem } from '@/core/wardrobe';
+import { BOARD_STYLES, CARD_BACKS, chooseWardrobe, isUnlocked, outfitStore, wardrobeStore, type WardrobeItem } from '@/core/wardrobe';
+import { OUTFITS, outfitById } from '@/podrick/outfits';
+import { SEASONS } from '@/ui/seasonal/seasons';
 import { trophyList } from '@/core/trophies';
 import { PlayingCard } from '@/cards/PlayingCard';
 import { TopBar } from '@/ui/TopBar';
@@ -35,6 +37,14 @@ export function Wardrobe() {
   const data = useStore(dataStore);
   const w = useStore(wardrobeStore);
   const tro = data.trophies ?? {};
+  const worn = useStore(outfitStore);
+  const rotating = w.outfit === 'rotate';
+  const pickOutfit = (id: string) => {
+    chooseWardrobe({ outfit: id });
+    if (id === 'rotate') return say('Very well. I shall dress as the mood takes me, which is rarely.', 'bow');
+    const o = outfitById(id);
+    say(`${o.name}. ${o.line}`, 'bow');
+  };
   const pickBack = (it: WardrobeItem) => {
     if (!isUnlocked(it, tro)) return say(`${it.name} is locked. ${needs(it)}`, 'think');
     chooseWardrobe({ cardBack: it.id });
@@ -51,8 +61,34 @@ export function Wardrobe() {
       <main class="content content--narrow">
         <div class="podrick-says">
           <Podrick pose="bow" size={88} />
-          <div class="bubble">Card backs and boards, unlocked by trophies. Choose one. It changes nothing important. Few things do.</div>
+          <div class="bubble">My outfits, your card backs and boards. Choose. It changes nothing important. Few things do.</div>
         </div>
+        <section class="panel wr-sec" aria-labelledby="wr-outfits">
+          <h2 id="wr-outfits">Podrick’s outfits</h2>
+          <p class="muted small" style={{ marginTop: '0' }}>
+            He changes each visit, and dresses for the season when there is one. Or pin an outfit. Today: {outfitById(worn).name}.
+          </p>
+          <button class={`btn btn--small ${rotating ? 'btn--primary' : ''}`} aria-pressed={rotating} onClick={() => pickOutfit('rotate')}>
+            New each visit{rotating ? ' (in use)' : ''}
+          </button>
+          <ul class="wr-grid wr-grid--outfits">
+            {OUTFITS.map((o) => {
+              const on = !rotating && w.outfit === o.id;
+              return (
+                <li>
+                  <button class={`wr-item ${on ? 'is-on' : ''}`} aria-pressed={on} onClick={() => pickOutfit(o.id)}
+                    aria-label={`${o.name}${on ? ', in use' : ''}`}>
+                    <span class="wr-item__art wr-item__art--podrick"><Podrick pose="idle" size={84} outfit={o.id} animate={false} label="" /></span>
+                    <strong>{o.name}</strong>
+                    <span class="wr-item__line">{o.line}</span>
+                    {o.season && <span class="wr-item__line muted">Worn for {SEASONS[o.season].name}</span>}
+                    {on && <span class="badge">In use</span>}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
         <section class="panel wr-sec" aria-labelledby="wr-cards">
           <h2 id="wr-cards">Card backs</h2>
           <ul class="wr-grid">

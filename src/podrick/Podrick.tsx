@@ -1,7 +1,12 @@
-import { useId, useState } from 'preact/hooks';
+import { useEffect, useId, useState } from 'preact/hooks';
 
 import { PODRICK_POSES, SVG_POSE, podrickArtPath, standinChain, type OriginalPose, type PodrickPose } from './poses';
 import { artStatus, markArt } from '@/ui/art/probe';
+import { useStore } from '@/core/store';
+import { outfitStore } from '@/core/wardrobe';
+import { dressedNow, dressedUrl, isPlain } from './dress';
+import { OUTFIT_ART, outfitArtPath, outfitById, type Outfit } from './outfits';
+import { hatSvg } from './hats';
 
 export { PODRICK_POSES, type PodrickPose };
 
@@ -15,34 +20,85 @@ interface Props {
   animate?: boolean;
   /** accessible name; pass '' to hide him from screen readers when he is decorative */
   label?: string;
+  /** dress him in this outfit id instead of today's (the Wardrobe uses it for previews) */
+  outfit?: string;
 }
 
-export function Podrick({ pose = 'idle', size = 96, class: cls = '', useArt = true, animate = true, label = 'Podrick the pigeon' }: Props) {
+/** The painted pose in the outfit: the dressed blob URL once ready, the plain path for livery or on failure. */
+function useDressed(path: string | null, outfit: Outfit): { src: string | null; waiting: boolean } {
+  const ready = path ? (isPlain(outfit) ? path : dressedNow(path, outfit)) : null;
+  const [, bump] = useState(0);
+  const [failed, setFailed] = useState<string | null>(null);
+  const k = path ? outfit.id + '|' + path : '';
+  useEffect(() => {
+    if (!path || ready) return;
+    let live = true;
+    dressedUrl(path, outfit).then(
+      () => live && bump((n) => n + 1),
+      () => live && setFailed(k),
+    );
+    return () => { live = false; };
+  }, [k, ready]);
+  if (!path) return { src: null, waiting: false };
+  if (ready) return { src: ready, waiting: false };
+  if (failed === k) return { src: path, waiting: false };
+  return { src: path, waiting: true };
+}
+
+export function Podrick({ pose = 'idle', size = 96, class: cls = '', useArt = true, animate = true, label = 'Podrick the pigeon', outfit }: Props) {
+  const worn = useStore(outfitStore);
+  const dressIn = outfitById(outfit ?? worn);
   // Try the pose's own art, then its stand-ins (ending at idle), then the drawn placeholder.
   const pick = () => standinChain(pose).find((p) => artStatus(podrickArtPath(p)) !== 'missing') ?? null;
   const [, bump] = useState(0);
   const src = useArt ? pick() : null;
-  if (src) {
-    const path = podrickArtPath(src);
+  // hand-painted outfit art wins over dressing in code, once delivered
+  const painted = src && OUTFIT_ART[dressIn.id]?.includes(src) && artStatus(outfitArtPath(dressIn.id, src)) !== 'missing'
+    ? outfitArtPath(dressIn.id, src) : null;
+  const path = src ? podrickArtPath(src) : null;
+  const dressed = useDressed(painted ? null : path, dressIn);
+  if (src && path && painted) {
     return (
       <img
-        key={src}
+        key={painted}
         class={`podrick podrick--art podrick--${pose} ${animate ? 'podrick--anim' : ''} ${cls}`}
-        src={path}
+        data-outfit={dressIn.id}
+        src={painted}
         width={size}
         height={Math.round(size * 1.1)}
         alt={label}
         aria-hidden={label ? undefined : true}
         style={{ objectFit: 'contain' }}
+        onLoad={() => markArt(painted, 'ok')}
+        onError={() => {
+          markArt(painted, 'missing');
+          bump((n) => n + 1);
+        }}
+      />
+    );
+  }
+  if (src && path) {
+    return (
+      <img
+        key={src}
+        class={`podrick podrick--art podrick--${pose} ${animate ? 'podrick--anim' : ''} ${cls}`}
+        data-outfit={dressIn.id}
+        src={dressed.src ?? path}
+        width={size}
+        height={Math.round(size * 1.1)}
+        alt={label}
+        aria-hidden={label ? undefined : true}
+        style={{ objectFit: 'contain', visibility: dressed.waiting ? 'hidden' : undefined }}
         onLoad={() => markArt(path, 'ok')}
         onError={() => {
+          if (dressed.src && dressed.src !== path) return;
           markArt(path, 'missing');
           bump((n) => n + 1);
         }}
       />
     );
   }
-  return <PodrickSvg pose={pose} size={size} class={cls} animate={animate} label={label} />;
+  return <PodrickSvg pose={pose} size={size} class={cls} animate={animate} label={label} outfit={dressIn} />;
 }
 
 type Expr = 'neutral' | 'happy' | 'think' | 'surprised' | 'sleep';
@@ -75,8 +131,16 @@ const POSES: Record<OriginalPose, PoseDef> = {
  * Long-suffering expression: droopy lids and a faintly worried brow. Every gradient/pattern id is unique per instance.
  */
 const INK = '#2b2320';
-export function PodrickSvg({ pose = 'idle', size = 96, class: cls = '', animate = true, label = 'Podrick the pigeon' }: {
-  pose?: PodrickPose; size?: number; class?: string; animate?: boolean; label?: string;
+/** A waistcoat gradient (top, bottom) for an outfit; the house claret when the outfit keeps it. */
+function coatStops(o?: Outfit): [string, string] {
+  if (!o?.coat) return ['#874550', '#5c2c33'];
+  const { h, s, l } = o.coat;
+  const hsl = (dl: number) => `hsl(${h} ${Math.round(s * 100)}% ${Math.round(Math.max(0.04, Math.min(0.9, l + dl)) * 100)}%)`;
+  return [hsl(0.06), hsl(-0.06)];
+}
+
+export function PodrickSvg({ pose = 'idle', size = 96, class: cls = '', animate = true, label = 'Podrick the pigeon', outfit }: {
+  pose?: PodrickPose; size?: number; class?: string; animate?: boolean; label?: string; outfit?: Outfit;
 }) {
   const uid = 'pd' + useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const id = (n: string) => `${uid}-${n}`;
@@ -111,8 +175,8 @@ export function PodrickSvg({ pose = 'idle', size = 96, class: cls = '', animate 
           <stop offset="1" stop-color="#735f80" />
         </linearGradient>
         <linearGradient id={id('coat')} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#874550" />
-          <stop offset="1" stop-color="#5c2c33" />
+          <stop offset="0" stop-color={coatStops(outfit)[0]} />
+          <stop offset="1" stop-color={coatStops(outfit)[1]} />
         </linearGradient>
         <linearGradient id={id('wing')} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stop-color="#a39c92" />
@@ -203,6 +267,10 @@ export function PodrickSvg({ pose = 'idle', size = 96, class: cls = '', animate 
             <circle cx="120" cy="70" r="16" fill="rgba(200,210,205,0.18)" stroke={url('brass')} stroke-width="4" />
             <circle cx="120" cy="70" r="18" fill="none" stroke={INK} stroke-width="1.1" />
             <path d="M111 62 q4 -4 10 -5" stroke="#f4efe2" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.6" />
+            {outfit?.hat && (
+              // brim BRIM_DROP head-widths below the top of his head (y 22), HAT_SCALE times the head (92 wide)
+              <g transform="translate(100 48) scale(1.06)" dangerouslySetInnerHTML={{ __html: hatSvg(outfit.hat.id, uid + '-hat', outfit.hat) }} />
+            )}
           </g>
 
           {p.rightInFront && <Wing side="right" angle={p.right} fill={url('wing')} />}

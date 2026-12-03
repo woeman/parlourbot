@@ -28,6 +28,9 @@ import {
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { loadPodrickModel } from './b64';
 import { isOneShot, resolveClips, type Gesture, type Pose3 } from './gestures';
+import { dressModel, undressModel } from './outfit3d';
+import { outfitStore } from '@/core/wardrobe';
+import { outfitById } from '../outfits';
 
 export interface ViewDriver {
   /** called once per drawn frame with seconds since the last one; returns the body pose */
@@ -103,6 +106,7 @@ class Stage {
   private dead = false;
   private idleTimer: ReturnType<typeof setTimeout> | undefined;
   private onVis = () => (this.running() ? this.wake() : this.pause());
+  private offOutfit: () => void;
 
   constructor(model: Object3D, clips: AnimationClip[]) {
     this.model = model;
@@ -135,6 +139,12 @@ class Stage {
     this.spin.add(this.tilt);
     this.scene.add(this.spin);
     document.addEventListener('visibilitychange', this.onVis);
+    // his waistcoat follows today's outfit (src/podrick/outfits.ts)
+    dressModel(model, outfitById(outfitStore.get()));
+    this.offOutfit = outfitStore.subscribe((id) => {
+      dressModel(this.model, outfitById(id));
+      for (const v of this.views) this.drawView(v, 0);
+    });
   }
 
   get alive() {
@@ -326,6 +336,8 @@ class Stage {
     this.pause();
     clearTimeout(this.idleTimer);
     document.removeEventListener('visibilitychange', this.onVis);
+    this.offOutfit();
+    undressModel(this.model);
     for (const v of this.views) {
       v.io?.disconnect();
       v.mixer?.stopAllAction();

@@ -6,6 +6,9 @@
 import { load, save } from './storage';
 import { createStore } from './store';
 import { activeIdStore } from './profiles';
+import { settingsStore } from './settings';
+import { OUTFITS, pickOutfit, type OutfitSetting } from '@/podrick/outfits';
+import { seasonFor, seasonOverride, type SeasonId } from '@/ui/seasonal/seasons';
 
 export interface WardrobeItem {
   id: string;
@@ -43,16 +46,42 @@ export function isUnlocked(item: WardrobeItem, trophies: Record<string, number>)
 export interface WardrobeChoice {
   cardBack: string;
   boardStyle: string;
+  /** Podrick's outfit: 'rotate' (a new one each visit, seasonal in season) or a pinned outfit id */
+  outfit: OutfitSetting;
 }
-const DEFAULT: WardrobeChoice = { cardBack: 'claret', boardStyle: 'walnut' };
+const DEFAULT: WardrobeChoice = { cardBack: 'claret', boardStyle: 'walnut', outfit: 'rotate' };
 
 /** profile id -> choice */
 const all = createStore<Record<string, WardrobeChoice>>(load('wardrobe', {} as Record<string, WardrobeChoice>));
 export const wardrobeStore = createStore<WardrobeChoice>(DEFAULT);
 
+/** What Podrick is wearing right now (an outfit id from src/podrick/outfits.ts). */
+export const outfitStore = createStore<string>('livery');
+
+/** The season on now, as the home screen sees it: the address override, then the Settings toggle, then the date. */
+function seasonNow(): SeasonId | null {
+  const o = typeof location === 'undefined' ? undefined : seasonOverride(location.search, location.hash);
+  if (o !== undefined) return o;
+  return settingsStore.get().seasonal === false ? null : seasonFor(new Date());
+}
+
+let visitPick: string | null = null;
+/** This visit's rotated outfit, picked once per visit so he does not change between rooms. */
+function visitOutfit(): string {
+  if (!visitPick) {
+    visitPick = pickOutfit('rotate', seasonNow(), load<string | null>('outfit:last', null));
+    save('outfit:last', visitPick);
+  }
+  return visitPick;
+}
+
 function refresh() {
   const id = activeIdStore.get();
-  wardrobeStore.set({ ...DEFAULT, ...(id ? all.get()[id] : undefined) });
+  const w = { ...DEFAULT, ...(id ? all.get()[id] : undefined) };
+  wardrobeStore.set(w);
+  const pinned = w.outfit !== 'rotate' && OUTFITS.some((o) => o.id === w.outfit);
+  const wear = pinned ? w.outfit : visitOutfit();
+  if (outfitStore.get() !== wear) outfitStore.set(wear);
   apply();
 }
 activeIdStore.subscribe(refresh);
