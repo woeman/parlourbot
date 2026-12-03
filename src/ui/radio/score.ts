@@ -93,7 +93,10 @@ export const BARS_PER_PIECE = 16;
 
 // ---------- one bar of notes ----------
 
-export type Voice = 'bass' | 'keys' | 'lead' | 'ride' | 'chick' | 'kick' | 'rim' | 'brush' | 'pad' | 'harpsi';
+export type Voice =
+  | 'bass' | 'keys' | 'lead' | 'ride' | 'chick' | 'kick' | 'rim' | 'brush' | 'pad' | 'harpsi'
+  // the house band (jazzbook.ts): horns, a piano that solos, and the rest of the kit
+  | 'alto' | 'tenor' | 'trumpet' | 'pianoLead' | 'snare' | 'tom' | 'crash';
 export interface NoteEvent {
   voice: Voice;
   /** pulses from the start of the bar */
@@ -102,8 +105,12 @@ export interface NoteEvent {
   dur: number;
   /** 0..1 */
   vel: number;
-  /** MIDI note numbers (drums have none) */
+  /** MIDI note numbers (drums have none; a tom's is 0 high, 1 mid, 2 floor) */
   notes?: number[];
+  /** horns: scoop up into the note from this many semitones below */
+  bend?: number;
+  /** horns: a wide vibrato on a long note */
+  vibrato?: boolean;
 }
 
 /** Put a pitch class into a register: the lowest note >= lo with that pitch class. */

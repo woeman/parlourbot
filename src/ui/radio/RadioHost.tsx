@@ -28,6 +28,7 @@ function nowPlaying(phase: string, source: string | null, title: string | undefi
     case 'paused': return 'Paused while you are away.';
   }
   if (source === 'recording' && title) return `Now playing: ${title}`;
+  if (source === 'synth' && title) return `The house band: ${title}. Nobody requested it.`;
   if (source === 'synth') return `The stand-in band${meters.length ? `, in ${meters.join(', ')}` : ''}. The real one is delayed.`;
   if (source === 'ambience') return 'Rain at the window, the fire doing its best.';
   return 'Off the air.';

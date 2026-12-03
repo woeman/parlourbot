@@ -17,7 +17,8 @@ import { ambienceLayer, type Layer } from '../ambience';
 import { stationById, stepStation, type Station, type StationId } from './stations';
 import { SCORES } from './score';
 import { bandTrim, buildLofi, lofiParams, tuningStatic, type LofiChain } from './lofi';
-import { createBand, type Band } from './synth';
+import { createBand, createBandFrom, pieceSource, type Band } from './synth';
+import { PIECES } from './jazzbook';
 import { allKnownMissing, canPlayOpus, createLoopPlayer, createTrackPlayer, type TrackPlayer } from './player';
 import { duck as duckRadio, onDuck } from './duck';
 import { onSound } from '../sound';
@@ -127,18 +128,24 @@ function stopMusic(fade = 0.5) {
   player?.stop(fade); player = null;
 }
 
+/** the band being started, so a piece announcing itself late can tell it is still the current one */
+let b0: Band | null = null;
 function startBand(st: Station, at: number) {
   if (!ac || !g || !st.meters.length) return;
   // start somewhere different in the rotation each time (The Odd Hours has four meters)
   const k = Math.floor(rng() * st.meters.length);
   const specs = [...st.meters.slice(k), ...st.meters.slice(0, k)].map((m) => SCORES[m]);
-  band = createBand(ac, g.musicBus, specs, rng, at);
+  // The Odd Hours gets the house band's book: whole composed pieces with solos, rather than a loop of changes
+  band = st.id === 'odd-hours'
+    ? createBandFrom(ac, g.musicBus, pieceSource(PIECES, rng, (p) => { if (band === b0) setStatus({ source: 'synth', title: `${p.title} (${p.meterLabel})` }); }), 'jazz', rng, at)
+    : createBand(ac, g.musicBus, specs, rng, at);
   const b = band;
+  b0 = b;
   b.setTrim(bandTrim(specs[0].style, effectAmount(settingsStore.get())));
   const tick = () => { if (ac && band === b && ac.state === 'running') b.scheduleUntil(ac.currentTime + 0.6); };
   tick();
   bandTimer = setInterval(tick, 120);
-  setStatus({ source: 'synth', title: undefined });
+  if (st.id !== 'odd-hours') setStatus({ source: 'synth', title: undefined });
 }
 
 /** Rain and Fire with no recordings: the synthesised rain and fire (see syncAmbienceLayers). */

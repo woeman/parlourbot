@@ -8,6 +8,66 @@
  */
 import type { Rng } from '@/core/rng';
 import { barFor, BARS_PER_PIECE, METERS, midiToHz, pulseSeconds, type NoteEvent, type ScoreSpec } from './score';
+import { compilePiece, type Bar, type Piece } from './jazzbook';
+
+/** One bar to play: its length in pulses, the pulse length, the notes, and which band plays it. */
+export interface BandBar { pulses: number; pulseS: number; style: 'jazz' | 'baroque'; events: NoteEvent[]; title?: string }
+/** Where the band's bars come from: the placeholder scores, or the house band's book. */
+export interface BarSource { next(): BandBar }
+
+/** The placeholder scores: BARS_PER_PIECE bars of each spec in turn, with a bar's rest between. */
+export function specSource(specs: ScoreSpec[], rng: Rng): BarSource {
+  let piece = 0, bar = 0;
+  let prevBass: number | undefined;
+  return {
+    next() {
+      const spec = specs[piece];
+      const P = pulseSeconds(spec);
+      const pulses = METERS[spec.meter].pulses;
+      if (specs.length > 1 && bar === BARS_PER_PIECE) {
+        piece = (piece + 1) % specs.length;
+        bar = 0;
+        return { pulses, pulseS: P, style: spec.style, events: [] };
+      }
+      const events = barFor(spec, bar, rng, prevBass);
+      for (const e of events) if (e.voice === 'bass' && e.notes) prevBass = e.notes[0];
+      bar++;
+      return { pulses, pulseS: P, style: spec.style, events };
+    },
+  };
+}
+
+/**
+ * The house band (jazzbook.ts): whole pieces, one after another in a shuffled order, with two bars' silence
+ * between. Each time round the heads are the same and the solos are new.
+ */
+export function pieceSource(pieces: Piece[], rng: Rng, onPiece?: (p: Piece) => void): BarSource {
+  const order: Piece[] = [];
+  let bars: Bar[] = [];
+  let i = 0, rest = 0, current: Piece | null = null;
+  const refill = () => {
+    const xs = [...pieces];
+    for (let k = xs.length - 1; k > 0; k--) { const j = Math.floor(rng() * (k + 1)); [xs[k], xs[j]] = [xs[j], xs[k]]; }
+    // never the same piece twice running
+    if (current && xs[0] === current && xs.length > 1) xs.push(xs.shift()!);
+    order.push(...xs);
+  };
+  return {
+    next() {
+      if (rest > 0) { rest--; return { pulses: 4, pulseS: 0.5, style: 'jazz', events: [] }; }
+      if (i >= bars.length) {
+        if (!order.length) refill();
+        current = order.shift()!;
+        bars = compilePiece(current, rng);
+        i = 0;
+        onPiece?.(current);
+      }
+      const b = bars[i++];
+      if (i >= bars.length) rest = 2;
+      return { pulses: b.meter.pulses, pulseS: 60 / b.bpm, style: 'jazz', events: b.events, title: current?.title };
+    },
+  };
+}
 
 export interface Band {
   output: GainNode;
@@ -18,6 +78,13 @@ export interface Band {
   /** fade out and release everything */
   stop(fade?: number): void;
 }
+
+/** The horns: formant peaks (Hz), brightness, level, how much hollow square, how much breath. */
+const HORN = {
+  alto: { f1: 1150, f2: 2700, bright: 3600, level: 0.052, square: 0.35, breath: 0.035 },
+  tenor: { f1: 650, f2: 1750, bright: 2600, level: 0.058, square: 0.25, breath: 0.05 },
+  trumpet: { f1: 1250, f2: 2500, bright: 4800, level: 0.045, square: 0, breath: 0.02 },
+} as const;
 
 function noise(ac: BaseAudioContext, seconds: number, decay = 0): AudioBuffer {
   const len = Math.max(8, Math.floor(ac.sampleRate * seconds));
@@ -42,7 +109,11 @@ function roomImpulse(ac: BaseAudioContext, seconds = 1.8): AudioBuffer {
  * seven-eight, eleven), with a bar's rest between pieces.
  */
 export function createBand(ac: BaseAudioContext, out: AudioNode, specs: ScoreSpec[], rng: Rng, startAt = ac.currentTime + 0.1): Band {
-  let spec = specs[0];
+  return createBandFrom(ac, out, specSource(specs, rng), specs[0].style, rng, startAt);
+}
+
+/** The band, playing whatever a BarSource hands it. */
+export function createBandFrom(ac: BaseAudioContext, out: AudioNode, source: BarSource, firstStyle: 'jazz' | 'baroque', rng: Rng, startAt = ac.currentTime + 0.1): Band {
   const output = ac.createGain();
   output.gain.value = 0;
   output.gain.setTargetAtTime(1, startAt, 0.4);
@@ -52,7 +123,7 @@ export function createBand(ac: BaseAudioContext, out: AudioNode, specs: ScoreSpe
   const verb = ac.createConvolver();
   verb.buffer = roomImpulse(ac);
   const verbG = ac.createGain();
-  verbG.gain.value = spec.style === 'baroque' ? 0.32 : 0.22;
+  verbG.gain.value = firstStyle === 'baroque' ? 0.32 : 0.22;
   dryBus.connect(output);
   dryBus.connect(verb).connect(verbG).connect(output);
 
@@ -60,7 +131,10 @@ export function createBand(ac: BaseAudioContext, out: AudioNode, specs: ScoreSpe
   const keysLp = ac.createBiquadFilter(); keysLp.type = 'lowpass'; keysLp.frequency.value = 2800;
   keysBus.connect(keysLp).connect(dryBus);
 
-  const buf = { ride: noise(ac, 0.7, 2.5), chick: noise(ac, 0.05, 3), rim: noise(ac, 0.03, 4), brush: noise(ac, 0.25, 0) };
+  const buf = {
+    ride: noise(ac, 0.7, 2.5), chick: noise(ac, 0.05, 3), rim: noise(ac, 0.03, 4), brush: noise(ac, 0.25, 0),
+    snare: noise(ac, 0.18, 3), crash: noise(ac, 3, 1.2), breath: noise(ac, 0.09, 2),
+  };
   /** a short-lived LFO per note, so nothing long-lived keeps finished notes alive */
   const lfo = (hz: number, depth: number, t: number, stop: number): GainNode => {
     const o = ac.createOscillator(); o.frequency.value = hz * (0.97 + Math.random() * 0.06);
@@ -88,8 +162,7 @@ export function createBand(ac: BaseAudioContext, out: AudioNode, specs: ScoreSpe
     s.connect(fl).connect(g).connect(dryBus); s.start(t);
   };
 
-  let P = pulseSeconds(spec);
-  const play = (e: NoteEvent, t: number) => {
+  const play = (e: NoteEvent, t: number, P: number, style: 'jazz' | 'baroque') => {
     const dur = e.dur * P;
     const v = e.vel;
     switch (e.voice) {
@@ -100,7 +173,7 @@ export function createBand(ac: BaseAudioContext, out: AudioNode, specs: ScoreSpe
         lp.connect(g);
         for (const n of e.notes ?? []) {
           const f = midiToHz(n);
-          if (spec.style === 'jazz') {
+          if (style === 'jazz') {
             lp.frequency.setValueAtTime(1500, t); lp.frequency.setTargetAtTime(420, t, 0.08);
             env(g.gain, t, 0.22 * v, 0.008, Math.min(0.5, dur * 0.6), t + dur);
             osc('triangle', f, t, t + dur + 0.2, lp); osc('sine', f, t, t + dur + 0.2, lp);
@@ -177,6 +250,84 @@ export function createBand(ac: BaseAudioContext, out: AudioNode, specs: ScoreSpe
         for (const n of notes) for (const d of [-8, 0, 7]) vib.connect(osc('sawtooth', midiToHz(n), t, t + dur + 1.8, g, d).detune);
         break;
       }
+      case 'alto':
+      case 'tenor':
+      case 'trumpet': {
+        // a horn: sawtooth (plus a hollow square for the reeds) through two formant peaks and a breath-swelled
+        // low-pass; a scoop up into bent notes, delayed vibrato on long ones, a puff of breath at the start
+        const H = HORN[e.voice];
+        for (const n of e.notes ?? []) {
+          const f = midiToHz(n);
+          const end = t + Math.max(0.06, dur);
+          const g = ac.createGain();
+          const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.7;
+          const bright = H.bright * (0.55 + 0.75 * v);
+          lp.frequency.setValueAtTime(bright * 0.45, t);
+          lp.frequency.linearRampToValueAtTime(bright, t + Math.min(0.08, dur * 0.5));
+          lp.frequency.setTargetAtTime(bright * 0.8, t + 0.1, 0.3);
+          const f1 = ac.createBiquadFilter(); f1.type = 'peaking'; f1.frequency.value = H.f1; f1.Q.value = 1.6; f1.gain.value = 7;
+          const f2 = ac.createBiquadFilter(); f2.type = 'peaking'; f2.frequency.value = H.f2; f2.Q.value = 2.2; f2.gain.value = 5;
+          g.connect(f1).connect(f2).connect(lp).connect(dryBus);
+          const peak = H.level * v;
+          const att = e.bend ? 0.03 : 0.018;
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(peak, t + att);
+          g.gain.setTargetAtTime(peak * 0.72, t + att, 0.12);
+          g.gain.setTargetAtTime(0.0001, end, 0.035);
+          const oscs = [osc('sawtooth', f, t, end + 0.25, g)];
+          if (H.square) { const sq = ac.createGain(); sq.gain.value = H.square; sq.connect(g); oscs.push(osc('square', f, t, end + 0.25, sq, 4)); }
+          for (const o of oscs) {
+            if (e.bend) { o.frequency.setValueAtTime(f * 2 ** (e.bend / 12), t); o.frequency.exponentialRampToValueAtTime(f, t + 0.09); }
+            const long = dur > 0.45;
+            if (long || e.vibrato) {
+              const vib = ac.createOscillator(); vib.frequency.value = e.vibrato ? 5.2 : 5.8;
+              const vg = ac.createGain();
+              vg.gain.setValueAtTime(0, t); vg.gain.linearRampToValueAtTime(f * (e.vibrato ? 0.014 : 0.006), t + Math.min(0.5, dur * 0.6));
+              vib.connect(vg).connect(o.frequency); vib.start(t); vib.stop(end + 0.25);
+            }
+          }
+          hit(buf.breath, t, H.breath * v, 'bandpass', H.f2, 0.9);
+        }
+        break;
+      }
+      case 'pianoLead': {
+        // a brighter, quicker piano for solos: three decaying partials and a hammer tick
+        for (const n of e.notes ?? []) {
+          const f = midiToHz(n);
+          const g = ac.createGain(); g.connect(dryBus);
+          env(g.gain, t, 0.075 * v, 0.003, 0.35 + 60 / f, t + dur + 0.15);
+          osc('triangle', f, t, t + dur + 0.6, g);
+          const h2 = ac.createGain(); h2.gain.value = 0.35; h2.connect(g); osc('sine', f * 2, t, t + Math.min(dur + 0.4, 0.5), h2, 3);
+          const h3 = ac.createGain(); h3.gain.value = 0.12; h3.connect(g); osc('sine', f * 3, t, t + 0.25, h3, -4);
+          hit(buf.rim, t, 0.03 * v, 'highpass', 3000, 0.7);
+        }
+        break;
+      }
+      case 'snare': {
+        hit(buf.snare, t, 0.16 * v, 'bandpass', 1900, 0.8);
+        const g = ac.createGain(); g.connect(dryBus);
+        env(g.gain, t, 0.08 * v, 0.002, 0.04, t + 0.15);
+        const o = osc('triangle', 190, t, t + 0.16, g); o.frequency.exponentialRampToValueAtTime(150, t + 0.08);
+        break;
+      }
+      case 'tom': {
+        const hz = [165, 125, 88][e.notes?.[0] ?? 1] ?? 125;
+        const g = ac.createGain(); g.connect(dryBus);
+        env(g.gain, t, 0.22 * v, 0.003, 0.12, t + 0.5);
+        const o = osc('sine', hz * 1.5, t, t + 0.55, g); o.frequency.exponentialRampToValueAtTime(hz, t + 0.06);
+        hit(buf.snare, t, 0.03 * v, 'lowpass', 1200, 0.7);
+        break;
+      }
+      case 'crash': {
+        const s = ac.createBufferSource(); s.buffer = buf.crash;
+        const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 4200;
+        const g = ac.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.07 * v, t + 0.01);
+        g.gain.setTargetAtTime(0.0001, t + 0.02, Math.max(0.5, Math.min(2.2, dur)));
+        s.connect(hp).connect(g).connect(dryBus); s.start(t); s.stop(t + Math.max(2, dur * 3));
+        break;
+      }
       case 'harpsi': {
         for (const n of e.notes ?? []) {
           const f = midiToHz(n);
@@ -195,34 +346,20 @@ export function createBand(ac: BaseAudioContext, out: AudioNode, specs: ScoreSpe
     }
   };
 
-  let piece = 0;
-  let bar = 0;
   let barStart = startAt;
-  let prevBass: number | undefined;
   let stopped = false;
 
   return {
     output,
     scheduleUntil(t: number) {
       while (!stopped && barStart < t) {
-        if (specs.length > 1 && bar === BARS_PER_PIECE) {
-          // a breath, then the next piece in its own meter
-          barStart += METERS[spec.meter].pulses * P;
-          piece = (piece + 1) % specs.length;
-          spec = specs[piece];
-          P = pulseSeconds(spec);
-          bar = 0;
-          continue;
-        }
-        const ev = barFor(spec, bar, rng, prevBass);
-        for (const e of ev) {
+        const b = source.next();
+        for (const e of b.events) {
           // a touch of human looseness, but never early on the downbeat
           const jitter = e.at === 0 ? 0 : (rng() - 0.5) * 0.012;
-          play(e, barStart + e.at * P + jitter);
-          if (e.voice === 'bass' && e.notes) prevBass = e.notes[0];
+          play(e, barStart + e.at * b.pulseS + jitter, b.pulseS, b.style);
         }
-        bar++;
-        barStart += METERS[spec.meter].pulses * P;
+        barStart += b.pulses * b.pulseS;
       }
     },
     setTrim(x: number) { trim.gain.setTargetAtTime(x, ac.currentTime, 0.1); },
