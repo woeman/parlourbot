@@ -9,6 +9,7 @@ import './styles/storybook.css';
 import './styles/extras.css';
 import './styles/regal.css';
 import './styles/regal-ornate.css';
+import './styles/schemes.css';
 import './games';
 import { App } from './app/App';
 import { applySettings } from './core/settings';
@@ -22,8 +23,11 @@ import { startAmbience } from './ui/ambience';
 import { startTournamentWatch } from './app/extras/tournamentRun';
 import { startOnlineSync } from './core/online/link';
 import { startSwUpdates } from './core/swUpdate';
+import { startScheme } from './core/scheme';
+import { settingsStore } from './core/settings';
 
 applySettings();
+startScheme(settingsStore.get().wallpaper);
 startAnnouncer();
 initWardrobe();
 startTierWatch(); // before trophies, so tier trophies see the saved peaks

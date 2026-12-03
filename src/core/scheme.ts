@@ -1,0 +1,51 @@
+// House colour schemes (src/styles/schemes.css): a different regal wallpaper and palette each time the app
+// opens, never the same one twice running, unless Settings pins one.
+import { load, save } from './storage';
+
+export const SCHEMES = [
+  { id: 'claret', name: 'Claret damask' },
+  { id: 'emerald', name: 'Emerald trellis' },
+  { id: 'midnight', name: 'Midnight damask' },
+  { id: 'plum', name: 'Peacock plum' },
+  { id: 'regency', name: 'Regency stripe' },
+  { id: 'teal', name: 'Teal fleur trellis' },
+] as const;
+export type SchemeId = (typeof SCHEMES)[number]['id'];
+/** 'rotate' = a new one each visit; otherwise the pinned scheme's id */
+export type WallpaperSetting = 'rotate' | SchemeId;
+
+const isScheme = (v: unknown): v is SchemeId => SCHEMES.some((s) => s.id === v);
+
+/** Pure: the scheme for this visit. A pinned scheme wins; otherwise any scheme but the last one. */
+export function pickScheme(setting: string | undefined, last: string | null, rand: () => number = Math.random): SchemeId {
+  if (isScheme(setting)) return setting;
+  const pool = SCHEMES.map((s) => s.id).filter((id) => id !== last);
+  return pool[Math.min(pool.length - 1, Math.floor(rand() * pool.length))];
+}
+
+let current: SchemeId | null = null;
+
+/** Call once at start-up: picks this visit's scheme and remembers it so the next visit differs. */
+export function startScheme(setting: string | undefined): SchemeId {
+  current = pickScheme(setting, load<string | null>('scheme:last', null));
+  save('scheme:last', current);
+  applyScheme(current);
+  return current;
+}
+
+/** When Settings changes: a pinned scheme shows at once; switching back to rotate keeps tonight's paper. */
+export function onWallpaperSetting(setting: string): void {
+  if (isScheme(setting)) {
+    current = setting;
+    save('scheme:last', current);
+    applyScheme(current);
+  }
+}
+
+export function currentScheme(): SchemeId | null {
+  return current;
+}
+
+function applyScheme(id: SchemeId) {
+  if (typeof document !== 'undefined') document.documentElement.setAttribute('data-scheme', id);
+}
