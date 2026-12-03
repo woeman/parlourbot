@@ -3,14 +3,18 @@
  *
  * A <canvas> laid exactly over the <img> (both object-fit: cover). Everything is placed in the painting's own
  * pixel space (the 1672x941 original), so it lines up whatever the crop or screen size:
- *   - three depth layers of rain, angled like the painted streaks (falling down and to the left, ~14 degrees)
+ *   - three depth layers of rain that never stops, angled like the painted streaks (~14 degrees, falling left),
+ *     swinging with the shared storm (storm.ts): gusts lean it over, squalls every few minutes pour it down
+ *   - lightning now and then: a soft wash over the sky, sometimes a thin fork over the open sky on the left
  *   - small ring splashes on the puddles in the lane
  *   - a guttering flicker in the lit dormer window
  *   - the weathervane pigeon blinking now and then
- *   - a rare, distant lightning glow
  * Light on phones: drop count scales with area, DPR capped at 1.5, ~30fps on small screens, pauses when the tab is
- * hidden or the element is off screen. prefers-reduced-motion: draws nothing (the painting stays as it is).
+ * hidden or the element is off screen. Reduced motion (the app setting or the OS): one still frame of rain, no
+ * lightning, nothing moves.
  */
+
+import { weatherNow, rng, type WeatherSample } from './storm';
 
 export interface MansionVariant {
   /** the part of the 1672x941 original this image file shows: [x, y, w, h] */
@@ -36,9 +40,13 @@ const PUDDLES = [
   { x: 660, y: 860, rx: 58, ry: 8 },
   { x: 1060, y: 864, rx: 34, ry: 6 },
 ];
-const ANGLE = (14 * Math.PI) / 180; // painted streaks lean this far from vertical, falling to the left
-const DX = -Math.sin(ANGLE);
-const DY = Math.cos(ANGLE);
+/** open sky left of the house where a fork can land: x range and the fork's top and lowest point */
+const BOLT_SKY = { x0: 200, x1: 560, top: 40, bottom: 400 };
+/** the brightest a flash gets: a white wash at this alpha, with a softer one under the fork */
+const FLASH_MAX = 0.26;
+
+/** reduced motion: an ordinary rainy moment, held still */
+const STILL_WEATHER: WeatherSample = { intensity: 0.8, angle: (14 * Math.PI) / 180, speed: 1, storm: 0, flash: 0, strike: null, age: 0 };
 
 interface Drop { x: number; y: number; len: number; speed: number; layer: number }
 interface Ring { x: number; y: number; t: number; max: number }
@@ -50,10 +58,35 @@ const LAYERS = [
   { len: 70, speed: 1700, w: 1.5, a: 0.42, share: 0.17 },
 ];
 
-export function startMansionRain(canvas: HTMLCanvasElement, variant: MansionVariant): () => void {
+/** A forked bolt in original-image pixels, from a seed: a main channel and one or two short branches. */
+export function boltPath(seed: number, x: number): [number, number][][] {
+  const r = rng(seed);
+  const sx = BOLT_SKY.x0 + (BOLT_SKY.x1 - BOLT_SKY.x0) * x;
+  const end = BOLT_SKY.bottom - r() * 120;
+  const main: [number, number][] = [[sx, BOLT_SKY.top]];
+  let px = sx, py = BOLT_SKY.top;
+  while (py < end) {
+    py = Math.min(end, py + 18 + r() * 26);
+    px += (r() - 0.55) * 34;
+    main.push([px, py]);
+  }
+  const forks: [number, number][][] = [main];
+  const n = 1 + (r() < 0.5 ? 1 : 0);
+  for (let k = 0; k < n; k++) {
+    const i = 1 + Math.floor(r() * Math.max(1, main.length - 3));
+    let [bx, by] = main[i];
+    const dir = r() < 0.5 ? -1 : 1;
+    const f: [number, number][] = [[bx, by]];
+    for (let j = 0; j < 3 + Math.floor(r() * 3); j++) { bx += dir * (10 + r() * 18); by += 12 + r() * 18; f.push([bx, by]); }
+    forks.push(f);
+  }
+  return forks;
+}
+
+export function startMansionRain(canvas: HTMLCanvasElement, variant: MansionVariant, opts: { still?: boolean } = {}): () => void {
   const ctx = canvas.getContext('2d');
   if (!ctx) return () => {};
-  if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};
+  const still = opts.still ?? false;
 
   let W = 0, H = 0, dpr = 1;
   // image-space -> canvas-space transform for object-fit: cover
@@ -62,7 +95,7 @@ export function startMansionRain(canvas: HTMLCanvasElement, variant: MansionVari
   let rings: Ring[] = [];
   let raf = 0, last = 0, running = false, visible = true;
   let nextBlink = 2 + Math.random() * 4, blinkT = -1;
-  let nextFlash = 8 + Math.random() * 14, flashT = -1;
+  let boltKey = -1, bolt: [number, number][][] = [];
   let flick = 0;
   const small = () => W * H < 500 * 500;
 
@@ -81,9 +114,11 @@ export function startMansionRain(canvas: HTMLCanvasElement, variant: MansionVari
     ox = (W - cw * s) / 2;
     oy = (H - ch * s) / 2;
     // a proper downpour, but capped lower on small screens so phones stay cool
-    const count = Math.round(Math.min(small() ? 300 : 750, Math.max(160, (W * H) / 1300)));
+    // sized for the heaviest squall; lighter rain just draws fewer of them
+    const count = Math.round(Math.min(small() ? 330 : 820, Math.max(180, (W * H) / 1200)));
     drops = [];
     for (let i = 0; i < count; i++) drops.push(spawn(true));
+    if (still) draw(0);
   }
 
   function spawn(anywhere: boolean): Drop {
@@ -91,7 +126,7 @@ export function startMansionRain(canvas: HTMLCanvasElement, variant: MansionVari
     const layer = r < LAYERS[0].share ? 0 : r < LAYERS[0].share + LAYERS[1].share ? 1 : 2;
     const k = Math.max(0.6, Math.min(1.4, s * 1.6)); // scale streaks a little with picture size
     return {
-      x: Math.random() * (W + H * 0.3),
+      x: Math.random() * (W + H * 0.65), // room for the lean in a gust
       y: anywhere ? Math.random() * H : -Math.random() * 60,
       len: LAYERS[layer].len * k * (0.7 + Math.random() * 0.6),
       speed: LAYERS[layer].speed * k * (0.85 + Math.random() * 0.3),
@@ -114,24 +149,43 @@ export function startMansionRain(canvas: HTMLCanvasElement, variant: MansionVari
     if (last && now - last < minStep) return;
     const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
     last = now;
+    draw(dt);
+  }
+
+  function draw(dt: number) {
+    const w = still ? STILL_WEATHER : weatherNow();
+    const DX = -Math.sin(w.angle), DY = Math.cos(w.angle);
     const c = ctx!;
     c.clearRect(0, 0, W, H);
     c.save();
     clip();
 
-    // distant lightning: a soft cool glow high in the sky, two quick pulses
-    nextFlash -= dt;
-    if (nextFlash <= 0 && flashT < 0) { flashT = 0; nextFlash = 14 + Math.random() * 22; }
-    if (flashT >= 0) {
-      flashT += dt;
-      const p = flashT < 0.12 ? flashT / 0.12 : flashT < 0.22 ? 1 - (flashT - 0.12) / 0.1 : flashT < 0.3 ? (flashT - 0.22) / 0.08 * 0.7 : Math.max(0, 0.7 - (flashT - 0.3) / 0.6);
-      if (flashT > 0.9) flashT = -1;
-      const [lx, ly] = map(cx + cw * 0.3, cy);
-      const g = c.createRadialGradient(lx, ly, 0, lx, ly, Math.max(W, H) * 0.9);
-      g.addColorStop(0, `rgba(225,232,240,${0.22 * p})`);
-      g.addColorStop(1, 'rgba(225,232,240,0)');
+    // lightning: the whole sky lifts a little, brightest where it struck, and sometimes a fork shows
+    if (w.flash > 0.002 && w.strike) {
+      const st = w.strike;
+      const f = w.flash * FLASH_MAX * (0.65 + 0.35 * st.near);
+      c.fillStyle = `rgba(222,230,242,${f * 0.55})`;
+      c.fillRect(0, 0, W, H);
+      const [lx, ly] = map(BOLT_SKY.x0 + (BOLT_SKY.x1 - BOLT_SKY.x0) * st.x, BOLT_SKY.top + 80);
+      const g = c.createRadialGradient(lx, ly, 0, lx, ly, Math.max(W, H) * 0.7);
+      g.addColorStop(0, `rgba(232,238,248,${f})`);
+      g.addColorStop(1, 'rgba(232,238,248,0)');
       c.fillStyle = g;
       c.fillRect(0, 0, W, H);
+      if (st.bolt && w.age < 0.55) {
+        if (boltKey !== st.seed) { boltKey = st.seed; bolt = boltPath(st.seed, st.x); }
+        const a = Math.min(1, w.flash * 1.2) * (0.55 + 0.45 * st.near);
+        c.lineCap = 'round'; c.lineJoin = 'round';
+        for (const [width, alpha] of [[8, 0.16], [3.5, 0.3], [1.8, 0.95]] as const) {
+          c.strokeStyle = `rgba(244,246,255,${alpha * a})`;
+          bolt.forEach((path, k) => {
+            c.lineWidth = Math.max(0.6, width * s * (k ? 0.6 : 1));
+            c.beginPath();
+            path.forEach(([x, y], j) => { const [px, py] = map(x, y); j ? c.lineTo(px, py) : c.moveTo(px, py); });
+            c.stroke();
+          });
+        }
+      }
     }
 
     // window: a candle guttering behind the glass
@@ -151,16 +205,19 @@ export function startMansionRain(canvas: HTMLCanvasElement, variant: MansionVari
     }
 
     // rain
+    const active = Math.round(drops.length * Math.min(1, w.intensity / 1.2));
+    const lit = 1 + w.flash * 0.6; // rain catches the lightning
     for (const L of [0, 1, 2]) {
       const cfg = LAYERS[L];
-      c.strokeStyle = `rgba(236,228,212,${cfg.a})`;
+      c.strokeStyle = `rgba(236,228,212,${Math.min(0.7, cfg.a * lit)})`;
       c.lineWidth = cfg.w;
       c.lineCap = 'round';
       c.beginPath();
-      for (const d of drops) {
+      for (let i = 0; i < active; i++) {
+        const d = drops[i];
         if (d.layer !== L) continue;
-        d.x += DX * d.speed * dt;
-        d.y += DY * d.speed * dt;
+        d.x += DX * d.speed * w.speed * dt;
+        d.y += DY * d.speed * w.speed * dt;
         if (d.y - d.len > H || d.x + d.len < 0) Object.assign(d, spawn(false));
         c.moveTo(d.x, d.y);
         c.lineTo(d.x - DX * d.len, d.y - DY * d.len);
@@ -169,7 +226,7 @@ export function startMansionRain(canvas: HTMLCanvasElement, variant: MansionVari
     }
 
     // puddle splashes: little rings that widen and fade
-    if (rings.length < (small() ? 16 : 28) && Math.random() < dt * 40) {
+    if (rings.length < (small() ? 16 : 28) && Math.random() < dt * 40 * w.intensity) {
       const p = PUDDLES[(Math.random() * PUDDLES.length) | 0];
       const ang = Math.random() * Math.PI * 2, rr = Math.sqrt(Math.random());
       rings.push({ x: p.x + Math.cos(ang) * p.rx * rr, y: p.y + Math.sin(ang) * p.ry * rr, t: 0, max: 5 + Math.random() * 6 });
@@ -189,6 +246,7 @@ export function startMansionRain(canvas: HTMLCanvasElement, variant: MansionVari
     c.restore();
 
     // the weathervane pigeon blinks (drawn outside the rain clip)
+    if (still) return;
     nextBlink -= dt;
     if (nextBlink <= 0 && blinkT < 0) { blinkT = 0; nextBlink = 3 + Math.random() * 6; }
     if (blinkT >= 0) {
@@ -213,7 +271,7 @@ export function startMansionRain(canvas: HTMLCanvasElement, variant: MansionVari
   }
 
   function play() {
-    if (running || !visible || document.hidden) return;
+    if (still || running || !visible || document.hidden) return;
     running = true; last = 0; raf = requestAnimationFrame(frame);
   }
   function pause() {
