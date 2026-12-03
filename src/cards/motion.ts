@@ -73,10 +73,24 @@ export function useFlip(ref: RefObject<HTMLElement | null>, opts: FlipOptions = 
     const root = ref.current;
     if (!root) return;
     const els = root.querySelectorAll<HTMLElement>(selector);
-    // stop our running glides so we measure true layout positions
-    if (!captured.current) els.forEach((el) => el.getAnimations?.().forEach((a) => a.id === 'pc-flip' && a.cancel()));
-    captured.current = false;
     const base = root.getBoundingClientRect();
+    // A render can land mid-glide (a resize, a Podrick remark, a timer). Remember where each gliding
+    // card is on screen right now, so it carries on from there instead of snapping to its new spot.
+    const inFlight = new Map<string, { at: Rect; left: number }>();
+    if (!captured.current) {
+      els.forEach((el) => {
+        const running = el.getAnimations?.().filter((a) => a.id === 'pc-flip') ?? [];
+        if (!running.length) return;
+        const id = el.getAttribute('data-flip-id');
+        if (id && !el.hasAttribute('data-dragging')) {
+          const r = el.getBoundingClientRect();
+          const t = Number(running[0].currentTime ?? 0);
+          inFlight.set(id, { at: { x: r.left - base.left, y: r.top - base.top }, left: Math.max(0, duration - t) });
+        }
+        running.forEach((a) => a.cancel());
+      });
+    }
+    captured.current = false;
     const next = new Map<string, Rect>();
     const animate = !disabled && !skip.current && !prefersReducedMotion() && typeof Element !== 'undefined' && 'animate' in Element.prototype;
     skip.current = false;
@@ -86,18 +100,22 @@ export function useFlip(ref: RefObject<HTMLElement | null>, opts: FlipOptions = 
       const r = el.getBoundingClientRect();
       const now = { x: r.left - base.left, y: r.top - base.top };
       next.set(id, now);
-      const p = prev.current.get(id);
+      const fly = inFlight.get(id);
+      const p = fly?.at ?? prev.current.get(id);
       if (!animate || !p) return;
       const dx = p.x - now.x;
       const dy = p.y - now.y;
       if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
-      const z = el.style.zIndex;
-      el.style.zIndex = '400';
-      const a = el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0, 0)' }], { duration, easing });
+      // same target as before: finish the glide in the time it had left; a new target gets a full glide
+      const old = prev.current.get(id);
+      const sameTarget = fly && old && Math.abs(old.x - now.x) < 1 && Math.abs(old.y - now.y) < 1;
+      const ms = sameTarget ? Math.max(60, fly.left) : duration;
+      // lift the card above the rest while it moves; z-index lives in the keyframes so nothing needs restoring
+      const a = el.animate([
+        { transform: `translate(${dx}px, ${dy}px)`, zIndex: 400 },
+        { transform: 'translate(0, 0)', zIndex: 400 },
+      ], { duration: ms, easing: sameTarget ? 'cubic-bezier(.2,.6,.35,1)' : easing });
       a.id = 'pc-flip';
-      const done = () => { el.style.zIndex = z; };
-      a.onfinish = done;
-      a.oncancel = done;
     });
     prev.current = next;
   });

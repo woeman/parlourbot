@@ -140,7 +140,7 @@ export default function Game({ ctx }: { ctx: GameContext }) {
       const el = wrapRef.current;
       if (!el) return;
       const top = el.getBoundingClientRect().top + window.scrollY;
-      setBox({ w: el.clientWidth, h: Math.max(320, window.innerHeight - top - 140) });
+      { const w = el.clientWidth, h = Math.max(320, window.innerHeight - top - 140); setBox((b) => (b.w === w && b.h === h ? b : { w, h })); }
     };
     measure();
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
