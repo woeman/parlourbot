@@ -39,9 +39,11 @@ export interface Settings {
   podrick3d: boolean;
   /** Seasonal garlands and Podrick's holiday outfits on the home screen (src/ui/seasonal). */
   seasonal: boolean;
+  /** House wallpaper and colours (src/core/scheme.ts): 'rotate' picks a new scheme each visit, or a scheme id pins one. */
+  wallpaper: string;
 }
 
-export const DEFAULT_SETTINGS: Settings = { largeText: false, reducedMotion: 'system', sound: true, haptics: true, highContrast: false, chattiness: 'normal', ambience: 'off', ambienceVolume: 0.5, radioOn: false, radioStation: 'gloomy-jazz', radioVolume: 0.6, radioMuted: false, radioLofi: true, radioEffect: 0.55, radioPauseHidden: true, podrick3d: true, seasonal: true };
+export const DEFAULT_SETTINGS: Settings = { largeText: false, reducedMotion: 'system', sound: true, haptics: true, highContrast: false, chattiness: 'normal', ambience: 'off', ambienceVolume: 0.5, radioOn: false, radioStation: 'gloomy-jazz', radioVolume: 0.6, radioMuted: false, radioLofi: true, radioEffect: 0.55, radioPauseHidden: true, podrick3d: true, seasonal: true, wallpaper: 'rotate' };
 
 /**
  * Saved settings over the defaults. Saves from before the radio had ambience playing on its own: those now switch the
