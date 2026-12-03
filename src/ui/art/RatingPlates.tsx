@@ -12,7 +12,7 @@ export function EloDiagram() {
       <path d="M20 100 H220 M120 104 V12" stroke={INK} stroke-width="0.8" opacity="0.5" />
       <path d="M20 58 H220" stroke={INK} stroke-width="0.6" stroke-dasharray="2 3" opacity="0.4" />
       <path d={curve(y, 20, 220)} fill="none" stroke="#7b3940" stroke-width="2" />
-      <g font-family="Lora, Georgia, serif" font-size="8" fill={INK}>
+      <g font-family="Libre Caslon Text, Georgia, serif" font-size="8" fill={INK}>
         <text x="20" y="114">−800</text><text x="113" y="114">0</text><text x="204" y="114">+800</text>
         <text x="124" y="20">1</text><text x="114" y="54" text-anchor="end">½</text>
         <text x="120" y="122" text-anchor="middle" font-style="italic">your rating minus theirs</text>
@@ -31,7 +31,7 @@ export function GlickoDiagram() {
       <path d={curve(bell(60), 20, 220)} fill="none" stroke={INK} stroke-width="1.3" stroke-dasharray="3 2" opacity="0.7" />
       <path d={curve(bell(28), 20, 220)} fill="none" stroke="#9b8248" stroke-width="1.6" />
       <path d={curve(bell(14), 50, 190, 80)} fill="none" stroke="#7b3940" stroke-width="2" />
-      <g font-family="Lora, Georgia, serif" font-size="8" fill={INK}>
+      <g font-family="Libre Caslon Text, Georgia, serif" font-size="8" fill={INK}>
         <text x="220" y="113" text-anchor="end" font-style="italic">newcomer: wide</text>
         <text x="138" y="26" font-style="italic">settled: narrow</text>
         <text x="20" y="113">rating</text>

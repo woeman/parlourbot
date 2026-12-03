@@ -114,7 +114,7 @@ export function WaxSeal({ size = 44, class: cls = '', label }: { size?: number; 
           <path d="M24 2 C30 3 33 1 37 5 C41 9 45 10 45 16 C46 21 47 25 45 30 C44 36 45 40 40 43 C35 46 30 46 24 46 C18 47 13 45 9 42 C4 39 3 35 3 29 C2 23 1 18 4 13 C7 8 11 4 17 3 C20 2 22 2 24 2 Z" fill={LEAF} />
           <circle cx="24" cy="24" r="15" fill="#5a1c26" stroke="#3a1218" stroke-width="1" />
           <circle cx="24" cy="24" r="12.5" fill="none" stroke="#8a3a48" stroke-width="0.8" stroke-dasharray="1.5 1.5" />
-          <text x="24" y="30.5" text-anchor="middle" font-family="Playfair Display, Georgia, serif" font-size="17" font-weight="700" fill="#8f3f4d">P</text>
+          <text x="24" y="30.5" text-anchor="middle" font-family="Cinzel Decorative, Georgia, serif" font-size="17" font-weight="700" fill="#8f3f4d">P</text>
           <path d="M13 12 q5 -4 10 -4" stroke="#b05a68" stroke-width="1.4" fill="none" stroke-linecap="round" opacity="0.6" />
         </svg>
       )}

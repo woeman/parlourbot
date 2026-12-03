@@ -3,9 +3,22 @@
 /* House style: a melancholy Victorian storybook. Sepia, iron-gall ink and charcoal, with faded accents
    (dusty claret, tarnished brass, bottle green, bruised violet). Gloomy, never illegible:
    every text/background pair here keeps at least WCAG AA contrast. */
+/* Fell's old-style figures read badly in puzzles and scores (a 1 looks like an I), so headings borrow
+   Caslon's bold lining digits: this face covers 0-9 only, everything else falls through to Fell. */
+@font-face {
+  font-family: 'Parlour Figures';
+  src: url('../../node_modules/@fontsource/libre-caslon-text/files/libre-caslon-text-latin-700-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0030-0039;
+}
 :root {
-  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
-  --font-body: 'Lora', Georgia, 'Times New Roman', serif;
+  /* Regal Victorian: Fell small capitals (17th-century Fell types, as revived by Igino Marini) for headings,
+     Caslon for reading (clear on phones), Cinzel Decorative for the house name alone. All bundled, offline. */
+  --font-display: 'Parlour Figures', 'IM Fell English SC', 'Libre Caslon Text', Georgia, 'Times New Roman', serif;
+  --font-body: 'Libre Caslon Text', Georgia, 'Times New Roman', serif;
+  --font-title: 'Cinzel Decorative', 'IM Fell English SC', Georgia, serif;
 
   /* house: sooty walnut, foxed paper, tarnished brass */
   --walnut-900: #17120f;
@@ -186,6 +199,23 @@ a {
   align-items: center;
   gap: 8px;
   padding: 0 10px;
+}
+.screen--home .topbar__title,
+.screen--profiles .topbar__title {
+  font-family: var(--font-title);
+  font-size: clamp(0.95rem, 4.2vw, 1.4rem);
+  letter-spacing: 0;
+  text-overflow: clip;
+}
+/* phones: the hall's bar is crowded with icons, so the house name stacks on two lines rather than lose its BOT */
+@media (max-width: 480px) {
+  .screen--home .topbar__inner { gap: 2px; }
+  .screen--home .topbar__title {
+    font-size: 1rem;
+    line-height: 1;
+    white-space: normal;
+    overflow: visible;
+  }
 }
 .topbar__title {
   margin: 0;
