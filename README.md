@@ -101,7 +101,7 @@ plain enough for a seven-year-old and their grandmother. Use original names for 
   licence. See [ART-LICENSE.md](ART-LICENSE.md). The 3D model was made with Meshy.
 - **Music:** the radio stations' music was made with Suno for Parlour Bot. All rights reserved, and **not** covered
   by the MIT licence. See [public/audio/AUDIO-LICENSE.md](public/audio/AUDIO-LICENSE.md).
-- **Fonts:** Playfair Display (Claus Eggers Sørensen) and Lora (Cyreal), SIL Open Font License 1.1, via Fontsource.
+- **Fonts:** IM Fell English SC (Igino Marini), Libre Caslon Text (Pablo Impallari) and Cinzel Decorative (Natanael Gama), SIL Open Font License 1.1, via Fontsource.
 - **Word lists:** ENABLE (public domain), SCOWL (© Kevin Atkinson, MIT-like licence) and LDNOOBW (CC BY 4.0). See
   [src/games/crossings/data/LICENSES.md](src/games/crossings/data/LICENSES.md).
 - **Libraries:** Preact, three.js and Workbox (all MIT). See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

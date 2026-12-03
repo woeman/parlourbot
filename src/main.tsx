@@ -1,9 +1,9 @@
 import { render } from 'preact';
-import '@fontsource/playfair-display/latin-700.css';
-import '@fontsource/playfair-display/latin-400.css';
-import '@fontsource/lora/latin-400.css';
-import '@fontsource/lora/latin-600.css';
-import '@fontsource/lora/latin-400-italic.css';
+import '@fontsource/im-fell-english-sc/latin-400.css';
+import '@fontsource/libre-caslon-text/latin-400.css';
+import '@fontsource/libre-caslon-text/latin-700.css';
+import '@fontsource/libre-caslon-text/latin-400-italic.css';
+import '@fontsource/cinzel-decorative/latin-700.css';
 import './styles/base.css';
 import './styles/storybook.css';
 import './styles/extras.css';

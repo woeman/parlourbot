@@ -14,8 +14,9 @@
     "notices": "node scripts/notices.mjs"
   },
   "dependencies": {
-    "@fontsource/lora": "^5.3.0",
-    "@fontsource/playfair-display": "^5.3.0",
+    "@fontsource/cinzel-decorative": "^5.3.0",
+    "@fontsource/im-fell-english-sc": "^5.3.0",
+    "@fontsource/libre-caslon-text": "^5.3.0",
     "preact": "^11.2.0",
     "three": "0.170.0"
   },
