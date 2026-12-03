@@ -583,3 +583,22 @@ html[data-motion='reduce'] .trophy-toast { animation: none; }
   .h2h-colname { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .h2h-table th, .h2h-table td { padding: 6px 5px; }
 }
+
+/* ---------- online leaderboards ---------- */
+.online { display: grid; gap: 12px; }
+.online__forms { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.online__form { display: grid; gap: 8px; align-content: start; padding: 12px; border: 1px dashed rgba(120, 90, 60, 0.45); border-radius: 10px; }
+.online__form h3, .online__group { margin: 0; }
+.online__code-input { text-transform: uppercase; letter-spacing: 0.2em; font-family: ui-monospace, monospace; }
+.online__code { letter-spacing: 0.15em; font-family: ui-monospace, monospace; }
+.online__head { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
+.online__actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.online__err { margin: 0; color: #8b2c2c; font-weight: 600; }
+.online__foot { margin: 0; }
+.online .is-me th, .online .is-me .lb__name strong { text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; }
+.linklike { background: none; border: 0; padding: 0; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; }
+/* four leaderboard views must fit a phone */
+@media (max-width: 480px) {
+  .stats-head .seg { max-width: 100%; }
+  .stats-head .seg button { padding-inline: 8px; font-size: 0.86rem; }
+}

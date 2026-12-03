@@ -16,6 +16,7 @@ then `### Group` headings and `- ` one-line entries. Write each line for players
 - Chess variants are being set up. New rules, same old despair.
 
 ### Records
+- Online leaderboards: share a group code with family elsewhere and compare every game, plus the House Cup.
 - The Attendance Register: vow to visit, climb from Passing Stranger to Bound to the House. Podrick likes you less each level.
 - Ranking tiers for every game, so you know precisely how far you have to fall.
 
