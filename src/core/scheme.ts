@@ -17,6 +17,14 @@ export const SCHEMES = [
   { id: 'cameo', name: 'Keyhole cameo' },
   { id: 'lily', name: 'Wilted lily' },
   { id: 'sunburst', name: 'Tarnished sunburst' },
+  { id: 'bats', name: 'Bats at dusk' },
+  { id: 'keys', name: 'Skeleton keys' },
+  { id: 'watches', name: 'Stopped clocks' },
+  { id: 'urns', name: 'Mourning urns' },
+  { id: 'webs', name: 'Cobweb lattice' },
+  { id: 'harlequin', name: 'Faded harlequin' },
+  { id: 'owls', name: 'Owls in the arches' },
+  { id: 'willow', name: 'Weeping willow' },
 ] as const;
 export type SchemeId = (typeof SCHEMES)[number]['id'];
 /** 'rotate' = a new one each visit; otherwise the pinned scheme's id */

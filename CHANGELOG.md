@@ -8,7 +8,7 @@ then `### Group` headings and `- ` one-line entries. Write each line for players
 ## Unreleased
 
 ### The house
-- Eight more wallpapers, moths and ravens among them. All of it faded, damp and slightly haunted now.
+- Sixteen more wallpapers: moths, ravens, bats, stopped clocks, mourning urns. All of it faded, damp and slightly haunted now.
 - Lightning over the house now and then, and thunder if the rain is on the wireless. The rain never stops. Naturally.
 - The rain gusts, eases and pours in squalls. Reduced motion holds it still.
 - Six wallpapers and colour schemes, a new one each visit. Pin a favourite in Settings.
