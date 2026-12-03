@@ -1,0 +1,70 @@
+/* ===== Faded and dated =====
+   Will (3 Dec 2026): "more faded and dated, so it has more creepy character". Loaded last. Nothing here
+   changes a colour that text sits on by more than a whisper; it lays age over the top:
+   - walls: sun-faded and blotched, tide-marked damp stains with drips, cobwebs in the top corners, and the
+     pale ghost of a portrait that somebody took down (nobody will say who);
+   - paper: yellowed at the edges, mottled and foxed;
+   - gilt: tarnished, the bright band gone brown; velvet: rubbed and mottled.
+   High contrast removes all of it. */
+:root {
+  --tex-mottle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='m' x='0' y='0' width='420' height='420' filterUnits='userSpaceOnUse'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .009' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .22 0 0 0 0 .15 0 0 0 0 .07 0 0 0 0.56 -0.22'/%3E%3C/filter%3E%3Cfilter id='l' x='0' y='0' width='420' height='420' filterUnits='userSpaceOnUse'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .007' numOctaves='2' seed='10' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .86 0 0 0 0 .78 0 0 0 0 .6 0 0 0 0.36 -0.16'/%3E%3C/filter%3E%3Crect width='420' height='420' filter='url(%23m)'/%3E%3Crect width='420' height='420' filter='url(%23l)'/%3E%3C/svg%3E");
+  --tex-mottle-soft: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='m' x='0' y='0' width='420' height='420' filterUnits='userSpaceOnUse'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .009' numOctaves='3' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .22 0 0 0 0 .15 0 0 0 0 .07 0 0 0 0.20 -0.08'/%3E%3C/filter%3E%3Cfilter id='l' x='0' y='0' width='420' height='420' filterUnits='userSpaceOnUse'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .007' numOctaves='2' seed='18' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .86 0 0 0 0 .78 0 0 0 0 .6 0 0 0 0.16 -0.07'/%3E%3C/filter%3E%3Crect width='420' height='420' filter='url(%23m)'/%3E%3Crect width='420' height='420' filter='url(%23l)'/%3E%3C/svg%3E");
+  --tex-damp: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='1100'%3E%3Cdefs%3E%3CradialGradient id='s'%3E%3Cstop offset='.6' stop-color='%233a2810' stop-opacity='0'/%3E%3Cstop offset='.86' stop-color='%233a2810' stop-opacity='.12'/%3E%3Cstop offset='.92' stop-color='%232a1a08' stop-opacity='.45'/%3E%3Cstop offset='1' stop-color='%232a1a08' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='f'%3E%3Cstop offset='0' stop-color='%23d8c49a' stop-opacity='.10'/%3E%3Cstop offset='1' stop-color='%23d8c49a' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cellipse cx='120' cy='60' rx='150' ry='110' fill='url(%23s)'/%3E%3Cellipse cx='150' cy='70' rx='95' ry='70' fill='url(%23s)'/%3E%3Cellipse cx='760' cy='540' rx='120' ry='160' fill='url(%23s)'/%3E%3Cellipse cx='740' cy='600' rx='70' ry='90' fill='url(%23s)'/%3E%3Cellipse cx='330' cy='980' rx='170' ry='90' fill='url(%23s)'/%3E%3Cpath d='M150 150C152 230 146 300 150 380C152 410 156 420 152 440' fill='none' stroke='%232a1a08' stroke-opacity='.22' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M760 700C762 760 758 800 761 860' fill='none' stroke='%232a1a08' stroke-opacity='.18' stroke-width='4' stroke-linecap='round'/%3E%3Cellipse cx='560' cy='220' rx='260' ry='200' fill='url(%23f)'/%3E%3Cellipse cx='200' cy='700' rx='200' ry='240' fill='url(%23f)'/%3E%3C/svg%3E");
+  --tex-ghost: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='250'%3E%3Crect x='20' y='30' width='160' height='200' rx='6' fill='%23e8d8b0' fill-opacity='.09'/%3E%3Crect x='20' y='30' width='160' height='200' rx='6' fill='none' stroke='%23120a04' stroke-opacity='.28' stroke-width='3'/%3E%3Cpath d='M60 30L100 6L140 30' fill='none' stroke='%23120a04' stroke-opacity='.25' stroke-width='1.5'/%3E%3Ccircle cx='100' cy='6' r='3' fill='%23120a04' fill-opacity='.5'/%3E%3C/svg%3E");
+  --tex-web-l: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cg fill='none' stroke='%23d9cfbd' stroke-opacity='.16' stroke-width='.8'%3E%3Cpath d='M0 0L214.5 49.0'/%3E%3Cpath d='M0 0L198.2 95.5'/%3E%3Cpath d='M0 0L172.0 137.2'/%3E%3Cpath d='M0 0L137.2 172.0'/%3E%3Cpath d='M0 0L95.5 198.2'/%3E%3Cpath d='M0 0L49.0 214.5'/%3E%3Cpath d='M34.0 0.0Q28.9 3.3 33.1 7.6Q27.4 9.6 30.6 14.8Q24.6 15.5 26.6 21.2Q20.5 20.5 21.2 26.6Q15.5 24.6 14.8 30.6Q9.6 27.4 7.6 33.1Q3.3 28.9 0.0 34.0'/%3E%3Cpath d='M62.0 0.0Q52.7 5.9 60.4 13.8Q50.0 17.5 55.9 26.9Q44.9 28.2 48.5 38.7Q37.5 37.5 38.7 48.5Q28.2 44.9 26.9 55.9Q17.5 50.0 13.8 60.4Q5.9 52.7 0.0 62.0'/%3E%3Cpath d='M92.0 0.0Q78.1 8.8 89.7 20.5Q74.2 26.0 82.9 39.9Q66.6 41.8 71.9 57.4Q55.6 55.6 57.4 71.9Q41.8 66.6 39.9 82.9Q26.0 74.2 20.5 89.7Q8.8 78.1 0.0 92.0'/%3E%3Cpath d='M124.0 0.0Q105.3 11.9 120.9 27.6Q100.0 35.0 111.7 53.8Q89.7 56.4 96.9 77.3Q74.9 74.9 77.3 96.9Q56.4 89.7 53.8 111.7Q35.0 100.0 27.6 120.9Q11.9 105.3 0.0 124.0'/%3E%3Cpath d='M160.0 0.0Q135.9 15.3 156.0 35.6Q129.1 45.2 144.2 69.4Q115.8 72.7 125.1 99.8Q96.7 96.7 99.8 125.1Q72.7 115.8 69.4 144.2Q45.2 129.1 35.6 156.0Q15.3 135.9 0.0 160.0'/%3E%3Cpath d='M196.0 0.0Q166.4 18.8 191.1 43.6Q158.1 55.3 176.6 85.0Q141.8 89.1 153.2 122.2Q118.4 118.4 122.2 153.2Q89.1 141.8 85.0 176.6Q55.3 158.1 43.6 191.1Q18.8 166.4 0.0 196.0'/%3E%3C/g%3E%3C/svg%3E");
+  --tex-web-r: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cg transform='translate(220 0) scale(-1 1)'%3E%3Cg fill='none' stroke='%23d9cfbd' stroke-opacity='.16' stroke-width='.8'%3E%3Cpath d='M0 0L214.5 49.0'/%3E%3Cpath d='M0 0L198.2 95.5'/%3E%3Cpath d='M0 0L172.0 137.2'/%3E%3Cpath d='M0 0L137.2 172.0'/%3E%3Cpath d='M0 0L95.5 198.2'/%3E%3Cpath d='M0 0L49.0 214.5'/%3E%3Cpath d='M34.0 0.0Q28.9 3.3 33.1 7.6Q27.4 9.6 30.6 14.8Q24.6 15.5 26.6 21.2Q20.5 20.5 21.2 26.6Q15.5 24.6 14.8 30.6Q9.6 27.4 7.6 33.1Q3.3 28.9 0.0 34.0'/%3E%3Cpath d='M62.0 0.0Q52.7 5.9 60.4 13.8Q50.0 17.5 55.9 26.9Q44.9 28.2 48.5 38.7Q37.5 37.5 38.7 48.5Q28.2 44.9 26.9 55.9Q17.5 50.0 13.8 60.4Q5.9 52.7 0.0 62.0'/%3E%3Cpath d='M92.0 0.0Q78.1 8.8 89.7 20.5Q74.2 26.0 82.9 39.9Q66.6 41.8 71.9 57.4Q55.6 55.6 57.4 71.9Q41.8 66.6 39.9 82.9Q26.0 74.2 20.5 89.7Q8.8 78.1 0.0 92.0'/%3E%3Cpath d='M124.0 0.0Q105.3 11.9 120.9 27.6Q100.0 35.0 111.7 53.8Q89.7 56.4 96.9 77.3Q74.9 74.9 77.3 96.9Q56.4 89.7 53.8 111.7Q35.0 100.0 27.6 120.9Q11.9 105.3 0.0 124.0'/%3E%3Cpath d='M160.0 0.0Q135.9 15.3 156.0 35.6Q129.1 45.2 144.2 69.4Q115.8 72.7 125.1 99.8Q96.7 96.7 99.8 125.1Q72.7 115.8 69.4 144.2Q45.2 129.1 35.6 156.0Q15.3 135.9 0.0 160.0'/%3E%3Cpath d='M196.0 0.0Q166.4 18.8 191.1 43.6Q158.1 55.3 176.6 85.0Q141.8 89.1 153.2 122.2Q118.4 118.4 122.2 153.2Q89.1 141.8 85.0 176.6Q55.3 158.1 43.6 191.1Q18.8 166.4 0.0 196.0'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  --gilt: linear-gradient(170deg, #cbb27a 0%, #9a7b3d 38%, #57421f 50%, #a4894f 62%, #6b5326 100%);
+  --gilt-flat: #8c7038;
+  --gilt-text: linear-gradient(180deg, #e2cf98 0%, #bf9e58 45%, #84672e 55%, #c8ab6c 100%);
+  /* yellowed, mottled paper with gathered age at the edges (several layers in one token) */
+  --edge-shade: radial-gradient(ellipse at 45% 35%, transparent 45%, rgba(110, 72, 28, 0.26) 100%),
+    var(--tex-mottle-soft),
+    radial-gradient(circle at 82% 14%, rgba(120, 78, 30, 0.12) 0 2px, transparent 9px),
+    radial-gradient(circle at 12% 88%, rgba(120, 78, 30, 0.1) 0 3px, transparent 12px),
+    linear-gradient(rgba(170, 130, 60, 0.07), rgba(120, 85, 35, 0.1));
+}
+
+/* ---- the walls ---- */
+.screen:not([data-room]) {
+  background: var(--tex-web-l) left top / 180px no-repeat, var(--tex-web-r) right top / 180px no-repeat,
+    var(--vignette), var(--tex-mottle) 0 0 / 420px, var(--tex-damp) 0 0 / 900px 1100px,
+    var(--tex-ghost) right 1.5% top 470px / 132px 165px no-repeat,
+    /* sun-faded towards the top, as if the curtains were last drawn in 1871 */
+    linear-gradient(180deg, rgba(200, 175, 130, 0.1), transparent 45%, rgba(10, 6, 3, 0.2)),
+    var(--tex-fibre), var(--tex-grain),
+    var(--tex-wallpaper) 50% 0 / var(--wall-size, 160px 240px), var(--tex-silk), var(--bg);
+}
+/* ---- the rooms: the same damp, more gently ---- */
+.screen[data-room] {
+  background: var(--vignette), var(--tex-mottle) 0 0 / 420px, var(--tex-damp) 0 0 / 900px 1100px,
+    var(--tex-fibre), var(--tex-grain), var(--bg-pattern), var(--bg);
+  background-attachment: fixed, scroll, scroll, scroll, scroll, scroll, scroll;
+}
+
+/* ---- rubbed velvet and a mottled lacquer ---- */
+.btn--primary {
+  background: var(--tex-mottle) 0 0 / 300px padding-box, var(--tex-pen-light) padding-box, var(--velvet) padding-box, var(--gilt) border-box;
+}
+.seg button[aria-pressed='true'] {
+  background: var(--tex-mottle) 0 0 / 300px, var(--velvet);
+}
+.topbar {
+  background: var(--tex-mottle) 0 0 / 420px, var(--tex-pen-light),
+    radial-gradient(ellipse 60% 120% at 50% 0%, color-mix(in srgb, var(--velvet-flat, #6a2730) 40%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--bar-ink, #120c0a), var(--walnut-800));
+}
+/* the doors on the hall: worn paint */
+.room-door::after {
+  background: var(--tex-mottle) 0 0 / 360px, var(--tex-fibre), var(--tex-pen);
+}
+
+/* ---- high contrast: clean walls, clean paper ---- */
+html[data-high-contrast] {
+  --tex-mottle: none;
+  --tex-mottle-soft: none;
+  --tex-damp: none;
+  --tex-ghost: none;
+  --tex-web-l: none;
+  --tex-web-r: none;
+  --edge-shade: none;
+}

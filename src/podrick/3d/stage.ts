@@ -7,6 +7,8 @@
  */
 import {
   AnimationMixer,
+  Box3,
+  Vector3,
   DirectionalLight,
   Group,
   HemisphereLight,
@@ -41,6 +43,9 @@ export interface StageView {
   /** crossfade to the clip for a gesture; false when the model has no clip for it (use procedural motion) */
   playClip(g: Gesture): boolean;
   hasClip(g: Gesture): boolean;
+  /** play a named clip once (a flourish), then settle back into the held gesture; false if the model lacks it */
+  playNamed(name: string): boolean;
+  hasNamed(name: string): boolean;
   /** draw once now (e.g. after a resize) */
   draw(): void;
   /** keep the loop running (call when something starts moving) */
@@ -55,6 +60,11 @@ interface ViewRec {
   mixer: AnimationMixer | null;
   actions: Map<Gesture, AnimationAction>;
   current: AnimationAction | null;
+  /** the held (looping) action to return to after a one-shot */
+  base: AnimationAction | null;
+  /** the one-shot playing now, if any */
+  oneShot: AnimationAction | null;
+  named: Map<string, AnimationAction>;
   onScreen: boolean;
   io: IntersectionObserver | null;
   onLost?: () => void;
@@ -75,6 +85,8 @@ function disposeTree(root: Object3D) {
 }
 
 const GRACE_MS = 4000;
+/** the old single-pose model stood about this tall, centred on the origin; the camera is set up for that */
+const FRAME_HEIGHT = 1.9;
 const CROSSFADE = 0.25;
 
 class Stage {
@@ -99,6 +111,15 @@ class Stage {
   constructor(model: Object3D, clips: AnimationClip[]) {
     this.model = model;
     this.clips = clips;
+    // centre him and size him to the framing the camera expects, whatever the GLB's own origin and units
+    model.updateMatrixWorld(true);
+    const box = new Box3().setFromObject(model, true);
+    if (!box.isEmpty()) {
+      const size = box.getSize(new Vector3());
+      const k = size.y > 0 ? FRAME_HEIGHT / size.y : 1;
+      model.scale.multiplyScalar(k);
+      model.position.sub(box.getCenter(new Vector3()).multiplyScalar(k));
+    }
     this.clipFor = resolveClips(clips.map((c) => c.name));
     const canvas = document.createElement('canvas');
     this.renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
@@ -121,7 +142,7 @@ class Stage {
     // his waistcoat follows today's outfit (src/podrick/outfits.ts)
     dressModel(model, outfitById(outfitStore.get()));
     this.offOutfit = outfitStore.subscribe((id) => {
-dressModel(this.model, outfitById(id));
+      dressModel(this.model, outfitById(id));
       for (const v of this.views) this.drawView(v, 0);
     });
   }
@@ -135,8 +156,15 @@ dressModel(this.model, outfitById(id));
     clearTimeout(this.idleTimer);
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('no 2d context');
-    const rec: ViewRec = { canvas, ctx, driver, mixer: null, actions: new Map(), current: null, onScreen: true, io: null, onLost };
-    if (this.clips.length) rec.mixer = new AnimationMixer(this.model);
+    const rec: ViewRec = { canvas, ctx, driver, mixer: null, actions: new Map(), current: null, base: null, oneShot: null, named: new Map(), onScreen: true, io: null, onLost };
+    if (this.clips.length) {
+      rec.mixer = new AnimationMixer(this.model);
+      rec.mixer.addEventListener('finished', (e) => {
+        if ((e as unknown as { action: AnimationAction }).action !== rec.oneShot) return;
+        rec.oneShot = null;
+        if (rec.base) this.fadeTo(rec, rec.base);
+      });
+    }
     if (typeof IntersectionObserver !== 'undefined') {
       rec.io = new IntersectionObserver((es) => {
         rec.onScreen = es.some((x) => x.isIntersecting);
@@ -156,6 +184,12 @@ dressModel(this.model, outfitById(id));
       hasClip(g) {
         return !!self.clipFor[g];
       },
+      playNamed(name) {
+        return self.playNamed(rec, name);
+      },
+      hasNamed(name) {
+        return self.clips.some((c) => c.name === name);
+      },
       draw() {
         self.drawView(rec, 0);
       },
@@ -168,27 +202,56 @@ dressModel(this.model, outfitById(id));
     };
   }
 
-  private playClip(rec: ViewRec, g: Gesture): boolean {
-    const name = this.clipFor[g];
-    if (!rec.mixer || !name) return false;
-    let a = rec.actions.get(g);
-    if (!a) {
-      const clip = this.clips.find((c) => c.name === name)!;
-      a = rec.mixer.clipAction(clip);
-      if (isOneShot(g) || g === 'point') {
-        a.setLoop(LoopOnce, 1);
-        a.clampWhenFinished = true;
-      } else a.setLoop(LoopRepeat, Infinity);
-      rec.actions.set(g, a);
-    }
+  private action(rec: ViewRec, name: string, once: boolean): AnimationAction | null {
+    let a = rec.named.get(name);
+    if (a) return a;
+    const clip = this.clips.find((c) => c.name === name);
+    if (!rec.mixer || !clip) return null;
+    a = rec.mixer.clipAction(clip);
+    if (once) {
+      a.setLoop(LoopOnce, 1);
+      a.clampWhenFinished = true;
+    } else a.setLoop(LoopRepeat, Infinity);
+    rec.named.set(name, a);
+    return a;
+  }
+
+  private fadeTo(rec: ViewRec, a: AnimationAction) {
     if (rec.current === a) {
-      if (isOneShot(g)) a.reset().play();
-      return true;
+      a.reset().play();
+      return;
     }
     a.reset().setEffectiveWeight(1).play();
     if (rec.current) rec.current.crossFadeTo(a, CROSSFADE, false);
     else a.fadeIn(CROSSFADE);
     rec.current = a;
+  }
+
+  private playClip(rec: ViewRec, g: Gesture): boolean {
+    const name = this.clipFor[g];
+    if (!name) return false;
+    const once = isOneShot(g) || g === 'point';
+    const a = this.action(rec, name, once);
+    if (!a) return false;
+    if (once) {
+      rec.oneShot = a;
+      this.fadeTo(rec, a);
+    } else {
+      rec.base = a;
+      // a one-shot clip still playing finishes first (clips run longer than the procedural timings), then returns here
+      if (rec.oneShot && rec.oneShot.isRunning()) return true;
+      rec.oneShot = null;
+      if (rec.current !== a) this.fadeTo(rec, a);
+    }
+    return true;
+  }
+
+  private playNamed(rec: ViewRec, name: string): boolean {
+    const a = this.action(rec, name, true);
+    if (!a) return false;
+    rec.oneShot = a;
+    this.fadeTo(rec, a);
+    this.wake();
     return true;
   }
 

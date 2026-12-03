@@ -3,6 +3,7 @@ import { useStore } from '@/core/store';
 import { activeIdStore, profilesStore } from '@/core/profiles';
 import { Podrick } from '@/podrick/Podrick';
 import { HeroPodrick } from '@/podrick/3d/HeroPodrick';
+import { cuePodrick } from '@/podrick/3d/cues';
 import { TopBar } from '@/ui/TopBar';
 import { ArtImage } from '@/ui/ArtImage';
 import { LiveMansion } from '@/ui/live/LiveMansion';
@@ -70,7 +71,7 @@ export function Home() {
               ? `${ready} game${ready === 1 ? '' : 's'} ready${coming ? ` · ${coming} coming` : ''}`
               : 'Opening soon';
             return (
-              <a class="room-door" data-door={r.id} href={`#/room/${r.id}`} aria-label={`${r.name}. ${r.tagline}. ${status}`}>
+              <a class="room-door" data-door={r.id} href={`#/room/${r.id}`} onPointerEnter={() => cuePodrick('room')} onFocus={() => cuePodrick('room')} aria-label={`${r.name}. ${r.tagline}. ${status}`}>
                 <span class="room-door__decor"><DoorDecor room={r.id} /></span>
                 <ArtImage src={`art/rooms/${r.id}.jpg`} class="room-door__art" />
                 <span class="room-door__knob" aria-hidden="true" />
