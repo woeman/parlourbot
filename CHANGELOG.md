@@ -8,7 +8,9 @@ then `### Group` headings and `- ` one-line entries. Write each line for players
 ## Unreleased
 
 ### The house
-- The whole house has been regilded: gold-rimmed buttons, framed cards with engraved corners, claret velvet for the important choices and a faint damask on the hall walls. The whites are softer now. Bone, not bleach.
+- The house has been regilded: gold rims, velvet buttons, softer whites. Bone, not bleach.
+- New wallpaper: claret and gold damask, very intricate. Hides the damp.
+- Every card and panel now has engraved corners and a crest. Excessive. Correct.
 
 ### Board Games Club
 - Chess variants are being set up. New rules, same old despair.
