@@ -8,7 +8,7 @@ import { Scene } from '@/ui/art/Art';
 import { scenePath } from '@/ui/art/paths';
 import { Modal } from '@/ui/Modal';
 import { say } from '@/podrick/speech';
-import { go } from './router';
+import { go, routeStore } from './router';
 import { trophyList } from '@/core/trophies';
 import type { Trophy } from '@/core/achievements';
 import { TrophyMedal } from '@/ui/TrophyMedal';
@@ -26,7 +26,8 @@ const COLOUR_NAMES: Record<string, string> = {
 
 function playAs(p: Profile, isNew = false) {
   switchProfile(p.id);
-  go('');
+  // from the Players page, go home; from the welcome gate on a deep link (an invite, a daily puzzle), stay on it
+  if (routeStore.get().name === 'profiles') go('');
   const back = [
     `Ah, ${p.name}. You came back. They usually do.`,
     `Welcome back, ${p.name}. Nothing has changed. Nothing ever does.`,
