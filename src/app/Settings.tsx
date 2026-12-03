@@ -209,8 +209,9 @@ export function Settings() {
           </ul>
           <h3>Fonts</h3>
           <ul class="about-list">
-            <li><strong>Playfair Display</strong> by Claus Eggers Sørensen, SIL Open Font License 1.1.</li>
-            <li><strong>Lora</strong> by Cyreal, SIL Open Font License 1.1.</li>
+            <li><strong>IM Fell English SC</strong> by Igino Marini, SIL Open Font License 1.1.</li>
+            <li><strong>Libre Caslon Text</strong> by Pablo Impallari, SIL Open Font License 1.1.</li>
+            <li><strong>Cinzel Decorative</strong> by Natanael Gama, SIL Open Font License 1.1.</li>
           </ul>
         </section>
       </main>

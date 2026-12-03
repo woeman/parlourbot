@@ -44,7 +44,7 @@ export function Profiles({ firstRun = false }: { firstRun?: boolean }) {
 
   if (firstRun) {
     return (
-      <div class="screen">
+      <div class="screen screen--profiles">
         <TopBar title="Parlour Bot" hideProfile />
         <main class="content content--narrow">
           <Scene paths={[scenePath('welcome'), scenePath('splash')]} class="welcome-scene" label="The house on the hill, in the rain" />

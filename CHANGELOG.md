@@ -17,6 +17,7 @@ then `### Group` headings and `- ` one-line entries. Write each line for players
 - The 3D Podrick is learning to teach each game and the house itself. He is not thrilled.
 
 ### Around the house
+- New lettering throughout: proper Victorian type, as if printed by a firm that went bankrupt in 1868.
 - An old wireless in the corner: jazz, something regal, and a lot of crackle.
 - Seasonal decorations. Garlands at Christmas, lanterns at Halloween. Podrick dresses up, under protest.
 - A changelog, and a page of credits and licences. Paperwork, at last.

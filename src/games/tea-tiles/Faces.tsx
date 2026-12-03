@@ -7,7 +7,7 @@ import { FACE_COUNT, FLOWER0, SEASON0 } from './engine';
 
 const INK = '#221c18';
 const SUIT_COL = ['#7b2f36', '#7a5a1e', '#2b3d66'];
-const FONT = "'Playfair Display', Georgia, serif";
+const FONT = "'IM Fell English SC', Georgia, serif";
 
 /** small suit icons, centred on 0,0 in a 20x20 box */
 function Teacup({ c }: { c: string }) {

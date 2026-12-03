@@ -73,8 +73,9 @@ export function Credits() {
         <section class="panel cr-section" aria-labelledby="cr-fonts">
           <h2 id="cr-fonts">Fonts</h2>
           <ul class="cr-list">
-            <li><strong>Playfair Display</strong> by Claus Eggers Sørensen (the Playfair Display Project Authors), SIL Open Font License 1.1.</li>
-            <li><strong>Lora</strong> by Cyreal (the Lora Project Authors), SIL Open Font License 1.1.</li>
+            <li><strong>IM Fell English SC</strong> by Igino Marini, SIL Open Font License 1.1.</li>
+            <li><strong>Libre Caslon Text</strong> by Pablo Impallari, SIL Open Font License 1.1.</li>
+            <li><strong>Cinzel Decorative</strong> by Natanael Gama, SIL Open Font License 1.1.</li>
           </ul>
           <p class="muted small" style={{ marginTop: '8px' }}>Both are served from the app itself via the Fontsource packages, so they work offline.</p>
         </section>
