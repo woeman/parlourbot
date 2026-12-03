@@ -21,6 +21,7 @@ import { initWardrobe } from './core/wardrobe';
 import { startAmbience } from './ui/ambience';
 import { startTournamentWatch } from './app/extras/tournamentRun';
 import { startOnlineSync } from './core/online/link';
+import { startSwUpdates } from './core/swUpdate';
 
 applySettings();
 startAnnouncer();
@@ -31,6 +32,7 @@ startTrophyWatch();
 startTournamentWatch();
 startAmbience();
 startOnlineSync();
+startSwUpdates();
 // A soft click for shell buttons. Games can call playSound() themselves for richer feedback.
 document.addEventListener('click', (e) => {
   const el = (e.target as HTMLElement | null)?.closest?.('.btn, .iconbtn, .seg button, .room-door, .game-tile, .place-card__main, .house-dir__plate, .pick-chip, .wr-item');
