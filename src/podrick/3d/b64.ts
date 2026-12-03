@@ -13,7 +13,7 @@ let modelP: Promise<ArrayBuffer> | null = null;
  */
 export function loadPodrickModel(): Promise<ArrayBuffer> {
   if (!modelP) {
-    modelP = fetch(new URL('./podrick-lite.b64.txt', import.meta.url))
+    modelP = fetch(new URL('./podrick-animated.b64.txt', import.meta.url))
       .then(async (r) => {
         if (!r.ok) throw new Error(`podrick model: HTTP ${r.status}`);
         return decodeBase64(await r.text());

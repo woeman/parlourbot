@@ -1,12 +1,14 @@
 /**
  * The home-screen 3D Podrick. Only ever loaded through a dynamic import, after first paint.
  * He renders through the shared stage (stage.ts: one WebGL context, one model copy for every 3D Podrick), as an
- * actor (actor.ts) idling with a gentle sway. A drag turns him at most MAX_YAW either way and he eases back on
- * release; a tap makes him hop.
+ * actor (actor.ts). He breathes, greets you, and does a small flourish every few seconds (life.ts). A drag turns
+ * him at most MAX_YAW either way and he eases back on release; a tap gets a random gesture.
  */
 import { getStage } from './stage';
 import { actorOn } from './actor';
 import { clampYaw } from './decide';
+import { IDLE_FLOURISHES, ROOM_GESTURES, TAP_GESTURES, available, flourishDelay, openingClip, pickFrom } from './life';
+import { greetingContext, onPodrickCue } from './cues';
 
 export interface Podrick3D {
   dispose(): void;
@@ -22,6 +24,29 @@ const TAP_MS = 300;
 export async function mountPodrick3D(canvas: HTMLCanvasElement, model?: ArrayBuffer, onTap?: () => void, onLost?: () => void): Promise<Podrick3D> {
   const stage = await getStage(model);
   const actor = actorOn(stage, canvas, onLost);
+  const has = (n: string) => actor.has(n);
+  const idleSet = available(IDLE_FLOURISHES, has);
+  const tapSet = available(TAP_GESTURES, has);
+  const roomSet = available(ROOM_GESTURES, has);
+  let prev: string | null = null;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let lastCue = 0;
+  // a flourish now, then the next idle one in 6 to 12 seconds (each new gesture restarts the wait)
+  const perform = (clip: string | null) => {
+    clearTimeout(timer);
+    if (clip && actor.perform(clip)) prev = clip;
+    if (idleSet.length) timer = setTimeout(() => perform(pickFrom(idleSet, prev, Math.random)), flourishDelay(Math.random) * 1000);
+  };
+  const g = greetingContext();
+  const opening = openingClip({ ...g, now: Date.now() }, Math.random);
+  setTimeout(() => perform(has(opening) ? opening : null), 400);
+  const offCue = onPodrickCue((c) => {
+    const now = performance.now();
+    if (c === 'room' && roomSet.length && now - lastCue > 2500) {
+      lastCue = now;
+      perform(pickFrom(roomSet, prev, Math.random));
+    }
+  });
 
   let dragging = false;
   let pointerId: number | null = null;
@@ -54,7 +79,8 @@ export async function mountPodrick3D(canvas: HTMLCanvasElement, model?: ArrayBuf
     actor.release();
     const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
     if (e.type === 'pointerup' && moved < TAP_MOVE && performance.now() - downT < TAP_MS) {
-      actor.play('hop');
+      if (tapSet.length) perform(pickFrom(tapSet, prev, Math.random));
+      else actor.play('hop');
       onTap?.();
     }
   };
@@ -68,6 +94,8 @@ export async function mountPodrick3D(canvas: HTMLCanvasElement, model?: ArrayBuf
     dispose() {
       if (disposed) return;
       disposed = true;
+      clearTimeout(timer);
+      offCue();
       canvas.removeEventListener('pointerdown', onDown);
       canvas.removeEventListener('pointermove', onMove);
       canvas.removeEventListener('pointerup', onUp);

@@ -41,6 +41,9 @@ export interface Actor {
   release(): void;
   /** the current extra yaw/pitch, so a new drag can start from where the last left off */
   readonly nudged: { yaw: number; pitch: number };
+  /** play one of the model's named clips once (see life.ts); false if it has no such clip */
+  perform(clip: string): boolean;
+  has(clip: string): boolean;
   dispose(): void;
 }
 
@@ -118,6 +121,12 @@ export function actorOn(stage: Stage, canvas: HTMLCanvasElement, onLost?: () => 
     release() {
       held = false;
       view?.wake();
+    },
+    perform(clip) {
+      return !!view?.playNamed(clip);
+    },
+    has(clip) {
+      return !!view?.hasNamed(clip);
     },
     get nudged() {
       return { yaw: dragYaw, pitch: dragPitch };

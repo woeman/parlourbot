@@ -3,8 +3,8 @@
  * name; this module says how the whole body moves for it, frame by frame, and which skeletal clip stands for it
  * once a rigged model arrives.
  *
- * The current model is a single static pose, so every gesture is procedural whole-body motion (turns, leans, bobs,
- * hops and squash). When a rigged GLB with clips is dropped in, `resolveClips()` maps the clip names onto the same
+ * The model (podrick-animated.glb) is rigged with hand-made clips; see life.ts for the home screen's flourishes.
+ * Gestures without a clip are procedural whole-body motion (turns, leans, bobs, hops and squash). For a GLB with clips, `resolveClips()` maps the clip names onto the same
  * states and the stage crossfades between them with an AnimationMixer; anything the GLB lacks keeps its procedural
  * motion. Callers never need to know which they got.
  *
@@ -13,14 +13,14 @@
  *
  *   state  | clip names tried                                       | loop
  *   -------|--------------------------------------------------------|------
- *   idle   | Idle, Breathing_Idle, Idle_02, Standing_Idle            | yes
+ *   idle   | Idle_Breathe, Idle, Breathing_Idle, Idle_02, Standing_Idle | yes
  *   talk   | Talk_with_Hands_Open, Talking, Talk                    | yes
  *   point  | Pointing, Point_Forward, Pointing_Gesture, Point       | once, holds last frame
  *   bow    | Formal_Bow, Bow, Bowing                                | once
- *   wag    | Finger_Wag_No, Wag_Finger, Shaking_Head_No, No         | once
+ *   wag    | Finger_Wag_No, Wag_Finger, Head_Shake, Shaking_Head_No, No | once
  *   nod    | Head_Nod_Yes, Nod, Yes, Acknowledging                  | once
  *   think  | Thinking, Think, Pondering                             | yes
- *   hop    | Jump, Hop, Happy_Hop                                   | once
+ *   hop    | Jump, Hop, Happy_Hop, Cheer                            | once
  *
  * Even with clips, the whole-body turn towards a pointed-at element stays procedural (the clip points forward;
  * the body turns), and so does the drag-to-turn on the home screen.
@@ -259,14 +259,14 @@ export function isWrongEvent(ev: string, step: { waitFor?: string; wrong?: strin
 /* ---------------- skeletal clips ---------------- */
 
 export const CLIP_NAMES: Record<Gesture, string[]> = {
-  idle: ['Idle', 'Breathing_Idle', 'Idle_02', 'Standing_Idle'],
+  idle: ['Idle_Breathe', 'Idle', 'Breathing_Idle', 'Idle_02', 'Standing_Idle'],
   talk: ['Talk_with_Hands_Open', 'Talking', 'Talk'],
   point: ['Pointing', 'Point_Forward', 'Pointing_Gesture', 'Point'],
   bow: ['Formal_Bow', 'Bow', 'Bowing'],
-  wag: ['Finger_Wag_No', 'Wag_Finger', 'Shaking_Head_No', 'No'],
+  wag: ['Finger_Wag_No', 'Wag_Finger', 'Head_Shake', 'Shaking_Head_No', 'No'],
   nod: ['Head_Nod_Yes', 'Nod', 'Yes', 'Acknowledging'],
   think: ['Thinking', 'Think', 'Pondering'],
-  hop: ['Jump', 'Hop', 'Happy_Hop'],
+  hop: ['Jump', 'Hop', 'Happy_Hop', 'Cheer'],
 };
 
 /** normalise a clip name for matching: drop "Armature|..." style prefixes, case, spaces, dashes and underscores */
