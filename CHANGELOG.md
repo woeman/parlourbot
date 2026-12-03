@@ -8,6 +8,7 @@ then `### Group` headings and `- ` one-line entries. Write each line for players
 ## Unreleased
 
 ### The house
+- Six wallpapers and colour schemes, a new one each visit. Pin a favourite in Settings.
 - Bolder wallpaper. New paint now arrives without a hard refresh. Progress, of a sort.
 - The house has been regilded: gold rims, velvet buttons, softer whites. Bone, not bleach.
 - New wallpaper: claret and gold damask, very intricate. Hides the damp.

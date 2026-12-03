@@ -1,3 +1,4 @@
+import { SCHEMES, onWallpaperSetting } from '@/core/scheme';
 import { useRef, useState } from 'preact/hooks';
 import { TopBar } from '@/ui/TopBar';
 import { Segmented } from '@/ui/Segmented';
@@ -133,6 +134,24 @@ export function Settings() {
             checked={s.seasonal}
             onChange={(v) => updateSettings({ seasonal: v })}
           />
+          <label class="setting">
+            <span class="setting__text">
+              <strong>Wallpaper</strong>
+              <span class="muted">A new paper and palette each time you come in, or keep one. The damp stays either way.</span>
+            </span>
+            <select
+              class="input setting__select"
+              value={s.wallpaper}
+              onChange={(e) => {
+                const v = (e.target as HTMLSelectElement).value;
+                updateSettings({ wallpaper: v });
+                onWallpaperSetting(v);
+              }}
+            >
+              <option value="rotate">New each visit</option>
+              {SCHEMES.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+            </select>
+          </label>
         </section>
 
         <section class="panel settings-group" aria-labelledby="set-wardrobe">
