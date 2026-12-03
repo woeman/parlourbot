@@ -7,6 +7,7 @@ import '@fontsource/cinzel-decorative/latin-700.css';
 import './styles/base.css';
 import './styles/storybook.css';
 import './styles/extras.css';
+import './styles/regal.css';
 import './games';
 import { App } from './app/App';
 import { applySettings } from './core/settings';
