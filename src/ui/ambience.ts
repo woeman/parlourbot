@@ -3,7 +3,8 @@ import { startRadio, syncRadio } from './radio/engine';
 
 /**
  * Rain at the window and a crackling fire, synthesised with Web Audio (no files):
- *   rain at the window: a soft hiss with gusts, a low rumble and scattered droplets on the glass
+ *   rain at the window: a soft hiss with gusts, a low rumble and scattered droplets on the glass, and thunder
+ *                       after each lightning strike on the house pictures (the 'pb:lightning' event, storm.ts)
  *   a crackling fire:   a low roar that breathes, with crackles and the odd pop
  * These are now part of the Parlour wireless (src/ui/radio/): the "Rain and Fire" station plays them alone, and
  * settings.ambience ('off' | 'rain' | 'fire' | 'both') with settings.ambienceVolume lays them quietly under any music.
@@ -71,6 +72,28 @@ function decayBuffer(a: AudioContext, ms: number, power = 3): AudioBuffer {
   return buf;
 }
 
+/** One roll of thunder: a crack (close strikes only), then a long low grumble that wanders and dies away. */
+function thunder(a: AudioContext, out: AudioNode, buf: AudioBuffer, at: number, near: number) {
+  const src = a.createBufferSource();
+  src.buffer = buf;
+  src.loop = true;
+  const f = a.createBiquadFilter();
+  f.type = 'lowpass';
+  f.frequency.setValueAtTime(260 + near * 500, at);
+  f.frequency.exponentialRampToValueAtTime(90, at + 4.5);
+  const g = a.createGain();
+  const peak = 0.5 + near * 0.6, len = 4 + (1 - near) * 2.5;
+  g.gain.setValueAtTime(0.0001, at);
+  g.gain.exponentialRampToValueAtTime(peak, at + 0.08 + (1 - near) * 0.5);
+  g.gain.setTargetAtTime(peak * 0.55, at + 0.6, 0.4);
+  g.gain.setTargetAtTime(peak * 0.8, at + 1.4, 0.3);
+  g.gain.setTargetAtTime(0.0001, at + 2, len / 4);
+  src.connect(f).connect(g).connect(out);
+  src.start(at, Math.random() * 2);
+  src.stop(at + len + 1);
+  if (near > 0.6) burst(a, out, at, decayBuffer(a, 260, 3), 900, 0.7, 0.35 * near, 'lowpass');
+}
+
 function rain(a: AudioContext, out: AudioNode): Layer {
   const bus = a.createGain();
   bus.gain.value = 0.9;
@@ -99,8 +122,16 @@ function rain(a: AudioContext, out: AudioNode): Layer {
       burst(a, bus, next, drops[big ? 2 : Math.random() < 0.5 ? 0 : 1], big ? 1800 + Math.random() * 900 : 3500 + Math.random() * 3500, big ? 6 : 2, big ? 0.5 : 0.12 + Math.random() * 0.14);
     }
   }, 100);
+  // thunder: a roll of filtered brown noise, after a delay that says how far off the strike was
+  const rumble = noiseBuffer(a, 6, 'brown');
+  const onStrike = (e: Event) => {
+    const near = Math.max(0, Math.min(1, (e as CustomEvent<{ near?: number }>).detail?.near ?? 0.5));
+    thunder(a, bus, rumble, a.currentTime + 2.6 - near * 2, near);
+  };
+  window.addEventListener('pb:lightning', onStrike);
   return {
     stop() {
+      window.removeEventListener('pb:lightning', onStrike);
       clearInterval(sched); stopGust();
       bus.gain.setTargetAtTime(0, a.currentTime, 0.3);
       setTimeout(() => { try { s1.stop(); s2.stop(); bus.disconnect(); } catch { /* gone */ } }, 1500);

@@ -1,6 +1,19 @@
 import { useEffect, useRef } from 'preact/hooks';
 import { startMansionRain, MANSION_FRAMED, MANSION_NIGHT, type MansionVariant } from './mansionRain';
+import { useStore } from '@/core/store';
+import { prefersReducedMotion, settingsStore } from '@/core/settings';
 import './live-mansion.css';
+
+/** Start the rain on a canvas, still when motion is reduced; restarts if that setting changes. */
+function useMansionRain(variant: 'framed' | 'night') {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const motion = useStore(settingsStore).reducedMotion;
+  useEffect(() => {
+    const v: MansionVariant = variant === 'night' ? MANSION_NIGHT : MANSION_FRAMED;
+    return ref.current ? startMansionRain(ref.current, v, { still: prefersReducedMotion() }) : undefined;
+  }, [variant, motion]);
+  return ref;
+}
 
 /**
  * The crooked-mansion painting with live rain over it.
@@ -11,11 +24,7 @@ import './live-mansion.css';
 export function LiveMansion({ src, variant = 'framed', alt = '', class: cls = '' }: {
   src: string; variant?: 'framed' | 'night'; alt?: string; class?: string;
 }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const v: MansionVariant = variant === 'night' ? MANSION_NIGHT : MANSION_FRAMED;
-    return ref.current ? startMansionRain(ref.current, v) : undefined;
-  }, [variant]);
+  const ref = useMansionRain(variant);
   return (
     <div class={`live-mansion ${cls}`}>
       <img class="live-mansion__img" src={src} alt={alt} decoding="async" />
@@ -34,10 +43,6 @@ export function mansionVariantFor(path: string | null | undefined): 'framed' | '
 
 /** Just the rain canvas, for laying over an existing object-fit: cover image that fills the same box. */
 export function MansionRainOverlay({ variant, class: cls = '' }: { variant: 'framed' | 'night'; class?: string }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const v: MansionVariant = variant === 'night' ? MANSION_NIGHT : MANSION_FRAMED;
-    return ref.current ? startMansionRain(ref.current, v) : undefined;
-  }, [variant]);
+  const ref = useMansionRain(variant);
   return <canvas class={`live-mansion__rain ${cls}`} ref={ref} aria-hidden="true" />;
 }
