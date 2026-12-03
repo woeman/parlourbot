@@ -56,11 +56,22 @@
   touch-action: manipulation;
 }
 .crossings-zoom {
-  position: absolute;
-  right: 6px;
-  bottom: 6px;
-  opacity: 0.92;
-  min-height: 34px;
+  flex: 0 0 auto;
+  align-self: stretch;
+  min-height: 40px;
+  padding-left: 10px;
+  padding-right: 10px;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.crossings-zoom svg { width: 20px; height: 20px; flex: 0 0 auto; }
+@media (max-width: 479px) {
+  /* narrow phones: icon only, so the score plates keep their room */
+  .crossings-zoom { min-width: 44px; padding-left: 8px; padding-right: 8px; }
+  .crossings-zoom__t { display: none; }
 }
 @media (min-width: 900px) {
   .crossings-zoom { display: none; }
