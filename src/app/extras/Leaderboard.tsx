@@ -13,8 +13,9 @@ import { Podrick } from '@/podrick/Podrick';
 import { Plate } from '@/ui/art/Art';
 import { houseTier, tierOf, tierAt } from '@/core/tiers';
 import { TierBadge, TierChip } from '@/ui/TierBadge';
+import { OnlineBoard, joinCodeFromHash } from './OnlineBoard';
 
-type View = 'game' | 'overall' | 'h2h';
+type View = 'game' | 'overall' | 'h2h' | 'online';
 
 const pct = (n: number, d: number) => (d ? `${Math.round((100 * n) / d)}%` : '–');
 const RANK_NAMES = ['First', 'Second', 'Third'];
@@ -28,7 +29,7 @@ export function Leaderboard() {
   const active = useStore(activeIdStore);
   const activeData = useStore(dataStore);
   const h2h = useStore(h2hStore);
-  const [view, setView] = useState<View>('game');
+  const [view, setView] = useState<View>(joinCodeFromHash() ? 'online' : 'game');
   const all = profiles.map((p) => ({ p, d: p.id === active ? activeData : readData(p.id) }));
 
   return (
@@ -37,9 +38,9 @@ export function Leaderboard() {
       <main class="content content--narrow">
         <div class="stats-head">
           <Segmented<View> label="Leaderboard view" value={view} onChange={setView}
-            options={[{ id: 'game', label: 'By game' }, { id: 'overall', label: 'Overall' }, { id: 'h2h', label: 'Head to head' }]} />
+            options={[{ id: 'game', label: 'By game' }, { id: 'overall', label: 'Overall' }, { id: 'h2h', label: 'Head to head' }, { id: 'online', label: 'Online' }]} />
         </div>
-        {profiles.length < 2 && (
+        {profiles.length < 2 && view !== 'online' && (
           <div class="podrick-says">
             <Podrick pose="point" size={84} />
             <div class="bubble">A leaderboard of one. You are winning. And losing. Add a player to make it sting.
@@ -51,6 +52,7 @@ export function Leaderboard() {
         {view === 'game' && <ByGame all={all} />}
         {view === 'overall' && <Overall all={all} h2h={h2hTotals(h2h)} />}
         {view === 'h2h' && <HeadToHead profiles={profiles} />}
+        {view === 'online' && <OnlineBoard />}
         <p class="center" style={{ marginTop: '16px' }}><a class="link-on-bg" href="#/stats">Full records for each player</a></p>
       </main>
     </div>
