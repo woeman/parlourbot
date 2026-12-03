@@ -1,0 +1,42 @@
+/* ===== The Attendance Register (src/core/register.ts, src/app/extras/RegisterPanel.tsx) ===== */
+.register { display: flex; flex-direction: column; gap: 10px; }
+.register h2 { margin: 0; }
+.register__offer { display: flex; gap: 12px; align-items: center; }
+.register__offer p { margin: 4px 0 0; }
+.register--offer > .btn { align-self: flex-start; }
+.register__head { display: flex; gap: 12px; align-items: center; }
+.register__title { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.register__kicker { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
+.register__line { font-style: italic; }
+.register__prog { margin-top: 0; }
+.register__now { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.register__pips { display: inline-flex; gap: 5px; }
+.register__pip { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--ink-700); background: transparent; }
+.register__pip.is-on { background: var(--brass-500); border-color: var(--brass-600); box-shadow: inset 0 0 0 2px color-mix(in srgb, #fff 25%, transparent); }
+.register__facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 6px 12px; margin: 0; }
+.register__facts div { display: flex; flex-direction: column; }
+.register__facts dt { font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
+.register__facts dd { margin: 0; font-family: var(--font-display); }
+.register__recent { margin: 0; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.register__mark { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 4px; font-size: 0.8rem; border: 1px solid color-mix(in srgb, var(--text) 25%, transparent); }
+.register__mark.is-kept { color: #34584a; }
+.register__mark.is-excused { color: var(--brass-600); }
+.register__mark.is-missed { color: #7b3940; }
+.register__mark.is-grace { color: var(--text-muted); }
+.register > .btn--ghost { align-self: flex-start; }
+.register.scorn-3 .level-seal { filter: drop-shadow(0 0 4px rgba(123, 57, 64, 0.45)); }
+.level-seal { flex: none; display: inline-block; vertical-align: middle; }
+
+.vow-pick { border: 0; padding: 0; margin: 0 0 10px; display: grid; gap: 6px; }
+.vow-pick legend { font-family: var(--font-display); margin-bottom: 6px; }
+.vow-pick__opt { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: var(--radius-sm); border: 1px solid color-mix(in srgb, var(--text) 20%, transparent); cursor: pointer; }
+.vow-pick__opt.is-on { border-color: var(--brass-600); background: color-mix(in srgb, var(--brass-400) 14%, transparent); }
+.vow-pick__opt > span { display: flex; flex-direction: column; }
+.vow-pick__n { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+.register__rules { margin: 6px 0 10px; }
+.register__rules summary { cursor: pointer; font-family: var(--font-display); }
+.register__rules ul { padding-left: 1.1em; margin: 8px 0; display: grid; gap: 4px; }
+.register__ladder { columns: 2; padding-left: 1.4em; margin: 6px 0 0; }
+.register__ladder li { break-inside: avoid; }
+
+.result-register { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 6px auto 2px; max-width: 340px; font-style: italic; }

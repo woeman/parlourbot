@@ -11,6 +11,8 @@ import { dataStore } from '@/core/profiles';
 import { mood, daysAwayAndMark } from '@/podrick/moods';
 import { currentLosingRun } from '@/core/achievements';
 import { TodayPanel } from './extras/TodayPanel';
+import { RegisterPanel } from './extras/RegisterPanel';
+import { registerMood } from '@/core/register';
 import { HouseDirectory } from './extras/HouseDirectory';
 import { HeroScene, DoorDecor, timeOfDay } from './HomeArt';
 import { go } from './router';
@@ -25,7 +27,8 @@ export function Home() {
   const data = useStore(dataStore);
   const hour = new Date().getHours();
   const lastPlayed = Math.max(0, ...Object.values(data.games).map((g) => g?.lastPlayed ?? 0));
-  const m = mood({ name: p?.name, losingRun: currentLosingRun(data.log ?? []), daysAway: id ? daysAwayAndMark(id, lastPlayed || undefined) : undefined });
+  const m0 = mood({ name: p?.name, losingRun: currentLosingRun(data.log ?? []), daysAway: id ? daysAwayAndMark(id, lastPlayed || undefined) : undefined });
+  const m = registerMood(m0, data, p?.name);
   return (
     <div class="screen screen--home">
       <TopBar
@@ -80,6 +83,7 @@ export function Home() {
             );
           })}
         </div>
+        <RegisterPanel />
         <TodayPanel />
         <HouseDirectory />
         <p class="center home-foot">

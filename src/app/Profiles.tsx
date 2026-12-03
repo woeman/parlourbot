@@ -15,6 +15,7 @@ import { TrophyMedal } from '@/ui/TrophyMedal';
 import { allGames } from '@/core/registry';
 import { houseTier, tierAt } from '@/core/tiers';
 import { TierBadge } from '@/ui/TierBadge';
+import { evaluate, levelAt, registerOf, vowLabel } from '@/core/register';
 
 const COLOUR_NAMES: Record<string, string> = {
   '#7b3940': 'Dusty claret', '#34584a': 'Bottle green', '#3a4a6b': 'Ink blue', '#8a6a2e': 'Tarnished brass',
@@ -81,6 +82,7 @@ export function Profiles({ firstRun = false }: { firstRun?: boolean }) {
             const played = Object.values(d.games).reduce((n, s) => n + (s?.played ?? 0), 0);
             const tro = Object.entries(d.trophies ?? {}).sort((a, b) => b[1] - a[1]);
             const house = played ? houseTier(allGames(), d).tier : null;
+            const reg = d.register ? evaluate(registerOf(d)) : null;
             const recent = tro.slice(0, 3).map(([tid]) => trophies.find((t) => t.id === tid)).filter((t): t is Trophy => !!t);
             return (
               <li class={`place-card ${isActive ? 'is-active' : ''}`}>
@@ -91,6 +93,9 @@ export function Profiles({ firstRun = false }: { firstRun?: boolean }) {
                     <span class="place-card__meta">{isActive ? 'Playing now' : played ? `${played} game${played === 1 ? '' : 's'} played` : 'No games yet. Lucky them.'}</span>
                     {house != null && (
                       <span class="place-card__tier"><TierBadge tier={house} size={20} label={false} />House tier: {tierAt(house).name}</span>
+                    )}
+                    {reg && (reg.vow || reg.points > 0) && (
+                      <span class="place-card__tier">Register: {levelAt(reg.level).name}{reg.vow ? ` · ${vowLabel(reg.vow).toLowerCase()}` : ''}</span>
                     )}
                     {tro.length > 0 && (
                       <span class="place-card__trophies" title={recent.map((t) => t.title).join(', ')}>

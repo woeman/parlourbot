@@ -27,6 +27,7 @@ import { Banner, Corners } from '@/ui/art/Ornaments';
 import { STAFF, botFromResult, staffForBot } from '@/ui/art/paths';
 import { gamePose, resultPose, resultScene } from '@/ui/art/moments';
 import { ResultTier } from './ResultTier';
+import { ResultRegister } from './extras/RegisterPanel';
 
 interface ResultState {
   title: string;
@@ -204,6 +205,7 @@ function ResultDialog({ result, last, gameId, onClose }: { result: ResultState; 
       {result.body && <p class="center">{result.body}</p>}
       {result.summary && <SummaryLines s={result.summary} />}
       <ResultTier gameId={gameId} />
+      <ResultRegister gameId={gameId} />
       <div class="modal__actions">
         {(result.actions ?? [{ label: 'Close', primary: true, onClick: () => {} }]).map((a) => (
           <button class={`btn ${a.primary ? 'btn--primary' : ''}`} onClick={() => { close(); a.onClick(); }}>{a.label}</button>
