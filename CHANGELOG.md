@@ -8,6 +8,7 @@ then `### Group` headings and `- ` one-line entries. Write each line for players
 ## Unreleased
 
 ### The house
+- Bolder wallpaper. New paint now arrives without a hard refresh. Progress, of a sort.
 - The house has been regilded: gold rims, velvet buttons, softer whites. Bone, not bleach.
 - New wallpaper: claret and gold damask, very intricate. Hides the damp.
 - Every card and panel now has engraved corners and a crest. Excessive. Correct.
