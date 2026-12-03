@@ -5,6 +5,8 @@
  * hides these automatically.
  */
 import type { RoomId } from '@/core/registry';
+import { useRef } from 'preact/hooks';
+import { useStormFlash } from '@/ui/live/useStormFlash';
 
 export type TimeOfDay = 'day' | 'dusk' | 'night';
 export function timeOfDay(h = new Date().getHours()): TimeOfDay {
@@ -129,6 +131,10 @@ const BOOKS_LOW: [number, number, number, string][] = [
 export function HeroScene({ time = timeOfDay() }: { time?: TimeOfDay }) {
   const [s1, s2] = SKY[time];
   const lit = time !== 'day';
+  // the same lightning as the house pictures, seen through the window and faintly on the walls
+  const glassFlash = useRef<SVGRectElement>(null);
+  const roomFlash = useRef<SVGRectElement>(null);
+  useStormFlash([[glassFlash, 0.55], [roomFlash, 0.07]]);
   const curtain = (
     <g>
       <path d="M268 26 H334 C326 70 300 110 296 132 C302 160 310 190 312 214 H262 C266 180 270 150 270 132 C266 100 266 60 268 26 Z" fill="url(#hs-velvet)" />
@@ -265,6 +271,7 @@ export function HeroScene({ time = timeOfDay() }: { time?: TimeOfDay }) {
         <path d="M316 204 V170 l8 -6 v-12 h6 v8 l12 -9 12 10 v-14 l10 -5 v-11 h7 v18 l14 6 V156 h8 v-9 h5 v9 l10 8 V204 Z" fill="#1c1a20" opacity="0.6" />
         {lit && <rect x="346" y="176" width="4" height="5" fill="#e3b062" opacity="0.7" />}
         <rect class="hero-rain" x="300" y="-30" width="136" height="260" fill="url(#hs-rain)" />
+        <rect ref={glassFlash} x="310" y="30" width="116" height="180" fill="#e6ecf4" opacity="0" />
         <path d="M338 92 q2 18 -1 36 q-2 14 1 28 M392 110 q-2 16 1 30 q2 12 -1 26 M362 70 q1 10 0 18" stroke="#eef2f2" stroke-width="1.1" fill="none" opacity="0.35" />
         <g fill="#eef2f2" opacity="0.4">
           <circle cx="337" cy="156" r="1.3" /><circle cx="392" cy="166" r="1.2" /><circle cx="374" cy="128" r="0.9" /><circle cx="350" cy="140" r="0.8" />
@@ -571,6 +578,7 @@ export function HeroScene({ time = timeOfDay() }: { time?: TimeOfDay }) {
       {/* gloom where the company sits, aged paper over everything, a dim edge */}
       <rect width="800" height="320" fill="#d79a5a" opacity="0.22" style={{ mixBlendMode: 'soft-light' }} />
       <rect width="800" height="320" fill="url(#hs-gloom)" />
+      <rect ref={roomFlash} width="800" height="320" fill="#dfe6f0" opacity="0" style={{ mixBlendMode: 'screen' }} />
       <rect width="800" height="320" filter="url(#hs-grain)" style={{ mixBlendMode: 'multiply' }} />
       <rect width="800" height="320" fill="url(#hs-vignette)" />
     </svg>

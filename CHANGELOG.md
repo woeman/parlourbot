@@ -8,6 +8,8 @@ then `### Group` headings and `- ` one-line entries. Write each line for players
 ## Unreleased
 
 ### The house
+- Lightning over the house now and then, and thunder if the rain is on the wireless. The rain never stops. Naturally.
+- The rain gusts, eases and pours in squalls. Reduced motion holds it still.
 - Six wallpapers and colour schemes, a new one each visit. Pin a favourite in Settings.
 - Bolder wallpaper. New paint now arrives without a hard refresh. Progress, of a sort.
 - The house has been regilded: gold rims, velvet buttons, softer whites. Bone, not bleach.
