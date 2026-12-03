@@ -610,8 +610,6 @@ export default function Game({ ctx }: { ctx: GameContext }) {
                 onPendingDown={(sq, e) => { const p = pending.find((x) => x.sq === sq); if (p) startDrag({ from: 'board', idx: p.idx, sq, x: e.clientX, y: e.clientY, letter: p.letter }, e); }} />
             </div>
           </div>
-          <button class="crossings-zoom btn btn--small" data-tut="zoom" aria-pressed={zoom} onClick={() => (zoom ? setZoom(false) : zoomTo(cursor?.sq ?? pending[0]?.sq ?? 112))}
-            aria-label={zoom ? 'Zoom out' : 'Zoom in'}>{zoom ? 'Whole board' : 'Zoom in'}</button>
         </div>
       </div>
       <div class="crossings-side">
@@ -627,6 +625,12 @@ export default function Game({ ctx }: { ctx: GameContext }) {
             <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 11c-3 4-4 9-2 13 2 4 16 4 18 0 2-4 1-9-2-13z" fill="#5c4630" stroke="#2a1d12" stroke-width="1.2" /><path d="M10 11c2-2 10-2 12 0M12 8l2 3M20 8l-2 3" fill="none" stroke="#bba066" stroke-width="1.3" /></svg>
             <span><strong>{game.bag.length}</strong> in the bag</span>
           </div>
+          {/* lives beside the bag, never over the board, so it cannot hide a square or a tile */}
+          <button class="crossings-zoom btn btn--small" data-tut="zoom" aria-pressed={zoom} onClick={() => (zoom ? setZoom(false) : zoomTo(cursor?.sq ?? pending[0]?.sq ?? 112))}
+            aria-label={zoom ? 'Zoom out' : 'Zoom in'}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.2" fill="none" stroke="currentColor" stroke-width="2.2" /><path d="M14.6 14.6 20 20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" /><path d={zoom ? 'M7 10h6' : 'M7 10h6M10 7v6'} stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+            <span class="crossings-zoom__t">{zoom ? 'Whole board' : 'Zoom in'}</span>
+          </button>
         </div>
         <p class="crossings-status" aria-live="polite" data-tut="status">{status} {lastLine && <span class="crossings-status__last">{lastLine}</span>}</p>
         <div class="crossings-preview" data-tut="preview" aria-live="polite">{preview ?? <span class="crossings-preview__idle">{canAct ? (small() && !zoom ? 'Tap a tile, then tap the board to zoom in and place it.' : 'Tap a tile, then a square. Or drag it.') : dictReady ? '' : 'Opening the dictionary…'}</span>}</div>
