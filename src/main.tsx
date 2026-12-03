@@ -10,6 +10,7 @@ import './styles/extras.css';
 import './styles/regal.css';
 import './styles/regal-ornate.css';
 import './styles/schemes.css';
+import './styles/aged.css';
 import './games';
 import { App } from './app/App';
 import { applySettings } from './core/settings';
