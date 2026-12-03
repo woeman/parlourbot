@@ -16,8 +16,8 @@ describe('decodeBase64', () => {
     expect(decodeBase64('').byteLength).toBe(0);
   });
 
-  it('the shipped model decodes to a glTF 2.0 binary with the extensions three handles', () => {
-    const txt = fs.readFileSync(url.fileURLToPath(new URL('./podrick-lite.b64.txt', import.meta.url)), 'latin1');
+  it('the shipped model decodes to a glTF 2.0 binary with the extensions three handles', async () => {
+    const txt = fs.readFileSync(url.fileURLToPath(new URL('./podrick-animated.b64.txt', import.meta.url)), 'latin1');
     // the static host rejects .txt with control bytes: base64 alphabet only
     expect(/^[A-Za-z0-9+/=]+$/.test(txt)).toBe(true);
     const buf = decodeBase64(txt);
@@ -30,5 +30,11 @@ describe('decodeBase64', () => {
     const allowed = new Set(['EXT_texture_webp', 'KHR_mesh_quantization', 'KHR_materials_emissive_strength', 'KHR_texture_transform']);
     for (const ext of json.extensionsRequired ?? []) expect(allowed.has(ext)).toBe(true);
     expect(buf.byteLength).toBeLessThan(2.5 * 1024 * 1024);
+    // the hand-made gestures the home Podrick and the tutor bind to by name
+    const names = (json.animations ?? []).map((a: { name: string }) => a.name);
+    for (const n of ['Idle_Breathe', 'Bow', 'Nod', 'Head_Shake', 'Cheer', 'Welcome', 'Wave', 'Sigh', 'Doze', 'Startle']) expect(names).toContain(n);
+    // every clip the home Podrick may pick on his own is in the model
+    const { IDLE_FLOURISHES, TAP_GESTURES } = await import('./life');
+    for (const n of [...IDLE_FLOURISHES, ...TAP_GESTURES]) expect(names).toContain(n);
   });
 });

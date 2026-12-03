@@ -27,6 +27,7 @@ then `### Group` headings and `- ` one-line entries. Write each line for players
 - Ranking tiers for every game, so you know precisely how far you have to fall.
 
 ### Podrick
+- Podrick now breathes, drums his wing, mutters, rolls his eyes and dozes off, unprompted. Tap him. He cheers your wins.
 - The 3D Podrick is learning to teach each game and the house itself. He is not thrilled.
 
 ### Around the house
