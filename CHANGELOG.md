@@ -19,6 +19,9 @@ then `### Group` headings and `- ` one-line entries. Write each line for players
 - New wallpaper: claret and gold damask, very intricate. Hides the damp.
 - Every card and panel now has engraved corners and a crest. Excessive. Correct.
 
+### Card Table
+- Spider no longer twitches: dealt and moved cards glide all the way instead of teleporting halfway. Patience restored. Mine, not yours.
+
 ### Board Games Club
 - Chess variants are being set up. New rules, same old despair.
 
