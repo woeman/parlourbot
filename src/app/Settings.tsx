@@ -158,8 +158,8 @@ export function Settings() {
           <h2 id="set-wardrobe">Wardrobe</h2>
           <div class="setting">
             <div class="setting__text">
-              <strong>Card backs and board styles</strong>
-              <span class="muted">Unlocked with trophies. Purely cosmetic, like most dignity.</span>
+              <strong>Podrick’s outfits, card backs and board styles</strong>
+              <span class="muted">He changes each visit, or pin one. Purely cosmetic, like most dignity.</span>
             </div>
             <a class="btn" href="#/wardrobe">Open the wardrobe</a>
           </div>
