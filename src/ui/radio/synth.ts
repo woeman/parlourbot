@@ -352,6 +352,8 @@ export function createBandFrom(ac: BaseAudioContext, out: AudioNode, source: Bar
   return {
     output,
     scheduleUntil(t: number) {
+      // if the page stalled past the scheduled bars, pick up at the next bar instead of piling missed notes on top of each other
+      if (barStart < ac.currentTime) barStart = ac.currentTime + 0.05;
       while (!stopped && barStart < t) {
         const b = source.next();
         for (const e of b.events) {

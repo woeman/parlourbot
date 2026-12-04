@@ -10,6 +10,7 @@
  * settings.ambienceVolume. Pauses while the tab is hidden (if settings.radioPauseHidden), ducks under game sounds via
  * duck.ts, and is silent whenever settings.sound is off.
  */
+import { mixer } from '../mixer';
 import { settingsStore, type Settings } from '@/core/settings';
 import { createStore } from '@/core/store';
 import { randomSeed, mulberry32 } from '@/core/rng';
@@ -39,6 +40,8 @@ export const effectAmount = (s: Pick<Settings, 'radioLofi' | 'radioEffect'>) => 
 
 const WARM_S = 1.4;
 const TUNE_S = 0.9;
+/** how far ahead the band's notes are scheduled, in seconds */
+export const LOOKAHEAD_S = 2.5;
 
 let ac: AudioContext | null = null;
 let g: {
@@ -64,6 +67,10 @@ export function radioWanted(s: Settings, isHidden = hidden()): boolean {
   return s.sound && s.radioOn && !(isHidden && s.radioPauseHidden);
 }
 
+/** How far the radio dips under an effect of this duck level (0 = not at all). */
+export const DUCK_FROM = 0.3;
+export const duckFor = (level: number) => (level >= DUCK_FROM ? Math.min(0.4, level * 0.5) : 0);
+
 /** Perceptual volume curve: the slider feels even, and full is comfortably below clipping. */
 export const volumeGain = (v: number, muted: boolean) => (muted ? 0 : Math.max(0, Math.min(1, v)) ** 2 * 0.9);
 
@@ -88,15 +95,13 @@ function waitForGesture() {
 
 function context(): AudioContext | null {
   if (ac) return ac;
-  const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-  if (!AC) return null;
-  try {
-    ac = new AC({ latencyHint: 'playback' });
-  } catch {
-    return null;
-  }
+  // the house mixer: one context shared with the game effects, one master limiter for the lot
+  const mx = mixer();
+  if (!mx) return null;
+  ac = mx.ac;
+  // the radio's own bus compressor: gentle, so a clap of thunder doesn't suck the music down with it
   const limiter = ac.createDynamicsCompressor();
-  limiter.threshold.value = -6; limiter.knee.value = 6; limiter.ratio.value = 8; limiter.attack.value = 0.005; limiter.release.value = 0.2;
+  limiter.threshold.value = -4; limiter.knee.value = 6; limiter.ratio.value = 6; limiter.attack.value = 0.005; limiter.release.value = 0.15;
   const volume = ac.createGain(); volume.gain.value = 0;
   const duck = ac.createGain();
   const musicBus = ac.createGain();
@@ -110,7 +115,7 @@ function context(): AudioContext | null {
   lofi.output.connect(musicGain).connect(duck);
   ambGain.connect(duck);
   staticGain.connect(duck);
-  duck.connect(volume).connect(limiter).connect(ac.destination);
+  duck.connect(volume).connect(limiter).connect(mx.music);
   g = { musicBus, lofi, musicGain, ambGain, ambRec, staticGain, duck, volume };
   onDuck((depth, ms) => {
     if (!ac || !g || ac.state !== 'running') return;
@@ -142,9 +147,11 @@ function startBand(st: Station, at: number) {
   const b = band;
   b0 = b;
   b.setTrim(bandTrim(specs[0].style, effectAmount(settingsStore.get())));
-  const tick = () => { if (ac && band === b && ac.state === 'running') b.scheduleUntil(ac.currentTime + 0.6); };
+  // schedule well ahead: a bot thinking or a big redraw can hold the page for a second or more,
+  // and with a short horizon the band simply stops playing until the page lets go
+  const tick = () => { if (ac && band === b && ac.state === 'running') b.scheduleUntil(ac.currentTime + LOOKAHEAD_S); };
   tick();
-  bandTimer = setInterval(tick, 120);
+  bandTimer = setInterval(tick, 200);
   if (st.id !== 'odd-hours') setStatus({ source: 'synth', title: undefined });
 }
 
@@ -216,7 +223,9 @@ export function syncRadio(gesture = false) {
       if (!radioWanted(settingsStore.get())) {
         // switched off (not just hidden): let the next switch-on warm up and tune in afresh
         if (!settingsStore.get().radioOn || !settingsStore.get().sound) { stopMusic(0.1); tuned = null; for (const k of ['rain', 'fire'] as const) { layers[k]?.stop(); delete layers[k]; } }
-        void ac?.suspend().catch(() => {});
+        // the context is shared with the game effects: only sleep it when they can't be heard either
+        const now = settingsStore.get();
+        if (!now.sound || hidden()) void ac?.suspend().catch(() => {});
       }
     }, 700);
     setMediaState('paused');
@@ -285,8 +294,9 @@ export function startRadio() {
   if (started || typeof document === 'undefined') return;
   started = true;
   settingsStore.subscribe(() => syncRadio());
-  // dip under game sounds: clicks barely, a win fanfare properly
-  onSound((e) => { if (e.level >= 0.1) duckRadio(e.level * 0.6, Math.max(150, e.duration * 1000)); });
+  // dip under the big moments only (chimes, fanfares, a shuffle). Dipping under every card and piece made
+  // the music pump in and out all through a busy game; the master limiter now keeps the sum clean instead.
+  onSound((e) => { const d = duckFor(e.level); if (d > 0) duckRadio(d, Math.max(250, e.duration * 1000)); });
   document.addEventListener('visibilitychange', () => syncRadio());
   void import('@/core/settings').then((m) => mediaHandlers(m.updateSettings));
   const st = stationById(settingsStore.get().radioStation);

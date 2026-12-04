@@ -8,6 +8,7 @@ then `### Group` headings and `- ` one-line entries. Write each line for players
 ## Unreleased
 
 ### The house
+- The wireless no longer cuts out mid-game. Effects and music share one mixer, with a limiter. Silence is now optional.
 - Podrick has a wardrobe: 14 outfits and hats, a new one each visit, festive in season. Pin one in the Wardrobe.
 - Thirty wallpapers now: crowns, hourglasses, crow feathers, toadstools. The decorator has been sacked.
 - Sixteen more wallpapers: moths, ravens, bats, stopped clocks, mourning urns. All of it faded, damp and slightly haunted now.
