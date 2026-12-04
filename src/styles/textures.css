@@ -39,3 +39,142 @@ html[data-high-contrast] [data-room] {
 .screen[data-room='cards'] {
   background-blend-mode: normal, normal, normal, normal, normal, normal, normal, overlay, normal;
 }
+
+/* ---- the house walls: Will's Gemini wallpapers (4 Dec 2026) ----
+   One seamless tile per scheme, cropped to whole repeats of the pattern. Each sits over the scheme's code-drawn
+   wallpaper, which shows while the picture loads and wherever a picture is missing (Faded harlequin: Gemini's
+   attempt didn't repeat cleanly). Shown at 0.6 scale so the 1024px renders stay sharp on high-density screens. */
+html[data-scheme='claret'],
+:root:not([data-scheme]) {
+  --wall-photo: url('../assets/wallpapers/01-claret.webp');
+  --wall-photo-size: 461px 461px;
+}
+html[data-scheme='emerald'] {
+  --wall-photo: url('../assets/wallpapers/02-emerald.webp');
+  --wall-photo-size: 307px 307px;
+}
+html[data-scheme='midnight'] {
+  --wall-photo: url('../assets/wallpapers/03-midnight.webp');
+  --wall-photo-size: 461px 461px;
+}
+html[data-scheme='plum'] {
+  --wall-photo: url('../assets/wallpapers/04-plum.webp');
+  --wall-photo-size: 307px 307px;
+}
+html[data-scheme='regency'] {
+  --wall-photo: url('../assets/wallpapers/05-regency.webp');
+  --wall-photo-size: 307px 461px;
+}
+html[data-scheme='teal'] {
+  --wall-photo: url('../assets/wallpapers/06-teal.webp');
+  --wall-photo-size: 307px 461px;
+}
+html[data-scheme='moth'] {
+  --wall-photo: url('../assets/wallpapers/07-moth.webp');
+  --wall-photo-size: 307px 307px;
+}
+html[data-scheme='raven'] {
+  --wall-photo: url('../assets/wallpapers/08-raven.webp');
+  --wall-photo-size: 307px 307px;
+}
+html[data-scheme='briar'] {
+  --wall-photo: url('../assets/wallpapers/09-briar.webp');
+  --wall-photo-size: 307px 307px;
+}
+html[data-scheme='pomegranate'] {
+  --wall-photo: url('../assets/wallpapers/10-pomegranate.webp');
+  --wall-photo-size: 307px 307px;
+}
+html[data-scheme='fret'] {
+  --wall-photo: url('../assets/wallpapers/11-fret.webp');
+  --wall-photo-size: 307px 307px;
+}
+html[data-scheme='cameo'] {
+  --wall-photo: url('../assets/wallpapers/12-cameo.webp');
+  --wall-photo-size: 461px 461px;
+}
+html[data-scheme='lily'] {
+  --wall-photo: url('../assets/wallpapers/13-lily.webp');
+  --wall-photo-size: 307px 307px;
+}
+html[data-scheme='sunburst'] {
+  --wall-photo: url('../assets/wallpapers/14-sunburst.webp');
+  --wall-photo-size: 461px 461px;
+}
+html[data-scheme='bats'] {
+  --wall-photo: url('../assets/wallpapers/15-bats.webp');
+  --wall-photo-size: 307px 307px;
+}
+html[data-scheme='keys'] {
+  --wall-photo: url('../assets/wallpapers/16-keys.webp');
+  --wall-photo-size: 409px 412px;
+}
+html[data-scheme='watches'] {
+  --wall-photo: url('../assets/wallpapers/17-watches.webp');
+  --wall-photo-size: 410px 402px;
+}
+html[data-scheme='urns'] {
+  --wall-photo: url('../assets/wallpapers/18-urns.webp');
+  --wall-photo-size: 307px 307px;
+}
+html[data-scheme='webs'] {
+  --wall-photo: url('../assets/wallpapers/19-webs.webp');
+  --wall-photo-size: 307px 307px;
+}
+html[data-scheme='owls'] {
+  --wall-photo: url('../assets/wallpapers/21-owls.webp');
+  --wall-photo-size: 461px 461px;
+}
+html[data-scheme='willow'] {
+  --wall-photo: url('../assets/wallpapers/22-willow.webp');
+  --wall-photo-size: 307px 307px;
+}
+html[data-scheme='crowns'] {
+  --wall-photo: url('../assets/wallpapers/23-crowns.webp');
+  --wall-photo-size: 409px 410px;
+}
+html[data-scheme='hourglass'] {
+  --wall-photo: url('../assets/wallpapers/24-hourglass.webp');
+  --wall-photo-size: 418px 404px;
+}
+html[data-scheme='feathers'] {
+  --wall-photo: url('../assets/wallpapers/25-feathers.webp');
+  --wall-photo-size: 307px 307px;
+}
+html[data-scheme='thistle'] {
+  --wall-photo: url('../assets/wallpapers/26-thistle.webp');
+  --wall-photo-size: 307px 307px;
+}
+html[data-scheme='toadstools'] {
+  --wall-photo: url('../assets/wallpapers/27-toadstools.webp');
+  --wall-photo-size: 461px 461px;
+}
+html[data-scheme='quills'] {
+  --wall-photo: url('../assets/wallpapers/28-quills.webp');
+  --wall-photo-size: 461px 461px;
+}
+html[data-scheme='candelabra'] {
+  --wall-photo: url('../assets/wallpapers/29-candelabra.webp');
+  --wall-photo-size: 409px 422px;
+}
+html[data-scheme='suits'] {
+  --wall-photo: url('../assets/wallpapers/30-suits.webp');
+  --wall-photo-size: 513px 513px;
+}
+html[data-scheme='gothicrose'] {
+  --wall-photo: url('../assets/wallpapers/31-gothicrose.webp');
+  --wall-photo-size: 307px 307px;
+}
+html[data-high-contrast] {
+  --wall-photo: none;
+}
+/* aged.css's wall stack, with the picture laid over the drawn paper and dimmed a little so the hall stays gloomy */
+.screen:not([data-room]) {
+  background: var(--tex-web-l) left top / 180px no-repeat, var(--tex-web-r) right top / 180px no-repeat,
+    var(--vignette), var(--tex-mottle) 0 0 / 420px, var(--tex-damp) 0 0 / 900px 1100px,
+    var(--tex-ghost) right 1.5% top 470px / 132px 165px no-repeat,
+    linear-gradient(180deg, rgba(200, 175, 130, 0.1), transparent 45%, rgba(10, 6, 3, 0.2)),
+    var(--tex-fibre), var(--tex-grain), linear-gradient(rgba(12, 8, 6, 0.22), rgba(12, 8, 6, 0.22)),
+    var(--wall-photo, none) 50% 0 / var(--wall-photo-size, auto),
+    var(--tex-wallpaper) 50% 0 / var(--wall-size, 160px 240px), var(--tex-silk), var(--bg);
+}
