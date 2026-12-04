@@ -8,6 +8,7 @@ then `### Group` headings and `- ` one-line entries. Write each line for players
 ## Unreleased
 
 ### The house
+- Real baize, mahogany and yellowed paper in the rooms. Podrick's waistcoat has a back now, with a buckle. Modesty.
 - Podrick has a wardrobe: 14 outfits and hats, a new one each visit, festive in season. Pin one in the Wardrobe.
 - Thirty wallpapers now: crowns, hourglasses, crow feathers, toadstools. The decorator has been sacked.
 - Sixteen more wallpapers: moths, ravens, bats, stopped clocks, mourning urns. All of it faded, damp and slightly haunted now.

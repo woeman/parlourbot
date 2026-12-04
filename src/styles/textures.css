@@ -1,0 +1,41 @@
+/* ===== Painted room surfaces (Gemini renders, Will, 4 Dec 2026) =====
+   Seamless tiles made from Will's Gemini pictures, edges blended so they repeat without a seam.
+   - Puzzle Box: aged, yellowed paper.
+   - Board Games Club: polished mahogany, darkened to sit with the walnut.
+   - Card Table: worn baize. Only its light and wear is used (a grey detail tile blended with `overlay`), so the
+     baize still takes each colour scheme's card-room colour from --felt-700.
+   The code-drawn lamps and edge shadows stay on top. High contrast drops the pictures for plain colour. */
+:root {
+  --tex-paper: url('../assets/textures/paper.webp');
+  --tex-wood: url('../assets/textures/wood.webp');
+  --tex-felt: url('../assets/textures/felt-detail.webp');
+}
+html[data-high-contrast],
+html[data-high-contrast] [data-room] {
+  --tex-paper: none;
+  --tex-wood: none;
+  --tex-felt: none;
+}
+
+[data-room='puzzle'] {
+  --bg-pattern: linear-gradient(rgba(60, 50, 80, 0.075) 1px, transparent 1px) 0 0 / 100% 28px,
+    /* someone has left a teacup ring on the puzzles. Again. */
+    radial-gradient(circle 74px at 88% 82%, transparent 63px, rgba(130, 85, 40, 0.13) 65px, rgba(130, 85, 40, 0.05) 69px, transparent 74px),
+    radial-gradient(circle 60px at 88% 82%, rgba(150, 100, 45, 0.06), transparent 100%),
+    var(--tex-paper) 0 0 / 512px;
+}
+[data-room='board'] {
+  --bg-pattern: radial-gradient(ellipse 60% 45% at 18% 0%, rgba(255, 205, 140, 0.13), transparent 70%),
+    radial-gradient(ellipse at 50% 45%, transparent 50%, rgba(12, 6, 3, 0.5) 100%),
+    var(--tex-wood) 0 0 / 640px;
+}
+[data-room='cards'] {
+  --bg-pattern: radial-gradient(ellipse 65% 50% at 50% 4%, rgba(255, 210, 140, 0.2), transparent 72%),
+    radial-gradient(ellipse at 50% 45%, transparent 45%, rgba(10, 20, 14, 0.45) 100%),
+    var(--tex-felt) 0 0 / 512px;
+}
+/* the room stack in aged.css is: vignette, mottle, damp, fibre, grain, then --bg-pattern (3 layers here), then --bg.
+   The felt is the 8th layer; overlay lets it shade the scheme's baize colour beneath it. */
+.screen[data-room='cards'] {
+  background-blend-mode: normal, normal, normal, normal, normal, normal, normal, overlay, normal;
+}
