@@ -16,7 +16,7 @@ describe('station manifest', () => {
       expect(s.loop).toBe(!!m.loop);
       expect(s.tracks.map((t) => t.title)).toEqual(m.tracks.map((t) => t.title));
     }
-    expect(STATIONS.reduce((n, s) => n + s.tracks.length, 0)).toBe(31);
+    expect(STATIONS.reduce((n, s) => n + s.tracks.length, 0)).toBe(39);
   });
   it('serves tracks as relative .ogg paths under audio/radio/<station>/', () => {
     for (const s of STATIONS) for (const t of s.tracks) {
