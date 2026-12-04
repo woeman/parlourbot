@@ -181,10 +181,33 @@ export async function mountVideoPodrick(canvas: HTMLCanvasElement): Promise<Vide
     gl.bindTexture(gl.TEXTURE_2D, tex[unit]);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, v);
   };
+  // Only touch the GPU when there is something new to show. A video's currentTime moves on every animation
+  // frame, not just when a new picture is decoded, so watching it re-uploaded each 24 fps frame two or three
+  // times and redrew 60 times a second. requestVideoFrameCallback says when a frame really arrived.
+  type VfcVideo = HTMLVideoElement & { requestVideoFrameCallback?(cb: () => void): number };
+  // (Trusted only once it has actually fired, in case a browser never calls it for a video that isn't in the page.)
+  const fresh = [true, true];
+  let vfc = false;
+  const watchFrames = (unit: number, v: VfcVideo) => {
+    if (!v.requestVideoFrameCallback) return;
+    const on = () => { vfc = true; fresh[unit] = true; if (!disposed) v.requestVideoFrameCallback!(on); };
+    v.requestVideoFrameCallback(on);
+  };
+  watchFrames(0, idle);
+  watchFrames(1, gest);
+  let lastMix = -1;
+  let redraw = true;
+  const newFrame = (unit: number, v: HTMLVideoElement, lastT: number) => {
+    if (v.readyState < 2) return false;
+    if (vfc) { const f = fresh[unit]; fresh[unit] = false; return f; }
+    return v.currentTime !== lastT;
+  };
   const draw = () => {
     raf = 0;
     if (disposed || !visible) return;
     let m = 0;
+    let changed = redraw;
+    redraw = false;
     if (playing && gestReady) {
       const dur = gest.duration;
       m = gestureMix(gest.currentTime, dur);
@@ -195,14 +218,17 @@ export async function mountVideoPodrick(canvas: HTMLCanvasElement): Promise<Vide
         idle.play().catch(() => {});
       }
       if (m >= 1 && !idle.paused && !idleResumed) idle.pause(); // save decoding while he gestures
-      if (gest.currentTime !== lastGestT && gest.readyState >= 2) { upload(1, gest); lastGestT = gest.currentTime; }
+      if (newFrame(1, gest, lastGestT)) { upload(1, gest); lastGestT = gest.currentTime; changed = true; }
       if (gest.ended) finish();
     }
-    if (m < 1 && idle.readyState >= 2 && idle.currentTime !== lastIdleT) { upload(0, idle); lastIdleT = idle.currentTime; }
-    gl.uniform1f(uMix, m);
-    gl.clearColor(0, 0, 0, 0);
-    gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    if (m < 1 && newFrame(0, idle, lastIdleT)) { upload(0, idle); lastIdleT = idle.currentTime; changed = true; }
+    if (m !== lastMix) { lastMix = m; changed = true; }
+    if (changed) {
+      gl.uniform1f(uMix, m);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
     raf = requestAnimationFrame(draw);
   };
   const kick = () => { if (!raf && visible && !disposed) raf = requestAnimationFrame(draw); };
@@ -282,7 +308,7 @@ export async function mountVideoPodrick(canvas: HTMLCanvasElement): Promise<Vide
       ask(ROOM_GESTURE);
     }
   });
-  const offOutfit = outfitStore.subscribe((id) => { setOutfit(id); lastIdleT = -1; kick(); });
+  const offOutfit = outfitStore.subscribe((id) => { setOutfit(id); lastIdleT = -1; redraw = true; kick(); });
 
   let downX = 0, downY = 0, downT = 0, pid: number | null = null;
   const onDown = (e: PointerEvent) => { pid = e.pointerId; downX = e.clientX; downY = e.clientY; downT = performance.now(); };
