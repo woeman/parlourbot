@@ -9,7 +9,7 @@ NAMES={1:'idle',2:'bow',3:'wave',4:'eyeroll',5:'tea',6:'doze',7:'sigh',8:'clap'}
 AL=json.load(open('align.json'))
 OUT=os.environ.get('PODRICK_OUT','out')
 import os; os.makedirs(OUT,exist_ok=True)
-SC=0.5; X0,Y0=0,96; OW,OH=360,592
+SC=0.5; P=0; X0,Y0=-2*P,96; OW,OH=360+2*P,592
 def frames(i):
     p=subprocess.Popen(['ffmpeg','-v','error','-i',S+NM[i]+'.mp4','-f','rawvideo','-pix_fmt','rgb24','-'],stdout=subprocess.PIPE)
     n=1280*720*3
@@ -17,6 +17,10 @@ def frames(i):
         b=p.stdout.read(n)
         if len(b)<n: break
         yield np.frombuffer(b,np.uint8).reshape(1280,720,3)
+_rng=np.random.default_rng(7)
+_n=np.interp(np.arange(592),np.linspace(0,591,40),_rng.random(40))
+_n2=np.interp(np.arange(592),np.linspace(0,591,140),_rng.random(140))
+RAG=(14+22*_n+10*_n2).astype(np.float32)   # fade depth per row, px
 def process(i):
     a=AL[str(i)]; s,tx,ty,bg=a['s'],a['tx'],a['ty'],a['bg']
     cx,cy=360,640
@@ -30,6 +34,17 @@ def process(i):
         w=im.transform((OW,OH),Image.AFFINE,(A,0,C,0,E,F),Image.BICUBIC)
         o=np.asarray(w).astype(np.float32)/255
         o[...,:3]=np.minimum(o[...,:3],o[...,3:4])  # keep premultiplied valid
+        # the source frame's own left/right edges, in output px: where Veo cut him off, feather a mirrored
+        # continuation outwards so a clipped wing tapers away instead of ending on a straight line
+        uL=((0-cx)*s+cx+tx-X0)*SC; uR=((720-cx)*s+cx+tx-X0)*SC
+        eL=int(np.ceil(uL))+2; eR=int(np.floor(uR))-2
+        o[:, :max(eL,0)]=0; o[:, eR+1:]=0
+        # where Veo cut him off at the frame edge, taper him away over a ragged, feather-like margin instead
+        # of a ruler-straight line: the fade depth wanders row by row (smooth noise), so tips end unevenly
+        d=np.arange(OW,dtype=np.float32)
+        fl=np.clip((d[None,:]-eL)/ (RAG[:,None]),0,1)**1.3
+        fr=np.clip((eR-d[None,:])/(RAG[::-1,None]),0,1)**1.3
+        o*=(fl*fr)[...,None]
         out.append(o)
     return np.stack(out)
 def write(name,seq,fps=24):
