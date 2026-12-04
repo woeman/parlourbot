@@ -179,18 +179,54 @@ html[data-high-contrast] {
     var(--tex-wallpaper) 50% 0 / var(--wall-size, 160px 240px), var(--tex-silk), var(--bg);
 }
 
-/* ---- the wall drifts slower than the page (src/ui/wallParallax.ts sets data-parallax, --wall-move, --wall-base) ----
-   The same stack as above, moved onto a fixed layer that slides by transform only. --wall-base shifts every
-   pattern by whole spare heights so the layer never runs out. The vignette and sun-fading stay pinned to the glass. */
-html[data-parallax] {
-  --wall-slack: 480px; /* = WALL_SLACK */
+/* ---- the wall drifts slower than the page (src/ui/wallParallax.ts) ----
+   The same stack as above, painted once on its own fixed layer (div.wall-drift, a child of <body>) that is only
+   ever moved by a GPU transform, so scrolling never restyles or repaints anything else.
+   - data-parallax='css': a scroll-driven animation runs the drift on the compositor, no script per frame. The
+     layer is as tall as the screen plus the whole drift (--wall-travel, set on resize).
+   - data-parallax='js' (browsers without scroll timelines): script sets the layer's own transform.
+   Never set these on <html>: a custom property changed there restyles every element on the page, every frame.
+   The vignette and sun-fading stay pinned to the glass. */
+.wall-drift {
+  display: none;
 }
 html[data-parallax] .screen:not([data-room]) {
   position: relative;
   isolation: isolate;
-  background: var(--bg);
+  background: transparent;
 }
-html[data-parallax] .screen:not([data-room])::before,
+html[data-parallax] body:has(.screen:not([data-room])) > .wall-drift {
+  --b: 0px;
+  display: block;
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: -1;
+  pointer-events: none;
+  height: calc(100vh + var(--wall-travel, 0px));
+  height: calc(100lvh + var(--wall-travel, 0px));
+  will-change: transform;
+  contain: strict;
+  background: var(--tex-web-l) left 0 top var(--b) / 180px no-repeat, var(--tex-web-r) right 0 top var(--b) / 180px no-repeat,
+    var(--tex-mottle) 0 var(--b) / 420px, var(--tex-damp) 0 var(--b) / 900px 1100px,
+    var(--tex-ghost) right 1.5% top calc(470px + var(--b)) / 132px 165px no-repeat,
+    var(--tex-fibre) 0 var(--b), var(--tex-grain) 0 var(--b), linear-gradient(rgba(12, 8, 6, 0.22), rgba(12, 8, 6, 0.22)),
+    var(--wall-photo, none) 50% var(--b) / var(--wall-photo-size, auto),
+    var(--tex-wallpaper) 50% var(--b) / var(--wall-size, 160px 240px), var(--tex-silk) 0 var(--b), var(--bg);
+}
+html[data-parallax='css'] body:has(.screen:not([data-room])) > .wall-drift {
+  animation: wall-drift linear both;
+  animation-timeline: scroll(root block);
+}
+@keyframes wall-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, calc(-1 * var(--wall-travel, 0px)), 0);
+  }
+}
 html[data-parallax] .screen:not([data-room])::after {
   content: '';
   position: fixed;
@@ -199,23 +235,26 @@ html[data-parallax] .screen:not([data-room])::after {
   top: 0;
   pointer-events: none;
 }
-html[data-parallax] .screen:not([data-room])::before {
-  --b: var(--wall-base, 0px);
-  z-index: -2;
-  height: calc(100vh + var(--wall-slack));
-  height: calc(100lvh + var(--wall-slack));
-  transform: translate3d(0, var(--wall-move, 0px), 0);
-  will-change: transform;
-  background: var(--tex-web-l) left 0 top var(--b) / 180px no-repeat, var(--tex-web-r) right 0 top var(--b) / 180px no-repeat,
-    var(--tex-mottle) 0 var(--b) / 420px, var(--tex-damp) 0 var(--b) / 900px 1100px,
-    var(--tex-ghost) right 1.5% top calc(470px + var(--b)) / 132px 165px no-repeat,
-    var(--tex-fibre) 0 var(--b), var(--tex-grain) 0 var(--b), linear-gradient(rgba(12, 8, 6, 0.22), rgba(12, 8, 6, 0.22)),
-    var(--wall-photo, none) 50% var(--b) / var(--wall-photo-size, auto),
-    var(--tex-wallpaper) 50% var(--b) / var(--wall-size, 160px 240px), var(--tex-silk) 0 var(--b), var(--bg);
+html[data-parallax] .screen:not([data-room])::after {
+  content: '';
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  pointer-events: none;
 }
 html[data-parallax] .screen:not([data-room])::after {
   z-index: -1;
   bottom: 0;
   /* the sun-fading rides with the glass too: it is a gradient over the layer, so it would jump when the layer resets */
   background: var(--vignette), linear-gradient(180deg, rgba(200, 175, 130, 0.1), transparent 45%, rgba(10, 6, 3, 0.2));
+}
+
+/* ---- scrolling stays on the GPU (4 Dec 2026, "glitchier and slower to respond") ----
+   A background-attachment: fixed layer (the rooms' vignette) makes the browser repaint the whole screen, every
+   texture and the baize's blend, on every scrolled frame: 9 fps on a phone. The vignette now scrolls with the
+   room, which is how iPhones (which ignore `fixed`) always drew it. */
+.screen,
+.screen[data-room] {
+  background-attachment: scroll;
 }
