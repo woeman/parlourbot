@@ -8,6 +8,7 @@ then `### Group` headings and `- ` one-line entries. Write each line for players
 ## Unreleased
 
 ### The house
+- The wallpaper drifts slower than you scroll, as if the walls were further off. Reduced motion turns it off.
 - The wireless no longer cuts out mid-game. Effects and music share one mixer, with a limiter. Silence is now optional.
 - Thirty hand-printed wallpapers on the walls now, and a gothic rose damask. Faded, naturally. Like everyone here.
 - Real baize, mahogany and yellowed paper in the rooms. Podrick's waistcoat has a back now, with a buckle. Modesty.
