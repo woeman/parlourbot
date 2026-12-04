@@ -271,7 +271,7 @@ function updateMediaSession(st: Station) {
   try {
     navigator.mediaSession.metadata = new MediaMetadata({
       title: st.name, artist: 'The Parlour Wireless', album: 'Parlour Bot',
-      artwork: [{ src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' }],
+      artwork: [{ src: 'icons/parlour-512.png', sizes: '512x512', type: 'image/png' }],
     });
   } catch { /* old browsers */ }
 }

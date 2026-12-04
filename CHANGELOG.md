@@ -8,6 +8,7 @@ then `### Group` headings and `- ` one-line entries. Write each line for players
 ## Unreleased
 
 ### The house
+- A new phone icon: Podrick, monocle raised, as lightning strikes the tower. Reinstall to see it. He insists.
 - Scrolling is smooth again. The walls had been repainting themselves every frame, out of spite. Podrick films lighter now too.
 - The wallpaper drifts slower than you scroll, as if the walls were further off. Reduced motion turns it off.
 - The wireless no longer cuts out mid-game. Effects and music share one mixer, with a limiter. Silence is now optional.
