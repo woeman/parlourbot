@@ -11,6 +11,7 @@ import './styles/regal.css';
 import './styles/regal-ornate.css';
 import './styles/schemes.css';
 import './styles/aged.css';
+import './styles/textures.css';
 import './games';
 import { App } from './app/App';
 import { applySettings } from './core/settings';

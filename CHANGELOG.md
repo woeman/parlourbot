@@ -9,6 +9,8 @@ then `### Group` headings and `- ` one-line entries. Write each line for players
 
 ### The house
 - The wireless no longer cuts out mid-game. Effects and music share one mixer, with a limiter. Silence is now optional.
+- Thirty hand-printed wallpapers on the walls now, and a gothic rose damask. Faded, naturally. Like everyone here.
+- Real baize, mahogany and yellowed paper in the rooms. Podrick's waistcoat has a back now, with a buckle. Modesty.
 - Podrick has a wardrobe: 14 outfits and hats, a new one each visit, festive in season. Pin one in the Wardrobe.
 - Thirty wallpapers now: crowns, hourglasses, crow feathers, toadstools. The decorator has been sacked.
 - Sixteen more wallpapers: moths, ravens, bats, stopped clocks, mourning urns. All of it faded, damp and slightly haunted now.
