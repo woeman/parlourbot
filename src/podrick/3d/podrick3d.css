@@ -87,3 +87,16 @@
 .bubble--fresh {
   animation: pop 0.18s ease;
 }
+
+/* the filmed Podrick (src/podrick/video): a fixed-size backing canvas, fitted to the slot and stood on its floor */
+.podrick-video {
+  object-fit: contain;
+  object-position: 50% 100%;
+  cursor: pointer;
+}
+.home-hero__podrick--3d.is-video .podrick-video {
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.35));
+}
+.podrick-video:active {
+  cursor: pointer;
+}
