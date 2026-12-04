@@ -1,5 +1,6 @@
 import { settingsStore } from '@/core/settings';
 import { haptic, type HapticName } from './haptics';
+import { existingMixer, mixer } from './mixer';
 
 /**
  * Synthesised sound effects (Web Audio, no files): muted wood, paper, baize and brass for a damp
@@ -77,7 +78,9 @@ function busFor(ac: AC) {
     lim.ratio.value = 12;
     lim.attack.value = 0.002;
     lim.release.value = 0.12;
-    bus.connect(tone).connect(lim).connect(ac.destination);
+    // live: into the shared mixer's effects bus (and its master limiter); offline/tests: straight out
+    const live = existingMixer();
+    bus.connect(tone).connect(lim).connect(live && live.ac === ac ? live.sfx : ac.destination);
     const len = Math.floor(ac.sampleRate * 1.5);
     const noise = ac.createBuffer(1, len, ac.sampleRate);
     const d = noise.getChannelData(0);
@@ -441,19 +444,40 @@ export function renderSound(ac: AC, name: SoundName, when = ac.currentTime, rand
 
 /* ---------------- playing ---------------- */
 
-let ctx: AudioContext | null = null;
 function audio(): AudioContext | null {
-  if (typeof window === 'undefined') return null;
-  const ACtor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-  if (!ACtor) return null;
   try {
-    ctx ??= new ACtor();
-    if (ctx.state === 'suspended') void ctx.resume();
-    return ctx;
+    const ac = mixer()?.ac ?? null;
+    if (ac && ac.state === 'suspended') void ac.resume().catch(() => {});
+    return ac;
   } catch {
     return null;
   }
 }
+
+/* ---------------- voice cap ---------------- */
+
+/** At most this many effects ringing at once; a flurry (a whole deal, a cascade of captures) beyond it is dropped. */
+export const MAX_VOICES = 8;
+/** ...and at most this many copies of the same effect. */
+export const MAX_SAME = 3;
+/** Effects this important (wins, fanfares) always get through. */
+export const PRIORITY_LEVEL = 0.3;
+
+export interface Ringing { name: SoundName; end: number }
+
+/**
+ * May `name` start at `now`, given what is still ringing? Prunes finished voices from `ringing` in place.
+ * Pure apart from that, for tests.
+ */
+export function voiceAllowed(ringing: Ringing[], name: SoundName, now: number, level: number): boolean {
+  for (let i = ringing.length - 1; i >= 0; i--) if (ringing[i].end <= now) ringing.splice(i, 1);
+  if (level >= PRIORITY_LEVEL) return true;
+  if (ringing.length >= MAX_VOICES) return false;
+  let same = 0;
+  for (const r of ringing) if (r.name === name) same++;
+  return same < MAX_SAME;
+}
+const ringing: Ringing[] = [];
 
 const listeners = new Set<(e: SoundEvent) => void>();
 /**
@@ -477,8 +501,10 @@ export function playSound(name: SoundName = 'click'): void {
     // the same effect fired twice within a few ms only stacks into a louder, phasier copy
     const now = ac.currentTime;
     if (now - (lastAt.get(name) ?? -1) < 0.018) return;
+    if (!voiceAllowed(ringing, name, now, def.level)) return;
     lastAt.set(name, now);
     const duration = renderSound(ac, name, now + 0.002);
+    ringing.push({ name, end: now + duration });
     const e: SoundEvent = { name, category: def.cat, duration, level: def.level };
     listeners.forEach((fn) => {
       try { fn(e); } catch { /* a listener's problem is its own */ }

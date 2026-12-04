@@ -82,7 +82,7 @@ function thunder(a: AudioContext, out: AudioNode, buf: AudioBuffer, at: number, 
   f.frequency.setValueAtTime(260 + near * 500, at);
   f.frequency.exponentialRampToValueAtTime(90, at + 4.5);
   const g = a.createGain();
-  const peak = 0.5 + near * 0.6, len = 4 + (1 - near) * 2.5;
+  const peak = 0.35 + near * 0.35, len = 4 + (1 - near) * 2.5;
   g.gain.setValueAtTime(0.0001, at);
   g.gain.exponentialRampToValueAtTime(peak, at + 0.08 + (1 - near) * 0.5);
   g.gain.setTargetAtTime(peak * 0.55, at + 0.6, 0.4);
@@ -91,7 +91,7 @@ function thunder(a: AudioContext, out: AudioNode, buf: AudioBuffer, at: number, 
   src.connect(f).connect(g).connect(out);
   src.start(at, Math.random() * 2);
   src.stop(at + len + 1);
-  if (near > 0.6) burst(a, out, at, decayBuffer(a, 260, 3), 900, 0.7, 0.35 * near, 'lowpass');
+  if (near > 0.6) burst(a, out, at, decayBuffer(a, 260, 3), 900, 0.7, 0.25 * near, 'lowpass');
 }
 
 function rain(a: AudioContext, out: AudioNode): Layer {
@@ -115,7 +115,8 @@ function rain(a: AudioContext, out: AudioNode): Layer {
   const drops = [decayBuffer(a, 6, 4), decayBuffer(a, 12, 5), decayBuffer(a, 20, 6)];
   let next = a.currentTime;
   const sched = setInterval(() => {
-    const horizon = a.currentTime + 0.25;
+    const horizon = a.currentTime + 0.8; // generous, so a busy page doesn't leave gaps in the rain
+    if (next < a.currentTime) next = a.currentTime; // after a stall, carry on rather than firing a backlog at once
     while (next < horizon) {
       next += 0.02 + Math.random() * 0.09;
       const big = Math.random() < 0.06;
@@ -161,7 +162,8 @@ function fire(a: AudioContext, out: AudioNode): Layer {
   const pop = decayBuffer(a, 40, 5);
   let next = a.currentTime + 0.2;
   const sched = setInterval(() => {
-    const horizon = a.currentTime + 0.3;
+    const horizon = a.currentTime + 0.8;
+    if (next < a.currentTime) next = a.currentTime; // after a stall, carry on rather than firing a backlog at once
     while (next < horizon) {
       next += Math.random() < 0.7 ? 0.015 + Math.random() * 0.06 : 0.25 + Math.random() * 0.9;
       if (Math.random() < 0.04) burst(a, bus, next, pop, 300 + Math.random() * 400, 1.2, 0.7);
