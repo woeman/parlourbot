@@ -46,10 +46,14 @@ export default defineConfig({
         display: 'standalone',
         start_url: './',
         icons: [
-          { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
-          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
-          { src: 'icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
-          { src: 'icons/favicon.svg', sizes: 'any', type: 'image/svg+xml' },
+          // new file names (not just new pixels) so installed copies and Android's icon cache pick up the change
+          { src: 'icons/parlour-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: 'icons/parlour-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: 'icons/parlour-maskable-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+          { src: 'icons/parlour-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          // Android 13+ themed icons: a white stencil, tinted by the launcher
+          { src: 'icons/parlour-monochrome-192.png', sizes: '192x192', type: 'image/png', purpose: 'monochrome' },
+          { src: 'icons/parlour-monochrome-512.png', sizes: '512x512', type: 'image/png', purpose: 'monochrome' },
         ],
       },
     }),
