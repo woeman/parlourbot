@@ -33,6 +33,7 @@ export const SCHEMES = [
   { id: 'quills', name: 'Quill and inkwell' },
   { id: 'candelabra', name: 'Candelabra stripe' },
   { id: 'suits', name: 'Card-sharp suits' },
+  { id: 'gothicrose', name: 'Gothic rose damask' },
 ] as const;
 export type SchemeId = (typeof SCHEMES)[number]['id'];
 /** 'rotate' = a new one each visit; otherwise the pinned scheme's id */
