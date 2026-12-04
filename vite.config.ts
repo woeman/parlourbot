@@ -19,7 +19,7 @@ export default defineConfig({
       workbox: {
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
-        globPatterns: ['**/*.{js,css,html,svg,png,jpg,webp,woff2,json,txt}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,jpg,webp,woff2,json,txt,mp4}'],
         // the wireless's recordings (public/audio/radio/, ~1 MB each) are not precached: they are fetched when first
         // played and kept by the runtime cache below, so anything heard once plays offline
         globIgnores: ['**/audio/**'],

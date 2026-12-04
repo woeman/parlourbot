@@ -56,7 +56,7 @@ export function Credits() {
             licence and may not be reused elsewhere without permission.
           </p>
           <p>
-            The <strong>3D Podrick</strong> was made with Meshy for Parlour Bot, and is reserved in the same way.
+            The <strong>3D Podrick</strong> was made with Meshy, and the <strong>filmed Podrick</strong> with Google Veo from the house painting, both for Parlour Bot and reserved in the same way.
           </p>
           <p class="muted small">The ink drawings written as code (the placeholder Podrick, ornaments and icons) are part of the code, and MIT.</p>
         </section>

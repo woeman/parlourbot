@@ -123,8 +123,8 @@ export function Settings() {
             />
           </div>
           <Toggle
-            label="3D Podrick"
-            desc="He sways on the front page and gestures through the lessons. Off saves the battery, and his dignity."
+            label="Animated Podrick"
+            desc="He fidgets on the front page and gestures through the lessons. Off saves the battery, and his dignity."
             checked={s.podrick3d}
             onChange={(v) => updateSettings({ podrick3d: v })}
           />
