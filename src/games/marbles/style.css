@@ -1,0 +1,197 @@
+/* Lost Marbles: glass marbles in a walnut solitaire tray, on foxed paper */
+.lm {
+  --lm-gap: 3px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  user-select: none;
+  -webkit-user-select: none;
+  color: var(--text);
+}
+.lm-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+}
+.lm-status {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 8px;
+  width: min(100%, 480px);
+}
+.lm-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 34px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ink-700);
+  box-shadow: var(--shadow-1);
+  font-variant-numeric: tabular-nums;
+}
+.lm-chip--score {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+}
+.lm-best {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--ink-500, var(--ink-700));
+}
+.lm-flash {
+  position: absolute;
+  right: -6px;
+  top: -14px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: #7b2f36;
+  text-shadow: 0 1px 0 var(--ivory, #fbf6ea);
+  animation: lm-float 1s ease-out forwards;
+  pointer-events: none;
+}
+.lm-next-label {
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-right: 2px;
+}
+.lm-marble.lm-next {
+  width: 26px;
+  height: 26px;
+}
+
+.lm-board {
+  width: min(100%, 480px, calc(100dvh - 260px));
+  min-width: min(100%, 320px);
+  aspect-ratio: 1;
+  display: grid;
+  grid-template-columns: repeat(var(--lm-n, 9), 1fr);
+  grid-template-rows: repeat(var(--lm-n, 9), 1fr);
+  gap: var(--lm-gap);
+  padding: 9px;
+  border-radius: 14px;
+  background:
+    var(--tex-hatch),
+    repeating-linear-gradient(92deg, rgba(255, 230, 200, 0.05) 0 2px, transparent 2px 9px),
+    linear-gradient(180deg, #5a4334, #3d2c21);
+  border: 2px solid #2a1d15;
+  box-shadow: var(--shadow-2), inset 0 0 0 1px rgba(255, 230, 190, 0.18), inset 0 0 0 5px rgba(0, 0, 0, 0.12);
+  touch-action: manipulation;
+}
+.lm-cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: rgba(255, 236, 200, 0.04);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.lm-cell > * {
+  grid-area: 1 / 1;
+}
+.lm-hollow {
+  width: 62%;
+  height: 62%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 60%, rgba(0, 0, 0, 0.55), #1d1510 70%);
+  box-shadow: 0 1px 0 rgba(233, 220, 190, 0.22), inset 0 2px 3px rgba(0, 0, 0, 0.6);
+}
+.lm-marble {
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+.lm-cell .lm-marble {
+  width: 94%;
+  height: 94%;
+}
+.lm-cell.is-reach .lm-hollow {
+  box-shadow: 0 0 0 2px rgba(216, 191, 124, 0.55), inset 0 2px 3px rgba(0, 0, 0, 0.6);
+}
+.lm-cell.is-sel {
+  background: radial-gradient(circle, rgba(216, 191, 124, 0.4) 50%, transparent 72%);
+}
+.lm-cell.is-sel .lm-marble {
+  animation: lm-bob 0.7s ease-in-out infinite;
+}
+.lm-cell.is-hint {
+  box-shadow: inset 0 0 0 2px #d8bf7c, 0 0 10px rgba(216, 191, 124, 0.5);
+}
+.lm-cell:focus {
+  outline: none;
+}
+.lm-cell.is-cursor {
+  outline: 3px solid var(--focus);
+  outline-offset: -2px;
+}
+.lm-cell.is-nope {
+  animation: lm-shake 0.3s;
+}
+.lm-cell.is-fresh .lm-marble {
+  animation: lm-pop 0.32s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.lm-cell.is-vanish .lm-marble {
+  animation: lm-vanish 0.36s ease-in forwards;
+}
+.lm-cell.is-vanish {
+  background: radial-gradient(circle, rgba(255, 236, 190, 0.5), transparent 70%);
+}
+.lm-board.is-busy .lm-cell {
+  cursor: progress;
+}
+.lm[data-over] .lm-board {
+  filter: saturate(0.6) brightness(0.9);
+}
+.lm-foot {
+  margin: 0;
+  font-size: 0.9rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.lm-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+@keyframes lm-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10%); }
+}
+@keyframes lm-pop {
+  from { transform: scale(0.2); opacity: 0.2; }
+  to { transform: scale(1); opacity: 1; }
+}
+@keyframes lm-vanish {
+  40% { transform: scale(1.15); opacity: 1; }
+  to { transform: scale(0.1); opacity: 0; }
+}
+@keyframes lm-shake {
+  25% { transform: translateX(-3px); }
+  75% { transform: translateX(3px); }
+}
+@keyframes lm-float {
+  from { transform: translateY(0); opacity: 1; }
+  to { transform: translateY(-16px); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lm-cell .lm-marble { animation: none !important; }
+  .lm-flash { animation: none; }
+}
+html[data-motion='reduce'] .lm-cell .lm-marble { animation: none !important; }

@@ -7,6 +7,9 @@ then `### Group` headings and `- ` one-line entries. Write each line for players
 
 ## Unreleased
 
+### Puzzle Box
+- New: Lost Marbles. Roll marbles into lines of five before the 9 by 9 board fills. It always fills.
+
 ### The house
 - A new phone icon: Podrick, monocle raised, as lightning strikes the tower. Reinstall to see it. He insists.
 - Scrolling is smooth again. The walls had been repainting themselves every frame, out of spite. Podrick films lighter now too.
