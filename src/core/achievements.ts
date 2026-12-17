@@ -65,6 +65,7 @@ export const FIRST_WIN_LINES: Record<string, [string, string]> = {
   slitherlink: ['Loop the Loop', 'Drew one loop. Round and round, like Tuesdays.'],
   codebreaker: ['Codebreaker', 'Cracked the code. The secret was disappointing.'],
   'tea-tiles': ['Cleared the Table', 'Cleared every tile. Nobody helped. Nobody ever does.'],
+  marbles: ['Not Quite Lost', 'Set a best at Lost Marbles. The board filled anyway.'],
   klondike: ['Patience Rewarded', 'Won Solitaire. Told no one.'],
   spider: ['Web Untangled', 'Beat Spider. The spider is still in the bath.'],
   blackjack: ['The House Remembers', 'Beat the dealer. The house never forgets.'],

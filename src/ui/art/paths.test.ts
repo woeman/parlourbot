@@ -10,7 +10,7 @@ import { gamePose, isStreakMilestone, resultPose, resultScene, isNight } from '.
 // every game id in the art list (art-slots.md), including the ones still being built
 const ART_IDS = ['backgammon', 'blackjack', 'bridges', 'broadsides', 'checkers', 'chess', 'codebreaker', 'cribbage', 'dice-cup', 'dominoes',
   'euchre', 'five-hundred', 'four-row', 'freecell', 'go', 'hearts', 'holdem', 'inkwell', 'kakuro', 'killer-sudoku', 'klondike', 'mancala',
-  'minefield', 'morris', 'nonogram', 'pyramid', 'reversi', 'ribbons', 'rummy', 'slitherlink', 'spider', 'sudoku', 'tea-tiles',
+  'minefield', 'morris', 'nonogram', 'pyramid', 'reversi', 'ribbons', 'rummy', 'slitherlink', 'spider', 'sudoku', 'tea-tiles', 'marbles',
   'chess-academy', 'crossings'];
 
 const ready: GameDef[] = PLANNED.map((g) => ({ ...g, status: 'ready' as const }));

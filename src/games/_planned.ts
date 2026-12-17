@@ -18,6 +18,7 @@ export const PLANNED: GameDef[] = [
   c('slitherlink', 'puzzle', 'Slitherlink', 'One loop, drawn round the numbers'),
   c('codebreaker', 'puzzle', 'Codebreaker', 'Crack the secret code of coloured pegs'),
   c('tea-tiles', 'puzzle', 'Tea Tiles', 'Match free tiles until the table is clear'),
+  c('marbles', 'puzzle', 'Lost Marbles', 'Line up five of a colour before the board fills'),
   c('klondike', 'cards', 'Solitaire', 'The classic patience'),
   c('spider', 'cards', 'Spider', 'Eight suits of patience'),
   c('blackjack', 'cards', 'Blackjack', 'Twenty-one against the dealer'),
