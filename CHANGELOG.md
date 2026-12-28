@@ -7,6 +7,9 @@ then `### Group` headings and `- ` one-line entries. Write each line for players
 
 ## Unreleased
 
+### The wireless
+- Six real recordings at last: odd-meter jazz, two gloomy ballads, a minuet, a sarabande and proper rain. The rest are still stand-ins.
+
 ### Puzzle Box
 - New: Lost Marbles. Roll marbles into lines of five before the 9 by 9 board fills. It always fills.
 
